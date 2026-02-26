@@ -1322,7 +1322,7 @@ async def admin_adjust_loyalty(body: LoyaltyAdjustRequest, username: str = Depen
 
 # --- Social Referral Contest System ---
 
-CONTEST_START = datetime(2025, 3, 1, tzinfo=timezone.utc)
+CONTEST_START = datetime(2026, 3, 1, tzinfo=timezone.utc)
 CONTEST_CYCLE_DAYS = 90
 
 

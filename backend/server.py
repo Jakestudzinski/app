@@ -618,6 +618,124 @@ async def admin_delete_promo_code(code_id: str, username: str = Depends(verify_t
     return {"success": True}
 
 
+# --- Abandoned Cart ---
+
+@api_router.post("/cart/abandon")
+async def save_abandoned_cart(body: dict):
+    email = body.get("email", "").lower().strip()
+    items = body.get("items", [])
+    if not email or not items:
+        raise HTTPException(status_code=400, detail="Email and items required")
+
+    # Upsert by email — update if exists, create if not
+    doc = {
+        "email": email,
+        "items": items,
+        "subtotal": body.get("subtotal", 0),
+        "status": "abandoned",
+        "reminderSent": False,
+        "reminderCount": 0,
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    existing = await db.abandoned_carts.find_one({"email": email, "status": "abandoned"})
+    if existing:
+        await db.abandoned_carts.update_one(
+            {"email": email, "status": "abandoned"},
+            {"$set": {"items": items, "subtotal": doc["subtotal"], "updatedAt": doc["updatedAt"]}}
+        )
+    else:
+        doc["id"] = str(uuid.uuid4())
+        doc["createdAt"] = doc["updatedAt"]
+        await db.abandoned_carts.insert_one(doc)
+
+    return {"success": True}
+
+
+@api_router.post("/cart/convert")
+async def convert_abandoned_cart(body: dict):
+    email = body.get("email", "").lower().strip()
+    if not email:
+        return {"success": True}
+    await db.abandoned_carts.update_many(
+        {"email": email, "status": "abandoned"},
+        {"$set": {"status": "converted", "convertedAt": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"success": True}
+
+
+# --- Admin: Abandoned Carts ---
+
+@api_router.get("/admin/abandoned-carts")
+async def admin_get_abandoned_carts(username: str = Depends(verify_token)):
+    carts = await db.abandoned_carts.find(
+        {"status": "abandoned"},
+        {"_id": 0}
+    ).sort("updatedAt", -1).to_list(500)
+    total_value = sum(c.get("subtotal", 0) for c in carts)
+    return {"count": len(carts), "totalValue": round(total_value, 2), "carts": carts}
+
+
+@api_router.post("/admin/abandoned-carts/{cart_id}/send-reminder")
+async def admin_send_cart_reminder(cart_id: str, username: str = Depends(verify_token)):
+    cart = await db.abandoned_carts.find_one({"id": cart_id, "status": "abandoned"}, {"_id": 0})
+    if not cart:
+        raise HTTPException(status_code=404, detail="Abandoned cart not found")
+
+    loop = asyncio.get_event_loop()
+    result = await loop.run_in_executor(None, send_abandoned_cart_email, cart)
+
+    if result:
+        await db.abandoned_carts.update_one(
+            {"id": cart_id},
+            {"$set": {"reminderSent": True, "lastReminderAt": datetime.now(timezone.utc).isoformat()},
+             "$inc": {"reminderCount": 1}}
+        )
+        return {"success": True, "message": "Reminder sent"}
+    raise HTTPException(status_code=500, detail="Failed to send reminder")
+
+
+@api_router.post("/admin/abandoned-carts/send-all-reminders")
+async def admin_send_all_reminders(username: str = Depends(verify_token)):
+    # Send to all abandoned carts older than 1 hour that haven't received a reminder in the last 24 hours
+    one_hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    one_day_ago = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+
+    carts = await db.abandoned_carts.find({
+        "status": "abandoned",
+        "updatedAt": {"$lte": one_hour_ago},
+        "$or": [
+            {"lastReminderAt": {"$exists": False}},
+            {"lastReminderAt": {"$lte": one_day_ago}},
+        ],
+        "reminderCount": {"$lt": 3},  # Max 3 reminders
+    }, {"_id": 0}).to_list(100)
+
+    if not carts:
+        return {"success": True, "sent": 0, "message": "No eligible abandoned carts"}
+
+    sent = 0
+    loop = asyncio.get_event_loop()
+    for cart in carts:
+        result = await loop.run_in_executor(None, send_abandoned_cart_email, cart)
+        if result:
+            sent += 1
+            await db.abandoned_carts.update_one(
+                {"id": cart["id"]},
+                {"$set": {"reminderSent": True, "lastReminderAt": datetime.now(timezone.utc).isoformat()},
+                 "$inc": {"reminderCount": 1}}
+            )
+
+    return {"success": True, "sent": sent, "message": f"Sent {sent} reminder(s)"}
+
+
+@api_router.delete("/admin/abandoned-carts/{cart_id}")
+async def admin_delete_abandoned_cart(cart_id: str, username: str = Depends(verify_token)):
+    result = await db.abandoned_carts.delete_one({"id": cart_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Cart not found")
+    return {"success": True}
+
+
 # Include router
 app.include_router(api_router)
 

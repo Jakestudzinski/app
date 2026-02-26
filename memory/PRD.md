@@ -23,27 +23,28 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - "Customers Rate Us: X.X/5" average badge
 
 ### Phase 9 - Product Images & Checkout (February 2026)
-- **All 30 products** now have dedicated individual photos (uploaded by user)
-- **Admin footer link** added at bottom of every page
-- **Seamless WooCommerce checkout**: Orders created via WC REST API at checkout.redpep.shop
-  - Customer auto-redirected to direct WC payment page after placing order
-  - No more generic store redirect — goes straight to order payment form
-  - Graceful fallback if WC API unavailable
+- All 30 products have dedicated individual photos
+- Admin footer link added
+- Seamless WooCommerce checkout via REST API at checkout.redpep.shop
 
 ### Phase 10 - Loyalty Points System & COA Fix (February 2026)
-- **COA Page Bug Fix**: Added "Client" column to COA table showing pre-masked client names to protect privacy
-- **Loyalty Points System** (full implementation):
-  - **Backend**: Award points on order, fetch balance/history, redeem points at checkout
-  - **Customer Account**: New "Loyalty" tab showing balance, dollar value, how-it-works, transaction history
-  - **Checkout Integration**: Logged-in customers can redeem loyalty points for discounts at checkout
-  - **Admin Panel**: New /admin/loyalty page with program settings, stats, customer points table, manual point adjustment
-  - Configurable: points per dollar, redemption rate, minimum threshold, enable/disable toggle
+- COA Page: Added "Client" column showing pre-masked client names
+- Loyalty Points System with backend, customer account, checkout redemption, admin management
+- Configurable settings: points per dollar, redemption rate, minimum threshold
+
+### Phase 11 - Tiered Loyalty & UI Cleanup (February 2026)
+- **Removed "Research Only" badge** from all product cards and detail modal
+- **Fiery flame animation** on "RESEARCH" word in "RESEARCH PEPTIDES" heading (CSS gradient animation with glow)
+- **Tiered Loyalty Levels**: Bronze (0pts, 1x) -> Silver (500pts, 1.25x) -> Gold (2000pts, 1.5x) -> Platinum (5000pts, 2x)
+  - Tiers based on lifetime points earned
+  - Tier multiplier boosts points earned per order
+  - Customer Account: Shows tier badge, progress bar to next tier, all tier cards
+  - Admin Panel: Tier breakdown stats, configurable tier names/thresholds/multipliers/colors, tier column in customer table
 
 ## Technical Stack
 - Frontend: React 19, Tailwind CSS, Shadcn/UI, Framer Motion, React Router
 - Backend: FastAPI, PyJWT, MongoDB, SMTP (Hostinger)
 - WooCommerce: REST API at checkout.redpep.shop (Read/Write keys)
-- Background Jobs: apscheduler
 
 ## API Endpoints
 ### Public
@@ -61,19 +62,14 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 
 ### Admin
 - Full CRUD for orders, subscribers, messages, email blasts, templates, promo codes
-- Abandoned carts, referrals, reviews management
+- Abandoned carts, referrals, reviews, inventory management
 - GET/POST /api/admin/loyalty/settings | GET /api/admin/loyalty/customers | POST /api/admin/loyalty/adjust
-- GET/PATCH/DELETE /api/admin/reviews | POST /api/admin/reviews/toggle-display
-- GET/POST /api/admin/stock/{product_id}
 
 ## DB Collections
-- **customers**: `{ email, passwordHash, firstName, lastName, phone, addresses, loyaltyPoints, createdAt }`
-- **orders**: `{ orderId, customer, items, subtotal, discount, loyaltyPointsUsed, loyaltyDiscount, total, status, paymentStatus, ... }`
-- **loyalty_transactions**: `{ id, email, type: "earn"|"redeem"|"adjust", points, orderId, note, createdAt }`
-- **app_settings**: `{ key: "loyalty_config", config: { pointsPerDollar, redemptionRate, minRedemption, enabled } }`
-- **reviews**: `{ customer_id, rating, text, status, created_at }`
-- **promo_codes**: `{ code, discountType, discountValue, isActive }`
-- **referrals**: `{ referrer_id, referred_customer_email, order_id, status }`
+- **customers**: `{ email, passwordHash, firstName, lastName, loyaltyPoints, lifetimePoints, ... }`
+- **orders**: `{ orderId, customer, items, loyaltyPointsUsed, loyaltyDiscount, total, status, ... }`
+- **loyalty_transactions**: `{ id, email, type, points, orderId, note, createdAt }`
+- **app_settings**: `{ key: "loyalty_config", config: { pointsPerDollar, redemptionRate, minRedemption, enabled, tiers: [...] } }`
 
 ## Prioritized Backlog
 ### P1

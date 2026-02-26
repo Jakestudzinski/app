@@ -657,6 +657,15 @@ async def admin_delete_template(template_id: str, username: str = Depends(verify
 @api_router.get("/admin/promo-codes")
 async def admin_get_promo_codes(username: str = Depends(verify_token)):
     codes = await db.promo_codes.find({}, {"_id": 0}).sort("createdAt", -1).to_list(100)
+    # Calculate sales stats per promo code
+    for code in codes:
+        orders = await db.orders.find(
+            {"promoCode": code["code"]},
+            {"_id": 0, "total": 1, "discount": 1, "orderId": 1}
+        ).to_list(10000)
+        code["salesCount"] = len(orders)
+        code["totalRevenue"] = round(sum(o.get("total", 0) for o in orders), 2)
+        code["totalDiscountGiven"] = round(sum(o.get("discount", 0) for o in orders), 2)
     return {"codes": codes}
 
 

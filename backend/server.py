@@ -770,6 +770,118 @@ async def admin_delete_abandoned_cart(cart_id: str, username: str = Depends(veri
     return {"success": True}
 
 
+# --- Customer Auth ---
+
+@api_router.post("/auth/register")
+async def customer_register(body: CustomerRegisterRequest):
+    result, error = await register_customer(db, body.email, body.password, body.firstName, body.lastName)
+    if error:
+        raise HTTPException(status_code=400, detail=error)
+    return result
+
+
+@api_router.post("/auth/login")
+async def customer_login(body: CustomerLoginRequest):
+    result, error = await login_customer(db, body.email, body.password)
+    if error:
+        raise HTTPException(status_code=401, detail=error)
+    return result
+
+
+@api_router.get("/auth/me")
+async def customer_me(email: str = Depends(verify_customer_token)):
+    profile = await get_customer_profile(db, email)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    return profile
+
+
+@api_router.patch("/auth/me")
+async def customer_update(body: CustomerUpdateRequest, email: str = Depends(verify_customer_token)):
+    profile = await update_customer_profile(db, email, body.dict(exclude_none=True))
+    return profile
+
+
+@api_router.get("/auth/orders")
+async def customer_orders(email: str = Depends(verify_customer_token)):
+    orders = await get_customer_orders(db, email)
+    return {"orders": orders}
+
+
+@api_router.post("/auth/addresses")
+async def customer_add_address(body: dict, email: str = Depends(verify_customer_token)):
+    address = await add_customer_address(db, email, body)
+    return {"success": True, "address": address}
+
+
+@api_router.delete("/auth/addresses/{address_id}")
+async def customer_delete_address(address_id: str, email: str = Depends(verify_customer_token)):
+    await delete_customer_address(db, email, address_id)
+    return {"success": True}
+
+
+# --- Referral Program ---
+
+@api_router.get("/referral-program/status")
+async def get_referral_program_status():
+    settings = await db.app_settings.find_one({"key": "referral_program"}, {"_id": 0})
+    return {"enabled": settings.get("enabled", False) if settings else False}
+
+
+@api_router.post("/admin/referral-program/toggle")
+async def admin_toggle_referral_program(body: dict, username: str = Depends(verify_token)):
+    enabled = body.get("enabled", False)
+    await db.app_settings.update_one(
+        {"key": "referral_program"},
+        {"$set": {"enabled": enabled, "updatedAt": datetime.now(timezone.utc).isoformat(), "updatedBy": username}},
+        upsert=True,
+    )
+
+    # Notify mailing list if requested
+    if body.get("notifySubscribers", False):
+        subscribers = await db.newsletter_subscribers.find({"is_active": True}, {"_id": 0}).to_list(10000)
+        emails = [s["email"] for s in subscribers]
+        if emails:
+            loop = asyncio.get_event_loop()
+            loop.run_in_executor(None, send_referral_program_notification, emails, enabled)
+
+    await db.referral_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "event": "program_toggled",
+        "data": {"enabled": enabled, "by": username, "notified": body.get("notifySubscribers", False)},
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    })
+
+    return {"success": True, "enabled": enabled}
+
+
+@api_router.get("/admin/referrals")
+async def admin_get_referrals(username: str = Depends(verify_token)):
+    referrals = await db.referrals.find({}, {"_id": 0}).sort("createdAt", -1).to_list(500)
+    return {"count": len(referrals), "referrals": referrals}
+
+
+@api_router.get("/admin/referral-logs")
+async def admin_get_referral_logs(username: str = Depends(verify_token)):
+    logs = await db.referral_logs.find({}, {"_id": 0}).sort("createdAt", -1).to_list(200)
+    return {"logs": logs}
+
+
+@api_router.post("/admin/referrals/process-rewards")
+async def admin_process_rewards(username: str = Depends(verify_token)):
+    issued = await check_and_issue_rewards(db)
+    return {"success": True, "issued": issued}
+
+
+# --- WooCommerce Webhook ---
+
+@api_router.post("/webhooks/woocommerce")
+async def wc_webhook(request: dict):
+    # Process the webhook
+    await process_wc_webhook(db, request)
+    return {"success": True}
+
+
 # Include router
 app.include_router(api_router)
 

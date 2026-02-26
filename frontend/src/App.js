@@ -115,6 +115,7 @@ function App() {
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/track-order" element={<OrderTrackingPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

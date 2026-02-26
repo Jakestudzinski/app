@@ -231,6 +231,42 @@ export const ShopPage = () => {
           onViewRelated={handleViewRelated}
         />
 
+        {/* Recently Viewed */}
+        {recentlyViewedProducts.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-16"
+            data-testid="recently-viewed-section"
+          >
+            <h2 className="text-lg font-bold text-white uppercase tracking-wide mb-6">
+              Recently Viewed
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              {recentlyViewedProducts.slice(0, 6).map(product => (
+                <button
+                  key={product.id}
+                  onClick={() => handleViewDetails(product)}
+                  className="bg-[#0A0A0A] border border-white/5 hover:border-[#FF3B30]/30 p-3 transition-all text-left group"
+                  data-testid={`recently-viewed-${product.id}`}
+                >
+                  <div className="aspect-square mb-2 overflow-hidden">
+                    <ProductImage productId={product.id} alt={product.name} />
+                  </div>
+                  <p className="text-xs font-semibold text-white truncate group-hover:text-[#FF3B30] transition-colors">
+                    {product.name}
+                  </p>
+                  <p className="text-[10px] text-[#52525B]">{product.dosage}</p>
+                  <p className="text-xs text-[#FF3B30] font-bold mt-1">
+                    ${product.singlePrice || (product.bulkPrice / 10).toFixed(0)}/ea
+                  </p>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
         {/* Research disclaimer */}
         <motion.div
           initial={{ opacity: 0 }}

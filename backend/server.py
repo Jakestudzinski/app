@@ -1269,10 +1269,15 @@ async def admin_update_loyalty_settings(body: LoyaltySettingsRequest, username: 
 
 @api_router.get("/admin/loyalty/customers")
 async def admin_get_loyalty_customers(username: str = Depends(verify_token)):
+    config = await get_loyalty_settings()
+    tiers = config.get("tiers", DEFAULT_TIERS)
     customers = await db.customers.find(
         {}, {"_id": 0, "passwordHash": 0}
     ).sort("loyaltyPoints", -1).to_list(500)
-    return {"customers": customers}
+    for c in customers:
+        lifetime = c.get("lifetimePoints", c.get("loyaltyPoints", 0))
+        c["tier"] = get_customer_tier(lifetime, tiers)
+    return {"customers": customers, "tiers": tiers}
 
 
 @api_router.post("/admin/loyalty/adjust")

@@ -122,6 +122,20 @@ class ReviewSubmitRequest(BaseModel):
     text: str
     productName: Optional[str] = None
 
+class LoyaltyRedeemRequest(BaseModel):
+    points: int
+
+class LoyaltySettingsRequest(BaseModel):
+    pointsPerDollar: float = 1.0
+    redemptionRate: float = 100.0
+    minRedemption: int = 100
+    enabled: bool = True
+
+class LoyaltyAdjustRequest(BaseModel):
+    email: str
+    points: int
+    note: str = ""
+
 # --- Auth helpers ---
 
 def create_token(username: str) -> str:

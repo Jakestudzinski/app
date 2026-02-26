@@ -101,6 +101,7 @@ function App() {
             <Route path="email-blast" element={<AdminEmailBlastPage />} />
             <Route path="promo-codes" element={<AdminPromoCodesPage />} />
             <Route path="referrals" element={<AdminReferralsPage />} />
+            <Route path="reviews" element={<AdminReviewsPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
           </Route>
         </Route>

@@ -13,6 +13,8 @@ import {
 import { ProductCard } from '../components/ProductCard';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { getAllProducts, getCategories } from '../data/products';
+import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
+import ProductImage from '../components/ProductImage';
 
 const allProducts = getAllProducts();
 const categories = getCategories();

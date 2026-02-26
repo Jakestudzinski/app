@@ -304,6 +304,34 @@ async def create_order(request: dict):
         subtotal = request.get("subtotal", 0)
         total = subtotal + 15 - discount
 
+        # Handle loyalty points redemption
+        loyalty_discount = 0
+        loyalty_points_used = request.get("loyaltyPointsUsed", 0)
+        if loyalty_points_used > 0 and customer_email:
+            customer = await db.customers.find_one({"email": customer_email}, {"_id": 0})
+            if customer and customer.get("loyaltyPoints", 0) >= loyalty_points_used:
+                config = await get_loyalty_settings()
+                if config.get("enabled", True):
+                    rate = config.get("redemptionRate", 100.0)
+                    loyalty_discount = round(loyalty_points_used / rate, 2)
+                    total = max(0, total - loyalty_discount)
+                    # Deduct points
+                    await db.customers.update_one(
+                        {"email": customer_email},
+                        {"$inc": {"loyaltyPoints": -loyalty_points_used}}
+                    )
+                    # Log transaction
+                    tx = {
+                        "id": str(uuid.uuid4()),
+                        "email": customer_email,
+                        "type": "redeem",
+                        "points": -loyalty_points_used,
+                        "orderId": order_id,
+                        "note": f"Redeemed on order {order_id}",
+                        "createdAt": datetime.now(timezone.utc).isoformat(),
+                    }
+                    await db.loyalty_transactions.insert_one(tx)
+
         order_doc = {
             "id": str(uuid.uuid4()),
             "orderId": order_id,

@@ -188,6 +188,7 @@ export const CheckoutPage = () => {
       
       if (response.ok) {
         setOrderId(result.orderId);
+        setOrderTotal(result.total || getFinalTotal());
         setOrderComplete(true);
         clearCart();
         // Mark abandoned cart as converted

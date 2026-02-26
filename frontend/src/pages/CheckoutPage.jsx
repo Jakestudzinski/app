@@ -188,6 +188,12 @@ export const CheckoutPage = () => {
         setOrderId(result.orderId);
         setOrderComplete(true);
         clearCart();
+        // Mark abandoned cart as converted
+        fetch(`${BACKEND_URL}/api/cart/convert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: formData.email }),
+        }).catch(() => {});
       } else {
         throw new Error(result.detail || 'Failed to create order');
       }

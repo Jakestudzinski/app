@@ -101,7 +101,7 @@ export const Footer = () => {
             <ul className="space-y-3">
               <li className="flex items-center gap-3 text-sm text-[#A1A1AA]">
                 <Mail className="w-4 h-4 text-[#FF3B30]" />
-                support@redpepperlabs.com
+                support@redpep.shop
               </li>
               <li className="flex items-center gap-3 text-sm text-[#A1A1AA]">
                 <MapPin className="w-4 h-4 text-[#FF3B30]" />

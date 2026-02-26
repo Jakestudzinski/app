@@ -22,6 +22,11 @@ WC_PRODUCT_MAP = {
 def create_wc_order(order_doc):
     """Create an order on WooCommerce and return the payment URL."""
     wc_url = os.environ.get("WC_STORE_URL")
+    # Override: always use checkout subdomain for WC API
+    if wc_url and "checkout" not in wc_url:
+        wc_url = wc_url.replace("redpep.shop", "checkout.redpep.shop")
+    if not wc_url:
+        wc_url = "https://checkout.redpep.shop"
     wc_key = os.environ.get("WC_CONSUMER_KEY")
     wc_secret = os.environ.get("WC_CONSUMER_SECRET")
 

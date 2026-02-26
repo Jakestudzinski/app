@@ -226,28 +226,38 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
 
             {/* Add to Cart Button */}
             <div className="space-y-2">
-              <Button
-                onClick={handleAddToCart}
-                disabled={addedToCart}
-                className={`w-full h-14 text-base font-bold tracking-wide rounded-none transition-all ${
-                  addedToCart 
-                    ? 'bg-[#34C759] hover:bg-[#34C759] text-white' 
-                    : 'bg-[#FF3B30] hover:bg-[#D62F24] text-white btn-glow'
-                }`}
-                data-testid="add-to-cart-btn"
-              >
-                {addedToCart ? (
-                  <>
-                    <Check className="w-5 h-5 mr-2" />
-                    ADDED TO CART!
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart className="w-5 h-5 mr-2" />
-                    ADD TO CART
-                  </>
-                )}
-              </Button>
+              {outOfStock ? (
+                <Button
+                  disabled
+                  className="w-full h-14 text-base font-bold tracking-wide rounded-none bg-[#333] text-[#666] cursor-not-allowed"
+                  data-testid="out-of-stock-btn"
+                >
+                  OUT OF STOCK
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleAddToCart}
+                  disabled={addedToCart}
+                  className={`w-full h-14 text-base font-bold tracking-wide rounded-none transition-all ${
+                    addedToCart 
+                      ? 'bg-[#34C759] hover:bg-[#34C759] text-white' 
+                      : 'bg-[#FF3B30] hover:bg-[#D62F24] text-white btn-glow'
+                  }`}
+                  data-testid="add-to-cart-btn"
+                >
+                  {addedToCart ? (
+                    <>
+                      <Check className="w-5 h-5 mr-2" />
+                      ADDED TO CART!
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart className="w-5 h-5 mr-2" />
+                      ADD TO CART
+                    </>
+                  )}
+                </Button>
+              )}
               
               {addedToCart && (
                 <Button

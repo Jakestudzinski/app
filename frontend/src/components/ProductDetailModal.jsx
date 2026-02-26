@@ -231,10 +231,20 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
                 )}
               </div>
               <div className="text-right">
-                <p className="text-3xl font-bold text-white">${getDisplayPrice()}</p>
+                {onSale && ((purchaseMode !== 'bulk' && !isBulkOnly && singleDown) || ((isBulkOnly || purchaseMode === 'bulk') && bulkDown)) ? (
+                  <div>
+                    <p className="text-sm text-[#52525B] line-through">${getOriginalPrice()}</p>
+                    <p className="text-3xl font-bold text-[#FF3B30]">${getDisplayPrice()}</p>
+                    <span className="text-xs font-bold text-[#FFD700] bg-[#FFD700]/20 px-1.5 py-0.5">
+                      SAVE {(purchaseMode !== 'bulk' && !isBulkOnly) ? singlePct : bulkPct}%
+                    </span>
+                  </div>
+                ) : (
+                  <p className="text-3xl font-bold text-white">${getDisplayPrice()}</p>
+                )}
                 {(isBulkOnly || purchaseMode === 'bulk') && (
                   <p className="text-xs text-[#A1A1AA]">
-                    ${(product.bulkPrice / 10).toFixed(0)}/unit
+                    ${(activeBulk / 10).toFixed(0)}/unit
                   </p>
                 )}
               </div>

@@ -1542,6 +1542,9 @@ async def admin_generate_winner_code(body: GenerateWinnerCodeRequest, username: 
     }
     await db.contest_winners.insert_one(winner)
 
+    # Send winner email
+    _send_contest_winner_email(body.email, code)
+
     return {"success": True, "promoCode": code, "winner": body.email}
 
 

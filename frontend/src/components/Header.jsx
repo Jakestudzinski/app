@@ -71,6 +71,15 @@ export const Header = () => {
 
             {/* Actions */}
             <div className="flex items-center gap-4">
+              {/* Account / Login */}
+              <Link
+                to={isLoggedIn ? '/account' : '/auth'}
+                className="relative p-2 text-[#A1A1AA] hover:text-white transition-colors"
+                data-testid="account-link"
+              >
+                <User className="w-5 h-5" />
+              </Link>
+
               {/* Cart button */}
               <button
                 onClick={() => setIsCartOpen(true)}

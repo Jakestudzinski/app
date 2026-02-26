@@ -106,7 +106,7 @@ export const Header = () => {
               <img 
                 src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg" 
                 alt="Red Pepper Labs" 
-                className="h-14 w-14 object-contain"
+                className="h-[75px] w-[75px] object-contain"
               />
               <div className="hidden sm:block">
                 <h1 className="text-xl font-bold text-white tracking-tight">Red Pepper Labs</h1>

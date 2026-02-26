@@ -29,12 +29,17 @@ export const ShopPage = () => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [stockStatus, setStockStatus] = useState({});
+  const [pricingOverrides, setPricingOverrides] = useState({});
   const { viewedIds, addViewed } = useRecentlyViewed();
 
   useEffect(() => {
     fetch(`${BACKEND_URL}/api/stock`)
       .then(r => r.json())
       .then(d => setStockStatus(d || {}))
+      .catch(() => {});
+    fetch(`${BACKEND_URL}/api/pricing`)
+      .then(r => r.json())
+      .then(d => setPricingOverrides(d || {}))
       .catch(() => {});
   }, []);
 

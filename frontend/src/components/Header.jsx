@@ -32,7 +32,7 @@ export const Header = () => {
     setReferralOpen(true);
     if (token) {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+        const res = await fetch(`${BACKEND_URL}/api/auth/referral-code`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {

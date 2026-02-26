@@ -233,7 +233,7 @@ export const Header = () => {
               <Share2 className="w-5 h-5 text-white" />
               <h2 className="text-lg font-bold text-white tracking-tight">Referral Program</h2>
             </div>
-            <p className="text-white/80 text-sm">Share. Post. Save 33%. Win a free vial every 90 days.</p>
+            <p className="text-white/80 text-sm">Share your link. When someone buys, you save 33%.</p>
           </div>
 
           <div className="p-5 space-y-5">
@@ -266,7 +266,7 @@ export const Header = () => {
                 <div className="flex gap-3">
                   <span className="flex-shrink-0 w-5 h-5 bg-[#FF3B30] text-white text-[10px] font-bold flex items-center justify-center">3</span>
                   <p className="text-sm text-[#A1A1AA]">
-                    <span className="text-white font-semibold">Submit your post link</span> below or DM us. Once verified, you get <span className="text-[#34C759] font-bold">33% off</span> a single vial.
+                    <span className="text-white font-semibold">When someone buys through your link, you earn <span className="text-[#34C759] font-bold">33% off</span></span> your next order — single vial or bulk. Submit your post link below or DM us to claim.
                   </p>
                 </div>
               </div>
@@ -279,7 +279,7 @@ export const Header = () => {
                 <h3 className="text-sm font-bold text-[#FFD700]">90-Day Referral Contest</h3>
               </div>
               <p className="text-xs text-[#A1A1AA] mb-2">
-                Every <span className="text-white font-semibold">90 days</span>, the customer who generates the <span className="text-[#FFD700] font-bold">most purchases</span> from their social media referrals wins a <span className="text-[#34C759] font-bold">free vial of their choice</span> (shipping only).
+                Every <span className="text-white font-semibold">90 days</span>, the customer who generates the <span className="text-[#FFD700] font-bold">most purchases</span> from their social media referrals wins a <span className="text-[#34C759] font-bold">$200 store credit</span>.
               </p>
               {claimStatus.currentCycle && (
                 <div className="flex items-center gap-4 text-[10px]">
@@ -426,12 +426,13 @@ export const Header = () => {
             <div className="border-t border-white/10 pt-3">
               <h3 className="text-[10px] font-bold text-white uppercase tracking-wider mb-1.5">Rules & Terms</h3>
               <ul className="space-y-1 text-[11px] text-[#52525B]">
-                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> 33% off applies to <span className="text-[#A1A1AA] font-medium">one single vial</span> per claim.</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> When someone purchases through your referral link, <span className="text-white font-semibold">you get 33% off</span> your next order.</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> 33% applies to <span className="text-[#A1A1AA] font-medium">single vial or bulk ordering</span> — once per 90 days per claim.</li>
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> <span className="text-[#FF9500] font-semibold">Cannot</span> be combined with other promotions or discounts.</li>
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Post must tag <span className="text-[#A1A1AA]">@redpepshop</span> (TikTok) or <span className="text-[#A1A1AA]">@redpeplabs</span> (Twitter/X).</li>
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Post must be <span className="text-[#A1A1AA] font-medium">public</span> and remain live for at least 7 days.</li>
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> One claim per customer every <span className="text-[#A1A1AA] font-medium">90 days</span>. IP tracked.</li>
-                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> <span className="text-[#FFD700]">Contest:</span> Top referrer each 90-day cycle wins a <span className="text-[#34C759]">free vial</span> (shipping only).</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> <span className="text-[#FFD700]">Contest:</span> Top referrer each 90-day cycle wins a <span className="text-[#34C759]">$200 store credit</span>.</li>
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Red Pepper Labs reserves the right to approve or deny any claim.</li>
               </ul>
             </div>

@@ -1605,6 +1605,67 @@ async def admin_add_referral_buy(claim_id: str, username: str = Depends(verify_t
     return {"success": True}
 
 
+# --- Email helpers for referral system ---
+
+def _send_social_referral_approved_email(email: str, code: str, platform: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
+            <h1 style="color:#fff;font-size:22px;margin:0 0 8px;">Your Referral Claim is Approved!</h1>
+            <p style="color:#A1A1AA;font-size:14px;line-height:1.6;margin:0 0 24px;">
+                Your {platform} post has been verified. Here's your <strong style="color:#FF3B30;">33% off</strong> code for any single vial:
+            </p>
+            <div style="background:#111;border:2px solid #34C759;padding:24px;margin-bottom:24px;text-align:center;">
+                <p style="color:#34C759;font-size:28px;font-weight:bold;margin:0;letter-spacing:3px;">{code}</p>
+                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">33% off a single vial | Valid for 90 days | One-time use</p>
+            </div>
+            <div style="background:#111;border:1px solid #FFD700;padding:16px;margin-bottom:24px;">
+                <p style="color:#FFD700;font-size:13px;font-weight:bold;margin:0 0 4px;">Don't forget the 90-Day Contest!</p>
+                <p style="color:#A1A1AA;font-size:12px;margin:0;line-height:1.5;">
+                    The more referral purchases you generate, the higher you climb on the leaderboard.
+                    The top referrer each cycle wins a <strong style="color:#34C759;">free vial of their choice</strong> (shipping only)!
+                </p>
+            </div>
+            <p style="color:#52525B;font-size:11px;text-align:center;">
+                Cannot be combined with other promotions.<br>
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+    return _send_email(email, "Your 33% Referral Code is Ready!", html)
+
+
+def _send_contest_winner_email(email: str, code: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FFD700,#FF9500);padding:4px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
+            <h1 style="color:#FFD700;font-size:24px;margin:0 0 8px;">You Won the Referral Contest!</h1>
+            <p style="color:#A1A1AA;font-size:14px;line-height:1.6;margin:0 0 24px;">
+                Congratulations! You generated the most referral purchases this cycle and earned a
+                <strong style="color:#34C759;">free vial of your choice</strong>. You only pay shipping.
+            </p>
+            <div style="background:#111;border:2px solid #FFD700;padding:24px;margin-bottom:24px;text-align:center;">
+                <p style="color:#FFD700;font-size:10px;letter-spacing:2px;margin:0 0 8px;">YOUR WINNER CODE</p>
+                <p style="color:#34C759;font-size:32px;font-weight:bold;margin:0;letter-spacing:3px;">{code}</p>
+                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">100% off any single vial | Shipping only | Valid 30 days</p>
+            </div>
+            <p style="color:#A1A1AA;font-size:13px;line-height:1.6;margin:0 0 24px;">
+                Use this code at checkout to get any vial for free. Keep sharing to stay on top next cycle!
+            </p>
+            <p style="color:#52525B;font-size:11px;text-align:center;">
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+    return _send_email(email, "You Won a Free Vial! - Red Pepper Labs Referral Contest", html)
+
+
 # Include router
 app.include_router(api_router)
 

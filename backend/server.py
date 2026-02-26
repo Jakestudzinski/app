@@ -1199,8 +1199,21 @@ async def get_customer_loyalty(email: str = Depends(verify_customer_token)):
     transactions = await db.loyalty_transactions.find(
         {"email": email}, {"_id": 0}
     ).sort("createdAt", -1).to_list(100)
+    lifetime = customer.get("lifetimePoints", customer.get("loyaltyPoints", 0))
+    tiers = config.get("tiers", DEFAULT_TIERS)
+    current_tier = get_customer_tier(lifetime, tiers)
+    # Find next tier
+    next_tier = None
+    for t in tiers:
+        if t["minPoints"] > lifetime:
+            next_tier = t
+            break
     return {
         "points": customer.get("loyaltyPoints", 0),
+        "lifetimePoints": lifetime,
+        "tier": current_tier,
+        "nextTier": next_tier,
+        "tiers": tiers,
         "transactions": transactions,
         "settings": {
             "pointsPerDollar": config.get("pointsPerDollar", 1.0),

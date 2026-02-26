@@ -304,11 +304,37 @@ async def verify_admin(username: str = Depends(verify_token)):
     return {"success": True, "username": username}
 
 
-# --- Admin: Orders ---
+# --- Admin: Orders (with search & filters) ---
 
 @api_router.get("/admin/orders")
-async def admin_get_orders(username: str = Depends(verify_token)):
-    orders = await db.orders.find({}, {"_id": 0}).sort("createdAt", -1).to_list(1000)
+async def admin_get_orders(
+    username: str = Depends(verify_token),
+    search: str = Query(default=""),
+    status: str = Query(default=""),
+    dateFrom: str = Query(default=""),
+    dateTo: str = Query(default=""),
+):
+    query = {}
+    if status:
+        query["status"] = status
+    if dateFrom:
+        query["createdAt"] = query.get("createdAt", {})
+        query["createdAt"]["$gte"] = dateFrom
+    if dateTo:
+        query["createdAt"] = query.get("createdAt", {})
+        query["createdAt"]["$lte"] = dateTo + "T23:59:59"
+
+    orders = await db.orders.find(query, {"_id": 0}).sort("createdAt", -1).to_list(1000)
+
+    if search:
+        s = search.lower()
+        orders = [o for o in orders if
+            s in o.get("orderId", "").lower() or
+            s in o.get("customer", {}).get("email", "").lower() or
+            s in o.get("customer", {}).get("firstName", "").lower() or
+            s in o.get("customer", {}).get("lastName", "").lower()
+        ]
+
     return {"count": len(orders), "orders": orders}
 
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink } from 'lucide-react';
+import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink, Check } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   Select,
@@ -15,18 +15,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog';
-import { getWooCommerceUrl, WOOCOMMERCE_URL } from '../data/products';
+import { useCart } from '../context/CartContext';
+import { getProductImage } from '../data/productImages';
 
 export const ProductDetailModal = ({ product, isOpen, onClose }) => {
   const [purchaseMode, setPurchaseMode] = useState('single');
   const [bulkQuantity, setBulkQuantity] = useState('10');
+  const [addedToCart, setAddedToCart] = useState(false);
+  
+  const { addToCart, setIsCartOpen } = useCart();
 
   if (!product) return null;
 
   const isIndividual = product.purchaseType === 'individual';
   const isBulkOnly = product.purchaseType === 'bulk-only';
   const hasBulkPricing = product.bulkPrice !== null;
-  const woocommerceUrl = getWooCommerceUrl(product);
 
   // Calculate price based on selection
   const getDisplayPrice = () => {
@@ -48,12 +51,22 @@ export const ProductDetailModal = ({ product, isOpen, onClose }) => {
     return '1 unit';
   };
 
-  const handleBuyNow = () => {
-    if (woocommerceUrl) {
-      window.open(woocommerceUrl, '_blank');
-    } else {
-      window.open(WOOCOMMERCE_URL, '_blank');
-    }
+  const handleAddToCart = () => {
+    const isBulk = isBulkOnly || purchaseMode === 'bulk';
+    const qty = isBulk ? parseInt(bulkQuantity) : 1;
+    
+    addToCart({
+      ...product,
+      image: getProductImage(product.id)
+    }, 1, isBulk, qty);
+    
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 2000);
+  };
+
+  const handleViewCart = () => {
+    onClose();
+    setIsCartOpen(true);
   };
 
   return (
@@ -91,9 +104,13 @@ export const ProductDetailModal = ({ product, isOpen, onClose }) => {
 
           {/* Product details grid */}
           <div className="grid md:grid-cols-2 gap-6 mb-6">
-            {/* Image placeholder */}
-            <div className="bg-[#050505] border border-white/5 aspect-square flex items-center justify-center relative">
-              <FlaskConical className="w-24 h-24 text-[#FF3B30]/30" />
+            {/* Image */}
+            <div className="bg-[#050505] border border-white/5 aspect-square flex items-center justify-center relative overflow-hidden">
+              <img 
+                src={getProductImage(product.id)} 
+                alt={product.name}
+                className="w-full h-full object-cover"
+              />
               <div className="absolute bottom-3 left-3 right-3 bg-black/60 p-2">
                 <p className="text-[10px] text-[#A1A1AA] text-center">
                   {product.category} • {product.form}
@@ -207,20 +224,45 @@ export const ProductDetailModal = ({ product, isOpen, onClose }) => {
               </div>
             </div>
 
-            {/* Buy Now Button */}
-            <Button
-              onClick={handleBuyNow}
-              className="w-full mt-4 bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 text-base font-bold tracking-wide btn-glow"
-              data-testid="buy-now-btn"
-            >
-              <ShoppingCart className="w-5 h-5 mr-2" />
-              BUY NOW
-              <ExternalLink className="w-4 h-4 ml-2" />
-            </Button>
+            {/* Add to Cart Button */}
+            <div className="space-y-2">
+              <Button
+                onClick={handleAddToCart}
+                disabled={addedToCart}
+                className={`w-full h-14 text-base font-bold tracking-wide rounded-none transition-all ${
+                  addedToCart 
+                    ? 'bg-[#34C759] hover:bg-[#34C759] text-white' 
+                    : 'bg-[#FF3B30] hover:bg-[#D62F24] text-white btn-glow'
+                }`}
+                data-testid="add-to-cart-btn"
+              >
+                {addedToCart ? (
+                  <>
+                    <Check className="w-5 h-5 mr-2" />
+                    ADDED TO CART!
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="w-5 h-5 mr-2" />
+                    ADD TO CART
+                  </>
+                )}
+              </Button>
+              
+              {addedToCart && (
+                <Button
+                  onClick={handleViewCart}
+                  variant="outline"
+                  className="w-full h-10 border-white/20 text-white rounded-none"
+                >
+                  View Cart
+                </Button>
+              )}
+            </div>
 
             {/* Note about ordering */}
             <p className="text-xs text-[#52525B] text-center mt-4">
-              You will be redirected to our secure checkout at redpep.shop
+              Checkout with secure payment at redpep.shop
             </p>
           </div>
 

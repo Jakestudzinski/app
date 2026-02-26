@@ -44,6 +44,15 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - **Customer Order Tracking**: Public /track-order page where customers enter order ID + email to see status, tracking info, and items
 - **Email Templates Manager**: Save reusable email blast templates, load from saved templates, delete templates
 
+### Phase 6 - Abandoned Cart Recovery (February 2026)
+- **Auto-save**: Cart automatically saved to DB when customer enters email at checkout (onBlur)
+- **Auto-convert**: Cart marked as "converted" when order completes successfully
+- **Admin Page** (`/admin/abandoned-carts`): View all abandoned carts with stats (count, recoverable revenue, reminders sent)
+- **Individual Reminders**: Send targeted reminder email to specific abandoned cart
+- **Bulk Reminders**: "Send All" sends to carts 1+ hour old, not reminded in 24h, max 3 reminders per cart
+- **Smart Subject Lines**: 3 different email subject lines based on reminder count (1st: "You left something behind", 2nd: "Your cart is about to expire", 3rd: "Last chance")
+- **Dashboard Integration**: Abandoned Carts count shown on admin dashboard
+
 ## Technical Stack
 - Frontend: React 19, Tailwind CSS, Shadcn/UI, Framer Motion, React Router
 - Backend: FastAPI (Python), PyJWT for admin auth

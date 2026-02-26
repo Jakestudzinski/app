@@ -1576,6 +1576,10 @@ async def admin_approve_claim(claim_id: str, username: str = Depends(verify_toke
         {"id": claim_id},
         {"$set": {"status": "approved", "promoCode": code, "approvedBy": username, "approvedAt": datetime.now(timezone.utc).isoformat()}}
     )
+
+    # Send approval email with the promo code
+    _send_social_referral_approved_email(claim.get("email", ""), code, claim.get("platform", ""))
+
     return {"success": True, "promoCode": code}
 
 

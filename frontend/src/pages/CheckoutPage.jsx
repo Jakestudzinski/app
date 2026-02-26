@@ -320,6 +320,7 @@ export const CheckoutPage = () => {
                       type="email"
                       value={formData.email}
                       onChange={(e) => handleChange('email', e.target.value)}
+                      onBlur={saveAbandonedCart}
                       className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white ${errors.email ? 'border-[#FF3B30]' : ''}`}
                       placeholder="your@email.com"
                       data-testid="checkout-email"

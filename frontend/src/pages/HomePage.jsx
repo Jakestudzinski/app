@@ -213,6 +213,9 @@ export const HomePage = () => {
         </div>
       </section>
 
+      {/* Customer Reviews */}
+      <ReviewsCarousel />
+
       {/* Featured Products Section */}
       <section className="py-24 md:py-32" data-testid="featured-products">
         <div className="max-w-7xl mx-auto px-4 md:px-8">

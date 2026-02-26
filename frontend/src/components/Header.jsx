@@ -279,7 +279,7 @@ export const Header = () => {
                 <h3 className="text-sm font-bold text-[#FFD700]">90-Day Referral Contest</h3>
               </div>
               <p className="text-xs text-[#A1A1AA] mb-2">
-                Every <span className="text-white font-semibold">90 days</span>, the customer who generates the <span className="text-[#FFD700] font-bold">most purchases</span> from their social media referrals wins a <span className="text-[#34C759] font-bold">$200 store credit</span>.
+                Every <span className="text-white font-semibold">90 days</span>, the customer who generates the <span className="text-[#FFD700] font-bold">most purchases</span> from their social media referrals wins <span className="text-[#34C759] font-bold">$200 in reward points</span>.
               </p>
               {claimStatus.currentCycle && (
                 <div className="flex items-center gap-4 text-[10px]">
@@ -432,7 +432,7 @@ export const Header = () => {
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Post must tag <span className="text-[#A1A1AA]">@redpepshop</span> (TikTok) or <span className="text-[#A1A1AA]">@redpeplabs</span> (Twitter/X).</li>
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Post must be <span className="text-[#A1A1AA] font-medium">public</span> and remain live for at least 7 days.</li>
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> One claim per customer every <span className="text-[#A1A1AA] font-medium">90 days</span>. IP tracked.</li>
-                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> <span className="text-[#FFD700]">Contest:</span> Top referrer each 90-day cycle wins a <span className="text-[#34C759]">$200 store credit</span>.</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> <span className="text-[#FFD700]">Contest:</span> Top referrer each 90-day cycle wins <span className="text-[#34C759]">$200 in reward points</span>.</li>
                 <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Red Pepper Labs reserves the right to approve or deny any claim.</li>
               </ul>
             </div>

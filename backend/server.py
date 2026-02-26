@@ -1135,6 +1135,23 @@ async def wc_webhook(request: Request):
 
 # --- Loyalty Points System ---
 
+DEFAULT_TIERS = [
+    {"name": "Bronze", "minPoints": 0, "multiplier": 1.0, "color": "#CD7F32"},
+    {"name": "Silver", "minPoints": 500, "multiplier": 1.25, "color": "#C0C0C0"},
+    {"name": "Gold", "minPoints": 2000, "multiplier": 1.5, "color": "#FFD700"},
+    {"name": "Platinum", "minPoints": 5000, "multiplier": 2.0, "color": "#E5E4E2"},
+]
+
+
+def get_customer_tier(lifetime_points: int, tiers=None):
+    tiers = tiers or DEFAULT_TIERS
+    current = tiers[0]
+    for t in tiers:
+        if lifetime_points >= t["minPoints"]:
+            current = t
+    return current
+
+
 async def get_loyalty_settings():
     settings = await db.app_settings.find_one({"key": "loyalty_config"}, {"_id": 0})
     if not settings:

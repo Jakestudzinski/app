@@ -13,7 +13,7 @@ from datetime import datetime, timezone, timedelta
 import re
 import jwt
 import asyncio
-from email_service import send_order_confirmation, send_tracking_email, send_contact_email, send_blast_email
+from email_service import send_order_confirmation, send_tracking_email, send_contact_email, send_blast_email, send_abandoned_cart_email
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')

@@ -69,7 +69,19 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false 
               BULK ONLY
             </span>
           )}
+          {outOfStock && (
+            <span className="bg-[#FF3B30] px-2 py-1 text-[10px] font-bold text-white tracking-wider">
+              OUT OF STOCK
+            </span>
+          )}
         </div>
+
+        {/* Out of stock overlay */}
+        {outOfStock && (
+          <div className="absolute inset-0 bg-black/50 z-[5] flex items-center justify-center">
+            <span className="bg-[#FF3B30] px-4 py-2 text-sm font-bold text-white tracking-wider">OUT OF STOCK</span>
+          </div>
+        )}
 
         {/* Product image */}
         <ProductImage 

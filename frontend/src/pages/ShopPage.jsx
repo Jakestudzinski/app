@@ -27,6 +27,21 @@ export const ShopPage = () => {
   const [viewMode, setViewMode] = useState('grid');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { viewedIds, addViewed } = useRecentlyViewed();
+
+  // Get recently viewed product objects (exclude currently selected)
+  const recentlyViewedProducts = viewedIds
+    .map(id => allProducts.find(p => p.id === id))
+    .filter(Boolean)
+    .filter(p => p.id !== selectedProduct?.id);
+
+  // Get related products (same category, excluding current)
+  const getRelatedProducts = (product) => {
+    if (!product) return [];
+    return allProducts
+      .filter(p => p.id !== product.id && p.category === product.category)
+      .slice(0, 4);
+  };
 
   const filteredProducts = allProducts
     .filter(product => {

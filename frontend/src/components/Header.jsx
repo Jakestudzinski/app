@@ -144,6 +144,9 @@ export const Header = () => {
                 <Link to="/cart" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-lg font-medium text-white">
                   Cart ({itemCount})
                 </Link>
+                <Link to={isLoggedIn ? '/account' : '/auth'} onClick={() => setMobileMenuOpen(false)} className="block py-2 text-lg font-medium text-white" data-testid="mobile-account-link">
+                  {isLoggedIn ? 'My Account' : 'Sign In'}
+                </Link>
                 <Link 
                   to="/shop" 
                   onClick={() => setMobileMenuOpen(false)}

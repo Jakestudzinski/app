@@ -1706,12 +1706,12 @@ def _send_contest_winner_email(email: str, code: str):
             <h1 style="color:#FFD700;font-size:24px;margin:0 0 8px;">You Won the Referral Contest!</h1>
             <p style="color:#A1A1AA;font-size:14px;line-height:1.6;margin:0 0 24px;">
                 Congratulations! You generated the most referral purchases this cycle and earned a
-                <strong style="color:#34C759;">free vial of your choice</strong>. You only pay shipping.
+                <strong style="color:#34C759;">$200 store credit</strong>.
             </p>
             <div style="background:#111;border:2px solid #FFD700;padding:24px;margin-bottom:24px;text-align:center;">
                 <p style="color:#FFD700;font-size:10px;letter-spacing:2px;margin:0 0 8px;">YOUR WINNER CODE</p>
                 <p style="color:#34C759;font-size:32px;font-weight:bold;margin:0;letter-spacing:3px;">{code}</p>
-                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">100% off any single vial | Shipping only | Valid 30 days</p>
+                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">$200 store credit | Valid 30 days | One-time use</p>
             </div>
             <p style="color:#A1A1AA;font-size:13px;line-height:1.6;margin:0 0 24px;">
                 Use this code at checkout to get any vial for free. Keep sharing to stay on top next cycle!

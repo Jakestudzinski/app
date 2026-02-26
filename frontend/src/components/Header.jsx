@@ -24,6 +24,10 @@ export const Header = () => {
   const [referralOpen, setReferralOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [referralCode, setReferralCode] = useState('');
+  const [claimStatus, setClaimStatus] = useState({ canClaim: false, claims: [], currentCycle: null });
+  const [claimForm, setClaimForm] = useState({ platform: 'tiktok', postUrl: '' });
+  const [claimMsg, setClaimMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const location = useLocation();
   const { getItemCount, setIsCartOpen } = useCart();
   const { isLoggedIn, customer, token } = useCustomerAuth();
@@ -31,17 +35,46 @@ export const Header = () => {
 
   const openReferralModal = async () => {
     setReferralOpen(true);
+    setClaimMsg('');
     if (token) {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/auth/referral-code`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setReferralCode(data.referralCode || '');
+        const [codeRes, statusRes] = await Promise.all([
+          fetch(`${BACKEND_URL}/api/auth/referral-code`, { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(`${BACKEND_URL}/api/auth/social-referral-status`, { headers: { Authorization: `Bearer ${token}` } }),
+        ]);
+        if (codeRes.ok) {
+          const d = await codeRes.json();
+          setReferralCode(d.referralCode || '');
+        }
+        if (statusRes.ok) {
+          setClaimStatus(await statusRes.json());
         }
       } catch {}
     }
+  };
+
+  const submitClaim = async () => {
+    if (!claimForm.postUrl.trim()) return;
+    setSubmitting(true);
+    setClaimMsg('');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/auth/social-referral-claim`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...claimForm, referralCode }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setClaimMsg(data.message || 'Claim submitted!');
+        setClaimForm({ platform: 'tiktok', postUrl: '' });
+        // Refresh status
+        const sr = await fetch(`${BACKEND_URL}/api/auth/social-referral-status`, { headers: { Authorization: `Bearer ${token}` } });
+        if (sr.ok) setClaimStatus(await sr.json());
+      } else {
+        setClaimMsg(data.detail || 'Error submitting claim');
+      }
+    } catch { setClaimMsg('Failed to submit'); }
+    setSubmitting(false);
   };
 
   const copyCode = () => {

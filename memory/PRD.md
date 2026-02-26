@@ -47,18 +47,33 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 ### Phase 6 - Abandoned Cart Recovery (February 2026)
 - **Auto-save**: Cart automatically saved to DB when customer enters email at checkout (onBlur)
 - **Auto-convert**: Cart marked as "converted" when order completes successfully
-- **Admin Page** (`/admin/abandoned-carts`): View all abandoned carts with stats (count, recoverable revenue, reminders sent)
-- **Individual Reminders**: Send targeted reminder email to specific abandoned cart
-- **Bulk Reminders**: "Send All" sends to carts 1+ hour old, not reminded in 24h, max 3 reminders per cart
-- **Smart Subject Lines**: 3 different email subject lines based on reminder count (1st: "You left something behind", 2nd: "Your cart is about to expire", 3rd: "Last chance")
+- **Admin Page** (`/admin/abandoned-carts`): View all abandoned carts with stats
+- **Individual/Bulk Reminders**: Send targeted or bulk reminder emails
+- **Smart Subject Lines**: 3 different email subject lines based on reminder count
 - **Dashboard Integration**: Abandoned Carts count shown on admin dashboard
+
+### Phase 7 - Customer Accounts & Referral System (February 2026)
+- **Customer Registration/Login**: JWT-based customer auth (separate from admin auth)
+- **Customer Account Page** (`/account`): Orders, Addresses, Profile tabs
+- **Profile Management**: Edit name, phone; view member since date
+- **Address Book**: Add/delete saved shipping addresses
+- **Order History**: View all past orders with expandable details and tracking info
+- **Header Integration**: Account icon in header, links to /auth or /account based on login state
+- **Auth Page** (`/auth`): Combined login/register form with toggle
+- **WooCommerce Referral System**: Automated referral program (toggleable by admin)
+  - Post-purchase referral link generation and email
+  - 33% discount reward after 7-day verification period
+  - Admin management page with stats, toggle, process rewards, activity logs
+  - WooCommerce webhook endpoint for order verification
+- **Admin Referrals Page** (`/admin/referrals`): Toggle program, view referrals, process rewards, activity log
 
 ## Technical Stack
 - Frontend: React 19, Tailwind CSS, Shadcn/UI, Framer Motion, React Router
-- Backend: FastAPI (Python), PyJWT for admin auth
-- Database: MongoDB (orders, newsletter_subscribers, contact_messages, promo_codes, email_templates, email_blasts)
+- Backend: FastAPI (Python), PyJWT for admin & customer auth
+- Database: MongoDB
 - Email: Hostinger SMTP (smtplib, SSL port 465)
-- State: React Context (cart, admin auth), localStorage
+- State: React Context (cart, admin auth, customer auth), localStorage
+- Background Jobs: apscheduler for referral reward processing
 
 ## API Endpoints
 ### Public
@@ -68,6 +83,17 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - GET /api/orders/{order_id}
 - POST /api/orders/lookup (order ID + email)
 - POST /api/promo-codes/validate
+- GET /api/referral-program/status
+- POST /api/webhooks/woocommerce
+
+### Customer Auth (JWT protected)
+- POST /api/auth/register
+- POST /api/auth/login
+- GET /api/auth/me
+- PATCH /api/auth/me
+- GET /api/auth/orders
+- POST /api/auth/addresses
+- DELETE /api/auth/addresses/{id}
 
 ### Admin (JWT protected)
 - POST /api/admin/login | GET /api/admin/verify
@@ -79,6 +105,10 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - POST /api/admin/email-blast | GET /api/admin/email-blasts
 - GET/POST/DELETE /api/admin/email-templates
 - GET/POST/DELETE /api/admin/promo-codes
+- GET /api/admin/abandoned-carts + send reminders
+- POST /api/admin/referral-program/toggle
+- GET /api/admin/referrals | GET /api/admin/referral-logs
+- POST /api/admin/referrals/process-rewards
 
 ## Prioritized Backlog
 
@@ -89,5 +119,4 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 
 ### P2 - Nice to Have
 - Customer testimonials section
-- Affiliate/referral program
 - Loyalty points system

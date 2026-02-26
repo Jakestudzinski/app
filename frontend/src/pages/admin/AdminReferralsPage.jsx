@@ -314,7 +314,7 @@ export default function AdminReferralsPage() {
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-mono font-bold text-[#34C759]">{w.promoCode}</p>
+                        <p className="text-sm font-mono font-bold text-[#34C759]">{w.pointsAwarded ? `${w.pointsAwarded.toLocaleString()} pts` : w.promoCode}</p>
                         <p className="text-[10px] text-[#52525B]">{w.pointsAwarded ? `${w.pointsAwarded.toLocaleString()} pts` : w.promoCode || '$200 in reward points'}</p>
                       </div>
                     </div>

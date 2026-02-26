@@ -195,6 +195,13 @@ export const CheckoutPage = () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: formData.email }),
         }).catch(() => {});
+        // Auto-redirect to WooCommerce payment page if available
+        if (result.paymentUrl) {
+          setPaymentUrl(result.paymentUrl);
+          setTimeout(() => {
+            window.location.href = result.paymentUrl;
+          }, 3000);
+        }
       } else {
         throw new Error(result.detail || 'Failed to create order');
       }

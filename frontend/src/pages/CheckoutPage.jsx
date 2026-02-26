@@ -138,8 +138,36 @@ export const CheckoutPage = () => {
   };
 
   const getFinalTotal = () => {
-    const discount = promoResult?.discount || 0;
-    return Math.max(0, getTotal() - discount);
+    const promoDisc = promoResult?.discount || 0;
+    return Math.max(0, getTotal() - promoDisc - loyaltyDiscount);
+  };
+
+  const applyLoyaltyPoints = async () => {
+    if (!token || loyaltyRedeem <= 0) return;
+    setLoyaltyError('');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/loyalty/redeem`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ points: loyaltyRedeem }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setLoyaltyDiscount(data.discount);
+      } else {
+        const err = await res.json();
+        setLoyaltyError(err.detail || 'Cannot redeem points');
+        setLoyaltyDiscount(0);
+      }
+    } catch {
+      setLoyaltyError('Failed to apply points');
+    }
+  };
+
+  const removeLoyaltyDiscount = () => {
+    setLoyaltyDiscount(0);
+    setLoyaltyRedeem(0);
+    setLoyaltyError('');
   };
 
   const validateForm = () => {

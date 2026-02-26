@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { X, ShoppingCart, Trash2, Plus, Minus, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Button } from './ui/button';
-import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
 export const CartSlideout = () => {

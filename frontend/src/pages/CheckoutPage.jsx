@@ -22,7 +22,6 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { Checkbox } from '../components/ui/checkbox';
-import { getProductImage } from '../data/productImages';
 import ProductImage from '../components/ProductImage';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;

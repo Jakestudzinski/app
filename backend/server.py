@@ -137,6 +137,13 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
         raise HTTPException(status_code=401, detail="Invalid token")
 
 
+def verify_customer_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        return decode_customer_token(credentials.credentials)
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+
 # --- Public endpoints ---
 
 @api_router.get("/")

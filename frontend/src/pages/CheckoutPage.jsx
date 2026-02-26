@@ -25,7 +25,7 @@ import { Checkbox } from '../components/ui/checkbox';
 import ProductImage from '../components/ProductImage';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const WOOCOMMERCE_URL = 'https://redpep.shop';
+const WOOCOMMERCE_URL = 'https://checkout.redpep.shop';
 
 const US_STATES = [
   'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut',

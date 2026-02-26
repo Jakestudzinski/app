@@ -28,6 +28,9 @@ export const AccountPage = () => {
   const [profileForm, setProfileForm] = useState({});
   const [addressForm, setAddressForm] = useState({ label: '', address: '', city: '', state: '', zipCode: '' });
   const [showAddressForm, setShowAddressForm] = useState(false);
+  const [myReviews, setMyReviews] = useState([]);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, text: '' });
+  const [reviewMsg, setReviewMsg] = useState('');
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   useEffect(() => {
@@ -39,6 +42,9 @@ export const AccountPage = () => {
     fetch(`${BACKEND_URL}/api/auth/me`, { headers })
       .then(r => r.json())
       .then(d => { setProfile(d); setProfileForm({ firstName: d.firstName, lastName: d.lastName, phone: d.phone || '' }); });
+    fetch(`${BACKEND_URL}/api/auth/reviews`, { headers })
+      .then(r => r.json())
+      .then(d => setMyReviews(d.reviews || []));
   }, [token]);
 
   const updateProfile = async () => {

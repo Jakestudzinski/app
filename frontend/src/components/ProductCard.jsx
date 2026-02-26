@@ -74,6 +74,11 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
               OUT OF STOCK
             </span>
           )}
+          {onSale && showPct && (
+            <span className="bg-[#FFD700] px-2 py-1 text-[10px] font-black text-black tracking-wider" data-testid={`sale-badge-${product.id}`}>
+              SALE {singleDown ? `-${singlePct}%` : `-${bulkPct}%`}
+            </span>
+          )}
         </div>
 
         {/* Out of stock overlay */}

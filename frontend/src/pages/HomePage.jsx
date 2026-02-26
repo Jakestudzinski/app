@@ -15,6 +15,8 @@ import { Button } from '../components/ui/button';
 import { ProductCard } from '../components/ProductCard';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { NewsletterSignup } from '../components/NewsletterSignup';
+import { ReviewsCarousel } from '../components/ReviewsCarousel';
+import { WelcomeBackBanner } from '../components/WelcomeBackBanner';
 import { individualProducts } from '../data/products';
 import {
   Accordion,

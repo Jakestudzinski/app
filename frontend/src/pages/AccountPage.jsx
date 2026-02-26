@@ -69,8 +69,24 @@ export const AccountPage = () => {
 
   const handleLogout = () => { logout(); navigate('/'); };
 
+  const submitReview = async () => {
+    if (!reviewForm.text.trim()) return;
+    setReviewMsg('');
+    const res = await fetch(`${BACKEND_URL}/api/reviews`, { method: 'POST', headers, body: JSON.stringify(reviewForm) });
+    if (res.ok) {
+      setReviewForm({ rating: 5, text: '' });
+      setReviewMsg('Review submitted! Thank you.');
+      const r = await fetch(`${BACKEND_URL}/api/auth/reviews`, { headers });
+      setMyReviews((await r.json()).reviews || []);
+    } else {
+      const d = await res.json();
+      setReviewMsg(d.detail || 'Error submitting review');
+    }
+  };
+
   const tabs = [
     { id: 'orders', label: 'Orders', icon: Package },
+    { id: 'reviews', label: 'Reviews', icon: Star },
     { id: 'addresses', label: 'Addresses', icon: MapPin },
     { id: 'profile', label: 'Profile', icon: User },
   ];

@@ -15,6 +15,65 @@
   text-transform: uppercase;
 }
 
+/* Fiery flame text effect */
+.fiery-text {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    #FF3B30 0%,
+    #FF9500 25%,
+    #FFCC00 50%,
+    #FF9500 75%,
+    #FF3B30 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fiery-glow 2s ease-in-out infinite;
+  text-shadow: none;
+  position: relative;
+  filter: brightness(1.2);
+}
+
+.fiery-text::after {
+  content: 'RESEARCH';
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: linear-gradient(
+    90deg,
+    #FF3B30 0%,
+    #FF9500 25%,
+    #FFCC00 50%,
+    #FF9500 75%,
+    #FF3B30 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fiery-glow 2s ease-in-out infinite;
+  filter: blur(8px) brightness(1.5);
+  opacity: 0.6;
+  z-index: -1;
+}
+
+@keyframes fiery-glow {
+  0% {
+    background-position: 0% 50%;
+    filter: brightness(1.1);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: brightness(1.5);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: brightness(1.1);
+  }
+}
+
 /* Feature icon container */
 .feature-icon {
   width: 48px;

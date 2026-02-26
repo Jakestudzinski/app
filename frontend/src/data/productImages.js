@@ -14,6 +14,11 @@ const dedicatedImages = {
   'bpc157-10mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/gu5g8ejx_image%20%2810%29.jpg',
   '5am1q-50mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/9mgg10a4_image%20%288%29.jpg',
   'aod9604-5mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/j8480zwe_image%20%287%29.jpg',
+  'glow70-70mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/pcu3thco_image%20%2812%29.jpg',
+  'ghkcu-100mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/1u0i40mh_image%20%2813%29.jpg',
+  'epit-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/oabvx18u_image%20%2814%29.jpg',
+  'dsip-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/dzzra8ue_image%20%2815%29.jpg',
+  'cagrilintide-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/yca0ybh1_image%20%2816%29.jpg',
 };
 
 // Grid positions (percentage-based for background-position)

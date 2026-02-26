@@ -182,6 +182,31 @@ async def admin_set_wc_config(body: dict, username: str = Depends(verify_token))
     return {"success": True}
 
 
+# --- Product Stock Management ---
+
+@api_router.get("/stock")
+async def get_stock_status():
+    items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
+    return {item["productId"]: item["inStock"] for item in items}
+
+
+@api_router.get("/admin/stock")
+async def admin_get_stock(username: str = Depends(verify_token)):
+    items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
+    return {"stock": {item["productId"]: item["inStock"] for item in items}}
+
+
+@api_router.post("/admin/stock/{product_id}")
+async def admin_toggle_stock(product_id: str, body: dict, username: str = Depends(verify_token)):
+    in_stock = body.get("inStock", True)
+    await db.product_stock.update_one(
+        {"productId": product_id},
+        {"$set": {"inStock": in_stock, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True, "productId": product_id, "inStock": in_stock}
+
+
 @api_router.post("/newsletter/subscribe", response_model=NewsletterResponse)
 async def subscribe_newsletter(request: NewsletterSubscribeRequest):
     email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'

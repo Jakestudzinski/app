@@ -1,4 +1,7 @@
 // Product data for Red Pepper Labs
+// WooCommerce store URL
+export const WOOCOMMERCE_URL = 'https://redpep.shop';
+
 // Image URLs
 export const PRODUCT_IMAGES = {
   allVials: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/jg724kpd_all%20vials.jpg',
@@ -17,6 +20,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'A triple agonist peptide targeting GLP-1, GIP, and glucagon receptors, studied for obesity management. Trials show dose-dependent weight loss up to 24% at 48 weeks, improved glycemic control, and reduced cardiometabolic risks.',
     form: 'Lyophilized',
+    woocommerceSlug: 'glp-3',
   },
   {
     id: 'glp3-20mg',
@@ -28,6 +32,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'A triple agonist peptide targeting GLP-1, GIP, and glucagon receptors, studied for obesity management. Trials show dose-dependent weight loss up to 24% at 48 weeks, improved glycemic control, and reduced cardiometabolic risks.',
     form: 'Lyophilized',
+    woocommerceSlug: 'glp-3-2',
   },
   {
     id: 'bpc157-10mg',
@@ -39,6 +44,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'A gastric juice-derived peptide with regenerative properties. Preclinical and limited clinical studies suggest accelerated wound healing, reduced inflammation, and tissue repair in musculoskeletal injuries and gastrointestinal disorders.',
     form: 'Lyophilized',
+    woocommerceSlug: 'bpc157',
   },
   {
     id: 'motsc-10mg',
@@ -50,6 +56,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'A mitochondrial-derived peptide regulating metabolism. Animal trials show improved insulin sensitivity, enhanced physical performance, and anti-aging effects like extended lifespan and better muscle function in obesity models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'mots-c',
   },
   {
     id: 'tesa-10mg',
@@ -61,6 +68,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'A growth hormone-releasing factor analog. Phase 3 trials reveal reduced visceral fat (15-20%), improved lipid profiles, and better liver fat reduction in HIV-associated lipodystrophy and metabolic syndrome.',
     form: 'Lyophilized',
+    woocommerceSlug: 'tesamorelin-10-mg',
   },
   {
     id: '5am1q-50mg',
@@ -72,6 +80,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'An NNMT inhibitor promoting fat metabolism. Preclinical studies indicate weight loss, reduced adipose mass, and improved metabolic profiles in diet-induced obesity models.',
     form: 'Lyophilized',
+    woocommerceSlug: '5am-1q-5-mg',
   },
   {
     id: 'pinealon-10mg',
@@ -83,6 +92,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'A pineal gland-derived tripeptide with neuroprotective effects. Animal and limited human trials suggest improved cognitive function, reduced oxidative stress, and enhanced neuronal differentiation in aging and brain injury models.',
     form: 'Lyophilized',
+    woocommerceSlug: null, // Not on WooCommerce yet
   },
   {
     id: 'bpc-tb-combo',
@@ -94,6 +104,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'A combo peptide for tissue repair. Preclinical research shows enhanced wound healing, reduced inflammation, and improved recovery in tendon, ligament, and muscle injuries.',
     form: 'Lyophilized',
+    woocommerceSlug: 'bpc-tb-5-5-mg',
   },
   {
     id: 'ghkcu-100mg',
@@ -105,6 +116,7 @@ export const individualProducts = [
     bulkQty: 10,
     description: 'A copper-binding tripeptide for regeneration. Trials demonstrate increased collagen production (up to 70%), improved wound healing, reduced wrinkles, and anti-inflammatory effects in skin aging models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'ghk-cu',
   },
   {
     id: 'bac-water',
@@ -116,6 +128,7 @@ export const individualProducts = [
     bulkQty: null,
     description: 'Sterile water with benzyl alcohol preservative. Used in research for safe peptide reconstitution, preventing bacterial growth for up to 28 days, enabling multi-use without contamination.',
     form: 'Liquid',
+    woocommerceSlug: 'bacteriostatic-water',
   },
 ];
 
@@ -130,6 +143,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A peptide mimicking glucagon-like peptide-1, researched for metabolic disorders. Clinical trials demonstrate significant weight loss (15-20%), improved insulin sensitivity, reduced cardiovascular events, and potential neuroprotective effects in diabetes and obesity.',
     form: 'Lyophilized',
+    woocommerceSlug: 'glp-1',
   },
   {
     id: 'glp2-20mg-bulk',
@@ -140,6 +154,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A gut-derived peptide promoting intestinal growth. Trials indicate enhanced nutrient absorption, reduced parenteral support needs in short bowel syndrome, and improved mucosal healing in inflammatory bowel disease models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'glp-2',
   },
   {
     id: 'tb500-10mg-bulk',
@@ -150,6 +165,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A thymosin beta-4 fragment promoting healing. Animal studies show accelerated tissue repair, reduced inflammation, and improved angiogenesis in wound and injury models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'tb500',
   },
   {
     id: 'igf-1mg-bulk',
@@ -160,6 +176,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'Insulin-like growth factor peptide for growth regulation. Trials indicate enhanced muscle repair, improved bone density, and metabolic benefits in deficiency models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'igf',
   },
   {
     id: 'cagrilintide-10mg-bulk',
@@ -170,6 +187,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'An amylin analog for weight management. Phase 3 trials show 11-20% body weight reduction, improved appetite control, and metabolic enhancements in obesity.',
     form: 'Lyophilized',
+    woocommerceSlug: 'cagrilintide',
   },
   {
     id: 'nad-500mg-bulk',
@@ -180,6 +198,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A coenzyme precursor peptide for cellular energy. Clinical trials suggest reduced oxidative damage, improved metabolic function, and anti-aging effects like better insulin sensitivity in diabetes.',
     form: 'Lyophilized',
+    woocommerceSlug: 'nad',
   },
   {
     id: 'glow70-70mg-bulk',
@@ -190,6 +209,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A peptide blend potentially for skin regeneration. Limited studies suggest collagen boost, reduced inflammation, and improved tissue repair similar to GHK-Cu.',
     form: 'Lyophilized',
+    woocommerceSlug: 'glow70',
   },
   {
     id: 'klow80-80mg-bulk',
@@ -200,6 +220,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A multi-peptide blend for inflammation control. Research indicates reduced gut inflammation, enhanced healing, and immune modulation in IBD models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'klow80',
   },
   {
     id: 'aod9604-5mg-bulk',
@@ -210,6 +231,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A growth hormone fragment for fat metabolism. Trials show reduced body weight and improved lipid profiles in obesity models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'aod9604-5-mg',
   },
   {
     id: 'ipamorelin-5mg-bulk',
@@ -220,6 +242,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A growth hormone secretagogue. Animal and human trials demonstrate increased GH release, enhanced bone growth, and improved body composition.',
     form: 'Lyophilized',
+    woocommerceSlug: 'ipamorelin',
   },
   {
     id: 'ss31-10mg-bulk',
@@ -230,6 +253,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A mitochondrial-targeted peptide. Trials show reduced oxidative stress, improved muscle function, and protection in heart failure and aging models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'ss-31-10-mg',
   },
   {
     id: 'dsip-10mg-bulk',
@@ -240,6 +264,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'Delta sleep-inducing peptide. Limited trials suggest improved sleep efficiency and reduced insomnia symptoms.',
     form: 'Lyophilized',
+    woocommerceSlug: 'dsip-10-mg',
   },
   {
     id: 'kpv-10mg-bulk',
@@ -250,6 +275,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'An anti-inflammatory tripeptide. Studies indicate reduced inflammation, enhanced gut healing, and immune modulation in colitis models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'kpv-10-mg',
   },
   {
     id: 'epit-10mg-bulk',
@@ -260,6 +286,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A pineal tetrapeptide for longevity. Animal trials show extended lifespan, reduced tumors, and improved cellular repair.',
     form: 'Lyophilized',
+    woocommerceSlug: 'epit-10-mg',
   },
   {
     id: 'pt141-10mg-bulk',
@@ -270,6 +297,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A melanocortin agonist for sexual function. Phase 3 trials demonstrate improved erectile response and sexual satisfaction in dysfunction.',
     form: 'Lyophilized',
+    woocommerceSlug: 'pt141-10-mg',
   },
   {
     id: 'semax-10mg-bulk',
@@ -280,6 +308,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A neuroprotective heptapeptide. Trials show reduced anxiety, improved cognition, and enhanced recovery in stroke models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'semax-10-mg',
   },
   {
     id: 'selank-10mg-bulk',
@@ -290,6 +319,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'An anxiolytic heptapeptide. Clinical studies indicate reduced anxiety, improved mood, and immunomodulatory effects in stress models.',
     form: 'Lyophilized',
+    woocommerceSlug: 'selank-10-mg',
   },
   {
     id: 'mt2-10mg-bulk',
@@ -300,6 +330,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A melanocortin agonist for tanning. Trials show increased skin pigmentation and potential libido enhancement.',
     form: 'Lyophilized',
+    woocommerceSlug: 'mt2-10-mg',
   },
   {
     id: 'glutathione-750mcg-bulk',
@@ -310,6 +341,7 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'An antioxidant tripeptide. Trials demonstrate reduced oxidative damage, improved liver function, and better glycemic control in diabetes.',
     form: 'Lyophilized',
+    woocommerceSlug: 'glutathione-750-mcg',
   },
   {
     id: 'sermorelin-10mg-bulk',
@@ -320,8 +352,15 @@ export const bulkOnlyProducts = [
     bulkQty: 10,
     description: 'A growth hormone-releasing peptide. Trials show increased GH levels, improved body composition, and enhanced sleep in deficiency.',
     form: 'Lyophilized',
+    woocommerceSlug: 'semorelin',
   },
 ];
+
+// Get WooCommerce product URL
+export const getWooCommerceUrl = (product) => {
+  if (!product.woocommerceSlug) return null;
+  return `${WOOCOMMERCE_URL}/sample-page/${product.woocommerceSlug}/`;
+};
 
 // Get all products combined
 export const getAllProducts = () => {

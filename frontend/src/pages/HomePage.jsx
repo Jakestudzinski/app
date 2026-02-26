@@ -89,6 +89,9 @@ export const HomePage = () => {
 
   return (
     <div className="min-h-screen" data-testid="home-page">
+      {/* Welcome Back Banner */}
+      <WelcomeBackBanner />
+
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center hero-gradient overflow-hidden">
         {/* Background pattern */}

@@ -146,6 +146,10 @@ class GenerateWinnerCodeRequest(BaseModel):
     email: str
     contestCycleId: str
 
+class BanIPRequest(BaseModel):
+    ip_address: str
+    reason: str = ""
+
 # --- Auth helpers ---
 
 def create_token(username: str) -> str:

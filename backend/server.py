@@ -1320,6 +1320,253 @@ async def admin_adjust_loyalty(body: LoyaltyAdjustRequest, username: str = Depen
     return {"success": True, "newBalance": updated.get("loyaltyPoints", 0)}
 
 
+# --- Social Referral Contest System ---
+
+CONTEST_START = datetime(2025, 3, 1, tzinfo=timezone.utc)
+CONTEST_CYCLE_DAYS = 90
+
+
+def get_current_contest_cycle():
+    """Get the current 90-day contest cycle."""
+    now = datetime.now(timezone.utc)
+    if now < CONTEST_START:
+        cycle_start = CONTEST_START
+        cycle_end = CONTEST_START + timedelta(days=CONTEST_CYCLE_DAYS)
+        cycle_num = 1
+    else:
+        days_since = (now - CONTEST_START).days
+        cycle_num = (days_since // CONTEST_CYCLE_DAYS) + 1
+        cycle_start = CONTEST_START + timedelta(days=(cycle_num - 1) * CONTEST_CYCLE_DAYS)
+        cycle_end = cycle_start + timedelta(days=CONTEST_CYCLE_DAYS)
+    cycle_id = f"cycle-{cycle_start.strftime('%Y%m%d')}"
+    return {
+        "cycleId": cycle_id,
+        "cycleNumber": cycle_num,
+        "startDate": cycle_start.isoformat(),
+        "endDate": cycle_end.isoformat(),
+        "daysRemaining": max(0, (cycle_end - now).days),
+        "year": cycle_start.year,
+    }
+
+
+@api_router.post("/auth/social-referral-claim")
+async def submit_social_referral_claim(
+    body: SocialReferralClaimRequest,
+    request: Request,
+    email: str = Depends(verify_customer_token),
+):
+    """Submit a social media referral claim with IP logging and 90-day enforcement."""
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "unknown")
+    if "," in client_ip:
+        client_ip = client_ip.split(",")[0].strip()
+
+    # Check 90-day cooldown by email
+    ninety_days_ago = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
+    recent_by_email = await db.social_referral_claims.find_one(
+        {"email": email, "createdAt": {"$gte": ninety_days_ago}, "status": {"$ne": "rejected"}}
+    )
+    if recent_by_email:
+        raise HTTPException(status_code=400, detail="You can only claim once every 90 days. Check back later!")
+
+    # Check 90-day cooldown by IP
+    recent_by_ip = await db.social_referral_claims.find_one(
+        {"ip": client_ip, "createdAt": {"$gte": ninety_days_ago}, "status": {"$ne": "rejected"}}
+    )
+    if recent_by_ip:
+        raise HTTPException(status_code=400, detail="A claim from this location was already submitted recently.")
+
+    cycle = get_current_contest_cycle()
+    claim = {
+        "id": str(uuid.uuid4()),
+        "email": email,
+        "ip": client_ip,
+        "platform": body.platform,
+        "postUrl": body.postUrl,
+        "referralCode": body.referralCode,
+        "status": "pending",  # pending, approved, rejected
+        "contestCycleId": cycle["cycleId"],
+        "referredBuys": 0,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.social_referral_claims.insert_one(claim)
+    return {"success": True, "message": "Claim submitted! We'll verify your post and send your code.", "claimId": claim["id"]}
+
+
+@api_router.get("/auth/social-referral-status")
+async def get_social_referral_status(email: str = Depends(verify_customer_token)):
+    """Get customer's social referral claim history."""
+    claims = await db.social_referral_claims.find(
+        {"email": email}, {"_id": 0}
+    ).sort("createdAt", -1).to_list(20)
+    ninety_days_ago = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
+    can_claim = not any(
+        c.get("createdAt", "") >= ninety_days_ago and c.get("status") != "rejected" for c in claims
+    )
+    cycle = get_current_contest_cycle()
+    return {"claims": claims, "canClaim": can_claim, "currentCycle": cycle}
+
+
+# --- Admin Referral Analytics & Contest ---
+
+@api_router.get("/admin/referral-analytics")
+async def admin_referral_analytics(username: str = Depends(verify_token)):
+    """Referral analytics overview."""
+    cycle = get_current_contest_cycle()
+
+    total_claims = await db.social_referral_claims.count_documents({})
+    pending_claims = await db.social_referral_claims.count_documents({"status": "pending"})
+    approved_claims = await db.social_referral_claims.count_documents({"status": "approved"})
+    cycle_claims = await db.social_referral_claims.count_documents({"contestCycleId": cycle["cycleId"]})
+
+    # Total referral buys this cycle
+    cycle_pipeline = [
+        {"$match": {"contestCycleId": cycle["cycleId"], "status": "approved"}},
+        {"$group": {"_id": None, "totalBuys": {"$sum": "$referredBuys"}}},
+    ]
+    buys_result = await db.social_referral_claims.aggregate(cycle_pipeline).to_list(1)
+    total_buys = buys_result[0]["totalBuys"] if buys_result else 0
+
+    # Platform breakdown
+    platform_pipeline = [
+        {"$group": {"_id": "$platform", "count": {"$sum": 1}}},
+    ]
+    platform_data = await db.social_referral_claims.aggregate(platform_pipeline).to_list(10)
+    platforms = {p["_id"]: p["count"] for p in platform_data if p["_id"]}
+
+    return {
+        "totalClaims": total_claims,
+        "pendingClaims": pending_claims,
+        "approvedClaims": approved_claims,
+        "cycleClaims": cycle_claims,
+        "cycleBuys": total_buys,
+        "currentCycle": cycle,
+        "platforms": platforms,
+    }
+
+
+@api_router.get("/admin/referral-contest")
+async def admin_referral_contest(username: str = Depends(verify_token)):
+    """Get current contest standings."""
+    cycle = get_current_contest_cycle()
+
+    # Leaderboard: approved claims this cycle, sorted by referredBuys
+    standings = await db.social_referral_claims.find(
+        {"contestCycleId": cycle["cycleId"], "status": "approved"},
+        {"_id": 0}
+    ).sort("referredBuys", -1).to_list(50)
+
+    # All claims in this cycle (including pending)
+    all_claims = await db.social_referral_claims.find(
+        {"contestCycleId": cycle["cycleId"]},
+        {"_id": 0}
+    ).sort("createdAt", -1).to_list(100)
+
+    return {
+        "currentCycle": cycle,
+        "standings": standings,
+        "allClaims": all_claims,
+    }
+
+
+@api_router.get("/admin/referral-contest/winners")
+async def admin_get_contest_winners(username: str = Depends(verify_token)):
+    """Get all contest winners for the year."""
+    winners = await db.contest_winners.find(
+        {}, {"_id": 0}
+    ).sort("awardedAt", -1).to_list(50)
+    return {"winners": winners}
+
+
+@api_router.post("/admin/referral-contest/generate-winner-code")
+async def admin_generate_winner_code(body: GenerateWinnerCodeRequest, username: str = Depends(verify_token)):
+    """Generate a one-time free-vial code for the contest winner."""
+    # Create a promo code: 100% off single vial (shipping only)
+    code = f"WINNER-{uuid.uuid4().hex[:6].upper()}"
+    promo = {
+        "id": str(uuid.uuid4()),
+        "code": code,
+        "discountType": "percentage",
+        "discountValue": 100,
+        "minOrder": 0,
+        "maxUses": 1,
+        "usedCount": 0,
+        "isActive": True,
+        "singleVialOnly": True,
+        "expiresAt": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
+        "createdBy": f"contest_winner_{username}",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.promo_codes.insert_one(promo)
+
+    # Record winner
+    cycle = get_current_contest_cycle()
+    winner = {
+        "id": str(uuid.uuid4()),
+        "email": body.email,
+        "contestCycleId": body.contestCycleId,
+        "promoCode": code,
+        "awardedBy": username,
+        "awardedAt": datetime.now(timezone.utc).isoformat(),
+        "year": datetime.now(timezone.utc).year,
+    }
+    await db.contest_winners.insert_one(winner)
+
+    return {"success": True, "promoCode": code, "winner": body.email}
+
+
+@api_router.post("/admin/social-referral-claims/{claim_id}/approve")
+async def admin_approve_claim(claim_id: str, username: str = Depends(verify_token)):
+    """Approve a social referral claim and issue the 33% coupon."""
+    claim = await db.social_referral_claims.find_one({"id": claim_id}, {"_id": 0})
+    if not claim:
+        raise HTTPException(status_code=404, detail="Claim not found")
+    if claim.get("status") == "approved":
+        raise HTTPException(status_code=400, detail="Already approved")
+
+    # Generate 33% off single vial code
+    code = f"SOCIAL33-{uuid.uuid4().hex[:6].upper()}"
+    promo = {
+        "id": str(uuid.uuid4()),
+        "code": code,
+        "discountType": "percentage",
+        "discountValue": 33,
+        "minOrder": 0,
+        "maxUses": 1,
+        "usedCount": 0,
+        "isActive": True,
+        "singleVialOnly": True,
+        "expiresAt": (datetime.now(timezone.utc) + timedelta(days=90)).isoformat(),
+        "createdBy": f"social_referral_{username}",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.promo_codes.insert_one(promo)
+
+    await db.social_referral_claims.update_one(
+        {"id": claim_id},
+        {"$set": {"status": "approved", "promoCode": code, "approvedBy": username, "approvedAt": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"success": True, "promoCode": code}
+
+
+@api_router.post("/admin/social-referral-claims/{claim_id}/reject")
+async def admin_reject_claim(claim_id: str, username: str = Depends(verify_token)):
+    await db.social_referral_claims.update_one(
+        {"id": claim_id},
+        {"$set": {"status": "rejected", "rejectedAt": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"success": True}
+
+
+@api_router.post("/admin/social-referral-claims/{claim_id}/add-buy")
+async def admin_add_referral_buy(claim_id: str, username: str = Depends(verify_token)):
+    """Increment the referred buys count for contest tracking."""
+    await db.social_referral_claims.update_one(
+        {"id": claim_id},
+        {"$inc": {"referredBuys": 1}}
+    )
+    return {"success": True}
+
+
 # Include router
 app.include_router(api_router)
 

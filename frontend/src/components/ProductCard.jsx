@@ -27,13 +27,13 @@ export const ProductCard = ({ product, index, onViewDetails }) => {
       // For bulk only, add 10 units
       addToCart({
         ...product,
-        image: getProductImage(product.id)
+        image: getProductImage(product.id).url
       }, 1, true, 10);
     } else {
       // For individual, add single unit
       addToCart({
         ...product,
-        image: getProductImage(product.id)
+        image: getProductImage(product.id).url
       }, 1, false, 1);
     }
     
@@ -72,10 +72,10 @@ export const ProductCard = ({ product, index, onViewDetails }) => {
         </div>
 
         {/* Product image */}
-        <img 
-          src={getProductImage(product.id)} 
+        <ProductImage 
+          productId={product.id} 
           alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          className="group-hover:scale-105 transition-transform duration-300"
         />
       </div>
 

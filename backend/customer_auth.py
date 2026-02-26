@@ -24,11 +24,11 @@ def create_customer_token(email: str) -> str:
         "type": "customer",
         "exp": datetime.now(timezone.utc) + timedelta(days=30),
         "iat": datetime.now(timezone.utc),
-    }, JWT_SECRET, algorithm="HS256")
+    }, _get_secret(), algorithm="HS256")
 
 
 def decode_customer_token(token: str) -> str:
-    payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    payload = jwt.decode(token, _get_secret(), algorithms=["HS256"])
     if payload.get("type") != "customer":
         raise jwt.InvalidTokenError("Not a customer token")
     return payload["sub"]

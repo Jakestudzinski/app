@@ -19,6 +19,11 @@ const dedicatedImages = {
   'epit-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/oabvx18u_image%20%2814%29.jpg',
   'dsip-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/dzzra8ue_image%20%2815%29.jpg',
   'cagrilintide-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/yca0ybh1_image%20%2816%29.jpg',
+  'glutathione-750mcg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/ep6ai64y_image%20%2817%29.jpg',
+  'glp3-20mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/yc7404pv_image%20%2818%29.jpg',
+  'glp3-10mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/2e2aives_image%20%2819%29.jpg',
+  'glp2-20mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/mwrz6t33_image%20%2820%29.jpg',
+  'glp1-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/u3f1w1dg_image%20%2821%29.jpg',
 };
 
 // Grid positions (percentage-based for background-position)

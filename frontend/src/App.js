@@ -103,6 +103,7 @@ function App() {
             <Route path="promo-codes" element={<AdminPromoCodesPage />} />
             <Route path="referrals" element={<AdminReferralsPage />} />
             <Route path="reviews" element={<AdminReviewsPage />} />
+            <Route path="inventory" element={<AdminInventoryPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
           </Route>
         </Route>

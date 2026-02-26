@@ -5,6 +5,7 @@ import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ArrowLeft, AlertTriangle
 import { useCart } from '../context/CartContext';
 import { Button } from '../components/ui/button';
 import { getProductImage } from '../data/productImages';
+import ProductImage from '../components/ProductImage';
 
 export const CartPage = () => {
   const { 
@@ -76,10 +77,9 @@ export const CartPage = () => {
                     {/* Product info */}
                     <div className="md:col-span-6 flex gap-4">
                       <div className="w-24 h-24 bg-[#050505] flex-shrink-0 overflow-hidden">
-                        <img
-                          src={getProductImage(item.id)}
+                        <ProductImage
+                          productId={item.id}
                           alt={item.name}
-                          className="w-full h-full object-cover"
                         />
                       </div>
                       <div>

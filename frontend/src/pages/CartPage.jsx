@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Button } from '../components/ui/button';
-import { getProductImage } from '../data/productImages';
 import ProductImage from '../components/ProductImage';
 
 export const CartPage = () => {

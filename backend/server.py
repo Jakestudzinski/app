@@ -443,6 +443,7 @@ async def admin_get_stats(username: str = Depends(verify_token)):
     completed_orders = await db.orders.count_documents({"status": "completed"})
     total_subscribers = await db.newsletter_subscribers.count_documents({"is_active": True})
     total_messages = await db.contact_messages.count_documents({"status": "new"})
+    abandoned_carts = await db.abandoned_carts.count_documents({"status": "abandoned"})
 
     # Revenue
     pipeline = [{"$group": {"_id": None, "total": {"$sum": "$total"}}}]
@@ -456,6 +457,7 @@ async def admin_get_stats(username: str = Depends(verify_token)):
         "completedOrders": completed_orders,
         "totalSubscribers": total_subscribers,
         "newMessages": total_messages,
+        "abandonedCarts": abandoned_carts,
         "totalRevenue": total_revenue,
     }
 

@@ -1320,6 +1320,34 @@ async def admin_adjust_loyalty(body: LoyaltyAdjustRequest, username: str = Depen
     return {"success": True, "newBalance": updated.get("loyaltyPoints", 0)}
 
 
+@api_router.get("/referral-leaderboard")
+async def public_referral_leaderboard():
+    """Public leaderboard showing top 3 anonymized referrers for current cycle."""
+    cycle = get_current_contest_cycle()
+    top = await db.social_referral_claims.find(
+        {"contestCycleId": cycle["cycleId"], "status": "approved", "referredBuys": {"$gt": 0}},
+        {"_id": 0, "email": 1, "referredBuys": 1, "platform": 1}
+    ).sort("referredBuys", -1).limit(3).to_list(3)
+
+    # Anonymize emails
+    leaderboard = []
+    for i, entry in enumerate(top):
+        email = entry.get("email", "")
+        if "@" in email:
+            user, domain = email.split("@", 1)
+            masked = user[0] + "*" * min(len(user) - 2, 5) + (user[-1] if len(user) > 1 else "") + "@" + domain
+        else:
+            masked = "***"
+        leaderboard.append({
+            "rank": i + 1,
+            "email": masked,
+            "buys": entry.get("referredBuys", 0),
+            "platform": entry.get("platform", ""),
+        })
+
+    return {"leaderboard": leaderboard, "cycle": cycle}
+
+
 # --- Social Referral Contest System ---
 
 CONTEST_START = datetime(2026, 3, 1, tzinfo=timezone.utc)

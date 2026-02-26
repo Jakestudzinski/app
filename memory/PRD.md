@@ -17,36 +17,28 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - COA client name masking fix
 - Removed "Research Only" badge, added fiery flame animation on "RESEARCH" heading
 
-### Phase 12-13 - Referral System Overhaul (February 2026)
-- **Social Media Referral Claims**: Customers submit TikTok/Twitter posts for 33% off single vial
-- **90-Day Cooldown**: Enforced by email AND IP logging — one claim per 90 days
-- **90-Day Referral Contest** (starts 03/01/2026):
-  - Running tally of who generates the most buys from social referrals
-  - Leaderboard in admin panel sorted by referred purchases
-  - Winner gets a free vial of choice (shipping only)
-  - Tally clears every 90 days, yearly winner log preserved
-- **Admin One-Click Winner Code**: Generates WINNER-xxxxx code (100% off, single vial, 1 use)
-- **Admin Claim Management**: Approve/Reject claims, add referred buys, view analytics
-- **Referral Analytics Dashboard**: Total claims, pending, approved, platform breakdown, cycle stats
-- **Updated Referral Modal**: 3-step process, contest explanation, claim submission form, rules
-
-## Technical Stack
-- Frontend: React 19, Tailwind CSS, Shadcn/UI, Framer Motion, React Router
-- Backend: FastAPI, PyJWT, MongoDB, SMTP (Hostinger)
-- WooCommerce: REST API at checkout.redpep.shop
+### Phase 12-14 - Social Referral Contest System (February 2026)
+- **Social Media Referral Claims**: Submit TikTok/Twitter posts for 33% off single vial
+- **90-Day Cooldown**: Enforced by email AND IP logging
+- **90-Day Referral Contest** (starts 03/01/2026): Top referrer wins free vial (shipping only)
+- **Admin Contest Management**: Approve/reject claims, add referred buys, leaderboard, one-click winner code
+- **Referral Analytics**: Total claims, platform breakdown, cycle stats
+- **Automated Emails**: Approval email with 33% code, winner email with free vial code
+- **Customer Percentile Ranking**: Rank, progress bar, motivational messaging in referral popup
+- **Updated Rules**: 90-day cooldown, cannot combine with other promos, IP tracked
 
 ## Key API Endpoints
-### Social Referral (NEW)
+### Social Referral
 - POST /api/auth/social-referral-claim (IP + 90-day enforcement)
-- GET /api/auth/social-referral-status
+- GET /api/auth/social-referral-status (includes contest percentile/rank)
 - GET /api/admin/referral-analytics
 - GET /api/admin/referral-contest (leaderboard)
 - GET /api/admin/referral-contest/winners
-- POST /api/admin/referral-contest/generate-winner-code
-- POST /api/admin/social-referral-claims/{id}/approve|reject|add-buy
+- POST /api/admin/referral-contest/generate-winner-code (sends email)
+- POST /api/admin/social-referral-claims/{id}/approve (sends email) | reject | add-buy
 
-## Key DB Collections (NEW)
-- **social_referral_claims**: `{ id, email, ip, platform, postUrl, status, contestCycleId, referredBuys, promoCode, createdAt }`
+## Key DB Collections
+- **social_referral_claims**: `{ id, email, ip, platform, postUrl, status, contestCycleId, referredBuys, promoCode }`
 - **contest_winners**: `{ id, email, contestCycleId, promoCode, awardedBy, awardedAt, year }`
 
 ## Prioritized Backlog

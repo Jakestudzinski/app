@@ -355,6 +355,11 @@ async def create_order(request: dict):
             site_url = os.environ.get("REACT_APP_BACKEND_URL", "https://redpep.shop")
             loop.run_in_executor(None, send_referral_email, customer_email, referral_code, site_url)
 
+        # Award loyalty points
+        points_earned = 0
+        if customer_email:
+            points_earned = await award_loyalty_points(customer_email, order_id, total)
+
         return {
             "success": True,
             "orderId": order_id,
@@ -362,6 +367,7 @@ async def create_order(request: dict):
             "total": round(total, 2),
             "referralCode": referral_code,
             "paymentUrl": payment_url,
+            "pointsEarned": points_earned,
             "message": "Order created successfully",
         }
     except Exception as e:

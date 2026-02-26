@@ -28,6 +28,7 @@ export default function AdminDashboard() {
     { label: 'Revenue', value: `$${stats.totalRevenue.toFixed(2)}`, icon: DollarSign, color: '#FF3B30' },
     { label: 'Subscribers', value: stats.totalSubscribers, icon: Users, color: '#AF52DE', link: '/admin/subscribers' },
     { label: 'New Messages', value: stats.newMessages, icon: MessageSquare, color: '#FF9500', link: '/admin/messages' },
+    { label: 'Abandoned Carts', value: stats.abandonedCarts, icon: ShoppingCart, color: '#FF9500', link: '/admin/abandoned-carts' },
   ] : [];
 
   return (

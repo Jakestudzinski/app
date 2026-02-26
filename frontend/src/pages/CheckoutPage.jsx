@@ -621,7 +621,7 @@ export const CheckoutPage = () => {
                 </Button>
                 
                 <p className="text-xs text-[#52525B] text-center mt-4">
-                  You will complete payment on redpep.shop
+                  Secure payment via WooCommerce
                 </p>
               </motion.div>
             </div>

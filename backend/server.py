@@ -1636,30 +1636,37 @@ async def admin_get_contest_winners(username: str = Depends(verify_token)):
 
 @api_router.post("/admin/referral-contest/generate-winner-code")
 async def admin_generate_winner_code(body: GenerateWinnerCodeRequest, username: str = Depends(verify_token)):
-    """Generate a one-time free-vial code for the contest winner."""
-    # Create a promo code: $200 store credit
-    code = f"WINNER-{uuid.uuid4().hex[:6].upper()}"
-    promo = {
+    """Award $200 in reward points to the contest winner."""
+    # Calculate points: $200 worth based on redemption rate (default 100 pts = $1)
+    config = await get_loyalty_settings()
+    redemption_rate = config.get("redemptionRate", 100.0)
+    points_to_award = int(200 * redemption_rate)  # $200 * 100 pts/$ = 20,000 pts
+
+    # Award loyalty points to the winner
+    customer = await db.customers.find_one({"email": body.email})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found. They must have an account to receive reward points.")
+
+    tx = {
         "id": str(uuid.uuid4()),
-        "code": code,
-        "discountType": "fixed",
-        "discountValue": 200,
-        "minOrder": 0,
-        "maxUses": 1,
-        "usedCount": 0,
-        "isActive": True,
-        "expiresAt": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
-        "createdBy": f"contest_winner_{username}",
+        "email": body.email,
+        "type": "earn",
+        "points": points_to_award,
+        "note": f"Referral contest winner - Cycle {body.contestCycleId}",
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }
-    await db.promo_codes.insert_one(promo)
+    await db.loyalty_transactions.insert_one(tx)
+    await db.customers.update_one(
+        {"email": body.email},
+        {"$inc": {"loyaltyPoints": points_to_award, "lifetimePoints": points_to_award}},
+    )
 
     # Record winner
     winner = {
         "id": str(uuid.uuid4()),
         "email": body.email,
         "contestCycleId": body.contestCycleId,
-        "promoCode": code,
+        "pointsAwarded": points_to_award,
         "awardedBy": username,
         "awardedAt": datetime.now(timezone.utc).isoformat(),
         "year": datetime.now(timezone.utc).year,
@@ -1667,9 +1674,9 @@ async def admin_generate_winner_code(body: GenerateWinnerCodeRequest, username: 
     await db.contest_winners.insert_one(winner)
 
     # Send winner email
-    _send_contest_winner_email(body.email, code)
+    _send_contest_winner_email(body.email, points_to_award)
 
-    return {"success": True, "promoCode": code, "winner": body.email}
+    return {"success": True, "pointsAwarded": points_to_award, "winner": body.email}
 
 
 @api_router.post("/admin/social-referral-claims/{claim_id}/approve")

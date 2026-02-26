@@ -17,7 +17,7 @@ const STATUS_COLORS = {
 };
 
 export const AccountPage = () => {
-  const { token, customer, logout } = useCustomerAuth();
+  const { token, customer, logout, loading: authLoading } = useCustomerAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState('orders');
   const [orders, setOrders] = useState([]);
@@ -30,6 +30,7 @@ export const AccountPage = () => {
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   useEffect(() => {
+    if (!authLoading && !token) { navigate('/auth'); return; }
     if (!token) return;
     fetch(`${BACKEND_URL}/api/auth/orders`, { headers })
       .then(r => r.json())

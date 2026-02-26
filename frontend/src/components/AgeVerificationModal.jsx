@@ -126,7 +126,7 @@ export const AgeVerificationModal = ({ onVerified }) => {
               >
                 <SelectValue placeholder="Select age" />
               </SelectTrigger>
-              <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
+              <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none z-[200] max-h-60">
                 {[...Array(83)].map((_, i) => (
                   <SelectItem 
                     key={i + 18} 

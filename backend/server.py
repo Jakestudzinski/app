@@ -897,9 +897,15 @@ async def admin_process_rewards(username: str = Depends(verify_token)):
 # --- WooCommerce Webhook ---
 
 @api_router.post("/webhooks/woocommerce")
-async def wc_webhook(request: dict):
-    # Process the webhook
-    await process_wc_webhook(db, request)
+async def wc_webhook(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        # WooCommerce ping or empty body
+        return {"success": True}
+    if not body or not isinstance(body, dict):
+        return {"success": True}
+    await process_wc_webhook(db, body)
     return {"success": True}
 
 

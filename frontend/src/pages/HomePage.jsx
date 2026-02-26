@@ -16,6 +16,7 @@ import { ProductCard } from '../components/ProductCard';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { NewsletterSignup } from '../components/NewsletterSignup';
 import { ReviewsCarousel } from '../components/ReviewsCarousel';
+import { ReferralLeaderboard } from '../components/ReferralLeaderboard';
 import { WelcomeBackBanner } from '../components/WelcomeBackBanner';
 import { individualProducts } from '../data/products';
 import {
@@ -215,6 +216,9 @@ export const HomePage = () => {
 
       {/* Customer Reviews */}
       <ReviewsCarousel />
+
+      {/* Referral Leaderboard */}
+      <ReferralLeaderboard />
 
       {/* Featured Products Section */}
       <section className="py-24 md:py-32" data-testid="featured-products">

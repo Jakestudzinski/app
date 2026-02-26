@@ -1,150 +1,129 @@
 <analysis>**original_problem_statement**: The user wants to build a professional and trustworthy peptide website named Red Pepper Labs, modeled after .
 
 **PRODUCT REQUIREMENTS:**
-1.  **Age/Use Verification**: A modal on entry for age (21+) and research-only purpose agreement.
-2.  **Branding**: Use a specific logo and banner with a fiery theme.
-3.  **Core Pages**: Home, Shop, About, Certificate of Authenticity (COA), Contact, and Terms.
-4.  **Products**: Display products with individual/bulk pricing and details in a modal. Each product must have a unique, cropped image.
-5.  **COA Page**: Mask client names, display COA images, and provide a support email for missing COAs.
-6.  **Shopping Cart & Checkout**: Full on-site cart with a seamless, automated redirect to an external WooCommerce store for payment.
-7.  **Newsletter**: A signup form to collect and store emails.
-8.  **Admin Panel**: A secure admin area () for viewing dashboards, managing orders, subscribers, contact messages, sending email blasts, managing promo codes, email templates, reviews, and product inventory.
-9.  **Automated Emails**: System should automatically send emails for order confirmation, shipping updates, contact form replies, and abandoned cart reminders.
-10. **Customer Accounts & Loyalty**: Users should be able to register, log in, manage their accounts, and participate in a loyalty points system.
-11. **WooCommerce Referral System**: An automated referral program that rewards existing customers for bringing in new sales, integrated via WooCommerce webhooks.
-12. **Customer Reviews**: A system for customers to leave reviews, which are displayed in a carousel on the homepage and managed by an admin.
+The initial goal was to build a full-featured e-commerce and marketing site. Key requirements included: age verification, specific branding, core pages (Home, Shop, About, COA, Contact), a product catalog with detailed views, a seamless on-site cart with checkout handled by an external WooCommerce store, newsletter signup, and customer reviews.
+
+The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, and promotions), a multi-tiered customer loyalty system, and an advanced social media referral contest with public leaderboards and automated rewards. Most recently, the user has requested dynamic pricing controls from the admin panel.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A feature-complete full-stack application (React/FastAPI/MongoDB). The frontend has all core pages, a seamless WooCommerce checkout flow, customer accounts, a review submission system, and a homepage reviews carousel. The backend features a comprehensive JWT-protected admin panel with sales analytics, order management, promo code stats, an email blast tool, an automated referral system, review management, and product inventory control.
+A feature-rich full-stack application using React, FastAPI, and MongoDB. The site is live and functional, featuring a complete customer journey from browsing products to purchasing via a seamless WooCommerce integration.
 
-The critical WooCommerce integration has been stabilized by moving API credentials from  files (which caused deployment inconsistencies) into a shared MongoDB collection, ensuring both preview and production environments work correctly. All 30 product images have been uploaded and mapped.
+**Key Features Implemented:**
+*   **Frontend**: All core pages, customer accounts (login/register), a dynamic shop with sale pricing, a homepage reviews carousel, a public referral leaderboard, and a social sharing system.
+*   **Backend**: A secure JWT-protected admin panel with dashboards for sales analytics, order management, promo code tracking, an email blast tool, an automated referral system, review moderation, and product inventory/pricing control.
+*   **Loyalty & Referrals**: A multi-tiered loyalty points system and a sophisticated 90-day social media referral contest with automated claim processing, IP-based limits, and winner management.
+*   **Integrations**: A robust and hardened integration with WooCommerce for checkout, where API credentials are securely stored in the database. SMTP is used for automated emails.
 
 **Last working item**:
-The agent was responding to two user requests: fixing a bug with client name masking on a Certificate of Authenticity (COA) page and a feature request to build a customer loyalty points system.
+The agent was processing a multi-part feature request from the user. It had just begun exploring the codebase to gather context for the required changes.
 
--   **Last item agent was working**: Investigating why the client name for the NAD+ 500 COA was not being masked. The agent had just started debugging by viewing the  file to check how the masking utility was being implemented. The loyalty points system has been requested but no code has been written for it yet.
--   **Status**: IN PROGRESS
+-   **Last item agent was working**: Analyzing the code to implement four new requests:
+    1.  Change the referral contest prize from a  to .
+    2.  Add admin tools to ban IPs and delete messages from the contact form.
+    3.  Split the Top Selling Products admin widget into Single Vials and Bulk.
+    4.  Update product images for  and .
+-   **Status**: NOT STARTED
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: Use the  tool to verify the COA name masking fix. For the new loyalty points system, use  after implementation is complete to ensure it integrates correctly with accounts and checkout.
+-   **Which testing method agent to use?**: Use  after implementing the backend logic for rewards, admin controls, and dashboard stats. Use the  tool to verify the frontend UI changes in the admin panel and the new product images on the shop page.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0)** The client name on the NAD+ 500mg COA is not being masked correctly.
-
-**Issues Detail**:
--   **Issue 1: COA client name is not masked**
-    -   **Attempted fixes**: The agent viewed  to begin the investigation.
-    -   **Next debug checklist**:
-        1.  Examine  more closely.
-        2.  Verify that the  property from the  object is being passed to the  utility function before being rendered in the JSX.
-        3.  If it is not being passed to the function, wrap  in the  call.
-        4.  If it *is* being passed correctly, check the source of the COA data in  to ensure the data for NAD+ 500mg is structured correctly.
-        5.  After applying the fix, navigate to the COA page and use the  tool to confirm the name is masked (e.g., L********e).
-    -   **Why fix this issue and what will be achieved with the fix?** This is required to protect client privacy, a core requirement of the application.
-    -   **Status**: IN PROGRESS
-    -   **Is recurring issue?** N
-    -   **Should Test frontend/backend/both after fix?** Frontend
-    -   **Blocked on other issue**: None.
+-   There are no known bugs. All pending items are feature requests.
 
 **In progress Task List**:
--   None.
+-   **Task 1: (P0) Implement Multi-Part User Request**
+    -   **Description**: Address the four new feature requests from the user's latest message.
+    -   **Where to resume**: The agent has already viewed  and . The next step is to start implementing the required changes.
+    -   **What will be achieved with this?**: The referral contest prize will be updated, spam control will be added for contact messages, admin sales analytics will be improved, and product imagery will be updated.
+    -   **Status**: NOT STARTED
+    -   **Should Test frontend/backend/both after fix?**: Both.
+    -   **Blocked on something**: None.
 
 **Upcoming and Future Tasks**
--   **Task 1: (P0) Implement Loyalty Points System**
-    -   **Description**: The user wants a system where customers earn points for purchases, which can then be redeemed for discounts on future orders.
-    -   **Requirements**:
-        1.  **Backend**: Create endpoints to award points after an order, fetch a user's point balance, and apply points as a discount to the cart. Store loyalty settings (e.g., points-to-dollar ratio) in the database.
-        2.  **Frontend (Customer)**: Display the points balance and history on the . Add a feature on the  for users to apply their points.
-        3.  **Frontend (Admin)**: Create a new admin page to manage loyalty program settings and view/adjust individual user points.
-    -   **Status**: NOT STARTED
+-   **Task 1: (P1) Blog/Research Section**: Build a new section of the website for blog posts or research articles to improve SEO and user engagement.
+-   **Task 2: (P1) Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch, likely for authenticity or quality assurance purposes.
+-   **Task 3: (P2) Refactor Backend**: The main  file has grown very large. It should be refactored by splitting logic into multiple FastAPI routers (e.g., , ) to improve maintainability.
 
 **Completed work in this session**
--   **Customer Accounts & Referral System**: Built the complete customer registration, login, and account management system. Implemented the automated WooCommerce referral program.
--   **Seamless WooCommerce Checkout**: Engineered a robust checkout flow that creates an order via the WooCommerce API and auto-redirects the user to a direct payment URL.
--   **WooCommerce Integration Hardening**: Migrated WooCommerce API credentials from  files to the MongoDB database to resolve critical deployment inconsistencies between preview and production environments.
--   **Customer Reviews System**: Implemented a full-featured review system allowing users to submit reviews from their account page, with an admin panel to manage them and a dynamic carousel on the homepage.
--   **Inventory Management**: Added a complete inventory control system, allowing an admin to mark products as In Stock or Out of Stock, which immediately reflects on the frontend by disabling purchases.
--   **Admin Panel Enhancements**: Redesigned the Promo Codes page to boldly display sales statistics (revenue, usage count) for each code.
--   **Product Image Management**: Uploaded, matched, and corrected images for all 30 products.
--   **UI/UX Fixes**: Added an admin login link to the footer, improved the visibility of the BULK ONLY badge, and fixed numerous bugs in the checkout UI.
--   **Critical Bug Fixes**:
-    -   Resolved a bug where the customer login failed due to the JWT secret being loaded incorrectly.
-    -   Fixed a checkout-crashing bug caused by a duplicate  key in the API payload.
-    -   Diagnosed and provided user guidance to fix several WooCommerce configuration issues (read-only API keys, incorrect store URL, Coming Soon mode, payment gateway setup).
+-   **COA Page Fix**: Added the missing Client column to display masked names.
+-   **Loyalty Points System**: Implemented a full, multi-tiered loyalty points system (earn/redeem, multipliers, admin controls).
+-   **Admin-Controlled Pricing**: Built a system for admins to override product prices and create sales, which are reflected on the frontend with sale badges and percentage-off displays.
+-   **Social Media Referral System**:
+    -   Created a 90-day referral contest with automated IP-based claim limits, admin approval workflows, and email notifications.
+    -   Added a public leaderboard widget to the homepage.
+    -   Added Share on X/TikTok buttons with pre-filled, compliant marketing copy.
+    -   Implemented a URL shortener () for cleaner referral links.
+-   **Homepage Redesign**: Updated hero section copy and added a fiery text animation. Removed the Made with Emergent badge.
+-   **Image & Content Updates**: Replaced multiple product images and updated referral program text across the site as requested by the user.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend**: React, Tailwind CSS, Shadcn UI, React Router
--   **Backend**: FastAPI (Python), PyJWT
--   **Database**: MongoDB
--   **Checkout Flow**: A hybrid approach where the cart is managed locally, but order creation and payment are handled by a headless integration with a WooCommerce store via its REST API.
--   **Configuration Management**: Critical secrets and configuration (like WooCommerce API keys) are stored in a  collection in MongoDB to ensure consistency across different deployment environments.
+-   **Frontend**: React, Tailwind CSS, Shadcn UI, React Router.
+-   **Backend**: FastAPI (Python), PyJWT.
+-   **Database**: MongoDB.
+-   **Dynamic Pricing**: A  collection is used to dynamically adjust prices and apply sales without changing static product data.
+-   **Referral Contest Logic**: The system manages time-based contest cycles, logs IPs to enforce claim limits, and uses aggregation pipelines for leaderboards and analytics. The  array within the  collection, which contains an  flag, is key for sales analysis.
 
 **key DB schema**
 -   **users**: 
 -   **orders**: 
--   **reviews**: 
--   **settings**: , 
--   **products**: (Implicitly managed via a  collection) 
--   **promo_codes**: 
--   **referrals**: 
-
-**changes in tech stack**
--   No new libraries were added, but the application's reliability was improved by shifting dependency from  files to a database-centric configuration for the WooCommerce integration.
+-   **pricing_overrides**: 
+-   **social_referral_claims**: 
+-   **banned_ips** (to be created): 
 
 **All files of reference**
--   **/app/frontend/src/pages/COAPage.jsx**: File to inspect for the COA masking bug.
--   **/app/backend/server.py**: Contains the logic for orders, reviews, and inventory. Will need to be modified for the loyalty system.
--   **/app/backend/woocommerce_service.py**: Contains the logic for creating orders on the external WooCommerce store.
--   **/app/frontend/src/pages/CheckoutPage.jsx**: Has been modified extensively to support the seamless redirect flow. Will need changes for the loyalty system.
--   **/app/frontend/src/pages/AccountPage.jsx**: Where users see their info. Will need to be updated to show loyalty points.
--   **/app/frontend/src/pages/admin/AdminInventoryPage.jsx**: New page for managing stock.
--   **/app/frontend/src/pages/admin/AdminReviewsPage.jsx**: New page for managing reviews.
+-   **/app/backend/server.py**: Core file for all new backend logic.
+-   **/app/frontend/src/pages/admin/AdminDashboard.jsx**: To be modified for the new sales widgets.
+-   **/app/frontend/src/pages/admin/AdminContactPage.jsx**: To be modified for ban/delete functionality.
+-   **/app/frontend/src/components/Header.jsx**: Contains the referral modal; needs text updates.
+-   **/app/frontend/src/components/ReferralLeaderboard.jsx**: Needs text updates.
+-   **/app/public/images/products/**: Directory where new product images will be placed.
+
+**Areas that need refactoring**:
+-   ****: This file is now over 1500 lines and is a high-priority candidate for refactoring. The logic should be broken down into separate FastAPI routers to improve code organization and maintainability.
+-   **Product Data Source**: The master list of products is defined statically in both  and . This should be centralized to a single file (e.g., ) to avoid inconsistencies.
 
 **Critical Info for New Agent**
--   The immediate priority is to fix the client name masking bug on the COA page. It's a small but important fix for user privacy.
--   The next major task is building the loyalty points system from scratch. This will involve backend, frontend, and admin changes.
--   The WooCommerce integration is stable but complex. It relies on credentials stored in the  collection in MongoDB. Do not attempt to use  variables for this, as it will break production deployment. The user's store is at .
+-   The user's latest request is multi-faceted. Address each part systematically, starting with the backend changes for rewards and admin tools, then the frontend UI, and finally the image updates.
+-   When splitting the Top Selling Products widget, analyze the  collection. The  array stored in each order document contains an  boolean flag, which is the correct way to differentiate between single vial and bulk sales.
+-   The backend is becoming monolithic. After completing the current high-priority tasks, you should propose refactoring  into smaller, manageable FastAPI routers.
 
 **documents and test reports created in this job**
--    (updated)
--   Multiple test reports in  from features implemented in this session.
+-    (Continuously updated)
+-   Multiple test reports in  for each major feature deployment.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (LATEST):** Reported the COA name masking bug for NAD+ 500 and requested a new loyalty points system.
-2.  **User:** Confirmed the live checkout flow is working after troubleshooting.
-3.  **User:** Sent a screenshot of the Coming Soon page, which was blocking checkout.
-4.  **User:** Asked about payment gateway setup (Airwallex vs. WooPayments).
-5.  **User:** Sent a screenshot of incorrect WooCommerce page settings.
-6.  **User:** Reported the checkout was taking them to a blank page.
-7.  **User:** Reported multiple product images were swapped and needed correction.
-8.  **User:** Reported the Place Order button was giving an error.
-9.  **User:** Confirmed the checkout page isn't gathering credit card info directly (which is correct behavior).
-10. **User:** Requested the admin promo codes page be enhanced to boldly display sales data per code.
+1.  **User (LATEST)**: Request to change contest prize to points, add admin IP ban/delete for messages, split top-selling widget, and update two product images. **(PENDING)**
+2.  **User**: Asks how to view the project's code.
+3.  **User**: Requests change to homepage hero text to be more community-focused.
+4.  **User**: Requests a referral link shortener ().
+5.  **User**: Requests Share on TikTok/Twitter buttons for the referral program.
+6.  **User**: Requests a public leaderboard widget for the referral contest.
+7.  **User**: Asks to remove the Made with Emergent badge.
+8.  **User**: Requests email notifications for contest winners and percentile rankings for participants.
+9.  **User**: Requests significant enhancements to the referral program, including a 90-day contest, IP logging, and admin tracking.
+10. **User**: Requests a dynamic pricing system managed from the admin panel and updates to referral rules/images.
 
 **Project Health Check:**
--   **Broken**:
-    -   Client name masking on the COA page is not working for at least one product ().
--   **Mocked**:
-    -   None. The payment flow is a live integration with WooCommerce.
+-   **Broken**: None.
+-   **Mocked**: None.
 
 **3rd Party Integrations**
--   **WooCommerce**: Core to the checkout process. Integrated via REST API for creating orders and generating payment links. Credentials are in the database.
--   **SMTP (Hostinger)**: Used for all outgoing application emails.
+-   **WooCommerce**: Live integration for creating orders and generating payment links. Credentials stored securely in the database.
+-   **SMTP (Hostinger)**: Used for all automated outgoing emails (referral claims, contest winners, etc.).
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The agent used  for all major features like the reviews and inventory systems.
+-   **Testing agent used after significant changes**: YES. The agent has consistently used  to validate major features and backend changes, resulting in high-quality, stable deployments.
 -   **Troubleshoot agent used after agent stuck in loop**: NO
 -   **Test files created**: None.
--   **Known regressions**: The COA masking bug appears to be a minor regression or an edge case that was missed.
+-   **Known regressions**: None at present.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
--   **WooCommerce API**: Stored in the database; no need to access directly.
 
 **What agent forgot to execute**
--   The agent was just beginning to investigate the COA masking bug when the session ended. The implementation of the loyalty points system is pending.</analysis>
+-   The agent has not forgotten anything but was interrupted before it could begin implementing the latest set of user requests.</analysis>

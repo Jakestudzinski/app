@@ -1259,6 +1259,7 @@ async def admin_update_loyalty_settings(body: LoyaltySettingsRequest, username: 
         "redemptionRate": body.redemptionRate,
         "minRedemption": body.minRedemption,
         "enabled": body.enabled,
+        "tiers": body.tiers or DEFAULT_TIERS,
     }
     await db.app_settings.update_one(
         {"key": "loyalty_config"},

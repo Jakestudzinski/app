@@ -2,10 +2,14 @@ import { useState, useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+// Context
+import { CartProvider } from "./context/CartContext";
+
 // Components
 import { AgeVerificationModal } from "./components/AgeVerificationModal";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
+import { CartSlideout } from "./components/CartSlideout";
 
 // Pages
 import { HomePage } from "./pages/HomePage";
@@ -14,6 +18,8 @@ import { COAPage } from "./pages/COAPage";
 import { AboutPage } from "./pages/AboutPage";
 import { ContactPage } from "./pages/ContactPage";
 import { TermsPage } from "./pages/TermsPage";
+import { CartPage } from "./pages/CartPage";
+import { CheckoutPage } from "./pages/CheckoutPage";
 
 function App() {
   const [isVerified, setIsVerified] = useState(false);
@@ -51,22 +57,27 @@ function App() {
   }
 
   return (
-    <div className="App min-h-screen bg-[#050505] noise-overlay">
-      <BrowserRouter>
-        <Header />
-        <main>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/shop" element={<ShopPage />} />
-            <Route path="/coa" element={<COAPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-          </Routes>
-        </main>
-        <Footer />
-      </BrowserRouter>
-    </div>
+    <CartProvider>
+      <div className="App min-h-screen bg-[#050505] noise-overlay">
+        <BrowserRouter>
+          <Header />
+          <CartSlideout />
+          <main>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/shop" element={<ShopPage />} />
+              <Route path="/coa" element={<COAPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+            </Routes>
+          </main>
+          <Footer />
+        </BrowserRouter>
+      </div>
+    </CartProvider>
   );
 }
 

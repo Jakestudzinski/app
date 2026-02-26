@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ShoppingCart, FlaskConical } from 'lucide-react';
+import { Menu, X, ShoppingCart, FlaskConical, User } from 'lucide-react';
 import { Button } from './ui/button';
 import { useCart } from '../context/CartContext';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 
 const navLinks = [
   { name: 'Home', path: '/' },

@@ -188,18 +188,6 @@ export const coaData = [
   },
   {
     id: 16,
-    product: 'GHRP-2',
-    batchNumber: '024-G82-TSX',
-    reportNumber: 'COA-G82-TSX',
-    purity: '98.86%',
-    testDate: '2025-03-11',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: 'N/A',
-    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/57vsapr8_coa12.jfif'
-  },
-  {
-    id: 17,
     product: 'GHK-Cu (Copper Tripeptide-1)',
     batchNumber: 'PG-GHK-25070102',
     reportNumber: 'COA-25070102',
@@ -211,7 +199,7 @@ export const coaData = [
     imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/3je70vtu_coa13.jfif'
   },
   {
-    id: 18,
+    id: 17,
     product: 'Epitalon 50mg',
     batchNumber: '2025062301-1',
     reportNumber: 'COA-062301',
@@ -223,7 +211,7 @@ export const coaData = [
     imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/ekuqmfuu_coa14.jfif'
   },
   {
-    id: 19,
+    id: 18,
     product: 'BPC-157',
     batchNumber: '2025060301-1',
     reportNumber: 'COA-060301',
@@ -233,31 +221,6 @@ export const coaData = [
     status: 'Verified',
     clientName: 'N/A',
     imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/txtvqek6_coa15.jfif'
-  },
-  // Batch 5 COAs (Final)
-  {
-    id: 20,
-    product: 'LR3-IGF1',
-    batchNumber: '024-L82-TSX',
-    reportNumber: 'COA-L82-TSX',
-    purity: '97.31%',
-    testDate: '2025-03-21',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: 'N/A',
-    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/v5l2i7x9_coa16.jfif'
-  },
-  {
-    id: 21,
-    product: 'Somatropin 24IU',
-    batchNumber: '20250408',
-    reportNumber: 'COA-20250408',
-    purity: '100.20%',
-    testDate: '2025-04-07',
-    method: 'HPLC/SEC',
-    status: 'Verified',
-    clientName: 'H*****e',
-    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/p5ntgrvz_coa17.jfif'
   },
 ];
 

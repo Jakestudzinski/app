@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Tag, Plus, Trash2, Percent, DollarSign } from 'lucide-react';
+import { Tag, Plus, Trash2, Percent, DollarSign, TrendingUp, ShoppingBag, RefreshCw } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import {
@@ -17,6 +17,7 @@ export default function AdminPromoCodesPage() {
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   const fetchCodes = () => {
+    setLoading(true);
     fetch(`${API}/api/admin/promo-codes`, { headers })
       .then(r => r.json())
       .then(d => setCodes(d.codes || []))
@@ -52,13 +53,50 @@ export default function AdminPromoCodesPage() {
     fetchCodes();
   };
 
+  const totalSales = codes.reduce((s, c) => s + (c.salesCount || 0), 0);
+  const totalRevenue = codes.reduce((s, c) => s + (c.totalRevenue || 0), 0);
+  const totalDiscounts = codes.reduce((s, c) => s + (c.totalDiscountGiven || 0), 0);
+
   return (
     <div data-testid="admin-promo-codes-page">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-white">Promo Codes</h1>
-        <Button onClick={() => setShowForm(!showForm)} className="bg-[#FF3B30] hover:bg-[#D62F24] rounded-none" data-testid="new-promo-btn">
-          <Plus className="w-4 h-4 mr-1" /> New Code
-        </Button>
+        <div>
+          <h1 className="text-2xl font-bold text-white">Promo Codes</h1>
+          <p className="text-sm text-[#A1A1AA] mt-1">{codes.length} codes | {totalSales} total sales | ${totalRevenue.toLocaleString()} revenue</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="ghost" size="sm" onClick={fetchCodes} className="text-[#A1A1AA]">
+            <RefreshCw className="w-4 h-4" />
+          </Button>
+          <Button onClick={() => setShowForm(!showForm)} className="bg-[#FF3B30] hover:bg-[#D62F24] rounded-none" data-testid="new-promo-btn">
+            <Plus className="w-4 h-4 mr-1" /> New Code
+          </Button>
+        </div>
+      </div>
+
+      {/* Summary stats */}
+      <div className="grid grid-cols-3 gap-4 mb-6">
+        <div className="bg-[#0A0A0A] border border-white/10 p-5">
+          <div className="flex items-center gap-2 mb-1">
+            <ShoppingBag className="w-4 h-4 text-[#FF3B30]" />
+            <p className="text-xs text-[#A1A1AA] uppercase tracking-wider">Total Promo Sales</p>
+          </div>
+          <p className="text-3xl font-bold text-white">{totalSales}</p>
+        </div>
+        <div className="bg-[#0A0A0A] border border-white/10 p-5">
+          <div className="flex items-center gap-2 mb-1">
+            <TrendingUp className="w-4 h-4 text-[#34C759]" />
+            <p className="text-xs text-[#A1A1AA] uppercase tracking-wider">Revenue from Promos</p>
+          </div>
+          <p className="text-3xl font-bold text-[#34C759]">${totalRevenue.toLocaleString()}</p>
+        </div>
+        <div className="bg-[#0A0A0A] border border-white/10 p-5">
+          <div className="flex items-center gap-2 mb-1">
+            <DollarSign className="w-4 h-4 text-[#FF9500]" />
+            <p className="text-xs text-[#A1A1AA] uppercase tracking-wider">Discounts Given</p>
+          </div>
+          <p className="text-3xl font-bold text-[#FF9500]">${totalDiscounts.toLocaleString()}</p>
+        </div>
       </div>
 
       {/* Create form */}
@@ -110,33 +148,56 @@ export default function AdminPromoCodesPage() {
         </div>
       )}
 
-      {/* Code list */}
+      {/* Code cards */}
       {loading ? (
         <p className="text-[#A1A1AA]">Loading...</p>
       ) : codes.length === 0 ? (
         <p className="text-[#A1A1AA]">No promo codes created yet.</p>
       ) : (
-        <div className="bg-[#0A0A0A] border border-white/10 divide-y divide-white/5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {codes.map(c => (
-            <div key={c.id} className="flex items-center justify-between px-4 py-3">
-              <div className="flex items-center gap-4">
-                <Tag className="w-4 h-4 text-[#FF3B30]" />
-                <span className="text-sm font-bold text-white font-mono">{c.code}</span>
-                <span className="text-sm text-[#A1A1AA]">
-                  {c.discountType === 'percentage' ? <><Percent className="w-3 h-3 inline" /> {c.discountValue}%</> : <><DollarSign className="w-3 h-3 inline" />{c.discountValue}</>}
+            <div key={c.id} className="bg-[#0A0A0A] border border-white/10 p-5 hover:border-[#FF3B30]/30 transition-colors" data-testid={`promo-card-${c.code}`}>
+              {/* Header: Code name + status */}
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <Tag className="w-5 h-5 text-[#FF3B30]" />
+                  <span className="text-xl font-black text-white font-mono tracking-wider">{c.code}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 ${c.isActive ? 'bg-[#34C759]/20 text-[#34C759]' : 'bg-[#FF3B30]/20 text-[#FF3B30]'}`}>
+                    {c.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                  {c.isActive && (
+                    <button onClick={() => deactivate(c.id)} className="text-[#52525B] hover:text-[#FF3B30] p-1" data-testid={`deactivate-promo-${c.code}`}>
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Discount info */}
+              <div className="flex items-center gap-2 mb-4">
+                <span className="bg-[#FF3B30]/15 text-[#FF3B30] px-3 py-1 text-lg font-bold">
+                  {c.discountType === 'percentage' ? `${c.discountValue}% OFF` : `$${c.discountValue} OFF`}
                 </span>
-                {c.minOrder > 0 && <span className="text-xs text-[#52525B]">Min: ${c.minOrder}</span>}
+                {c.minOrder > 0 && <span className="text-xs text-[#52525B]">min ${c.minOrder}</span>}
                 <span className="text-xs text-[#52525B]">Used: {c.usedCount || 0}{c.maxUses > 0 ? `/${c.maxUses}` : ''}</span>
               </div>
-              <div className="flex items-center gap-3">
-                <span className={`text-[10px] font-bold uppercase px-2 py-0.5 ${c.isActive ? 'bg-[#34C759]/20 text-[#34C759]' : 'bg-[#FF3B30]/20 text-[#FF3B30]'}`}>
-                  {c.isActive ? 'Active' : 'Inactive'}
-                </span>
-                {c.isActive && (
-                  <button onClick={() => deactivate(c.id)} className="text-[#52525B] hover:text-[#FF3B30]" data-testid={`deactivate-promo-${c.code}`}>
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
+
+              {/* Sales stats - BOLD */}
+              <div className="grid grid-cols-3 gap-3 bg-[#111] p-3">
+                <div>
+                  <p className="text-2xl font-bold text-white">{c.salesCount || 0}</p>
+                  <p className="text-[10px] text-[#52525B] uppercase">Sales</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#34C759]">${(c.totalRevenue || 0).toLocaleString()}</p>
+                  <p className="text-[10px] text-[#52525B] uppercase">Revenue</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#FF9500]">${(c.totalDiscountGiven || 0).toLocaleString()}</p>
+                  <p className="text-[10px] text-[#52525B] uppercase">Discounts</p>
+                </div>
               </div>
             </div>
           ))}

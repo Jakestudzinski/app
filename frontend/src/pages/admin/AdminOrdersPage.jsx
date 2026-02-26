@@ -163,11 +163,11 @@ export default function AdminOrdersPage() {
 
       {loading ? (
         <p className="text-[#A1A1AA]">Loading orders...</p>
-      ) : filtered.length === 0 ? (
+      ) : orders.length === 0 ? (
         <p className="text-[#A1A1AA]">No orders found.</p>
       ) : (
         <div className="space-y-3">
-          {filtered.map(order => (
+          {orders.map(order => (
             <div key={order.orderId} className="bg-[#0A0A0A] border border-white/10" data-testid={`order-row-${order.orderId}`}>
               {/* Order header row */}
               <button

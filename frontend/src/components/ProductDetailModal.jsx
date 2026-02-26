@@ -266,6 +266,36 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
             </p>
           </div>
 
+          {/* Related Products */}
+          {relatedProducts.length > 0 && (
+            <div className="mt-6" data-testid="related-products-section">
+              <h4 className="text-sm font-semibold text-white uppercase tracking-wide mb-3">
+                Related Products
+              </h4>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {relatedProducts.map(rp => (
+                  <button
+                    key={rp.id}
+                    onClick={() => onViewRelated?.(rp)}
+                    className="bg-[#050505] border border-white/5 hover:border-[#FF3B30]/30 p-3 transition-all text-left group"
+                    data-testid={`related-product-${rp.id}`}
+                  >
+                    <div className="aspect-square mb-2 overflow-hidden">
+                      <ProductImage productId={rp.id} alt={rp.name} />
+                    </div>
+                    <p className="text-xs font-semibold text-white truncate group-hover:text-[#FF3B30] transition-colors">
+                      {rp.name}
+                    </p>
+                    <p className="text-[10px] text-[#52525B]">{rp.dosage}</p>
+                    <p className="text-xs text-[#FF3B30] font-bold mt-1">
+                      ${rp.singlePrice || (rp.bulkPrice / 10).toFixed(0)}/ea
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Disclaimer */}
           <div className="mt-6 p-4 bg-[#FF3B30]/5 border border-[#FF3B30]/20">
             <div className="flex items-start gap-3">

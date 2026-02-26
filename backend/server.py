@@ -1026,6 +1026,15 @@ async def get_customer_reviews(email: str = Depends(verify_customer_token)):
     return {"reviews": reviews}
 
 
+@api_router.get("/auth/referral-code")
+async def get_customer_referral_code(email: str = Depends(verify_customer_token)):
+    referral = await db.referrals.find_one(
+        {"referrerEmail": email, "status": {"$in": ["active", "pending_reward"]}},
+        {"_id": 0, "referralCode": 1}
+    )
+    return {"referralCode": referral.get("referralCode") if referral else None}
+
+
 @api_router.get("/admin/reviews")
 async def admin_get_reviews(username: str = Depends(verify_token)):
     reviews = await db.reviews.find({}, {"_id": 0}).sort("createdAt", -1).to_list(500)

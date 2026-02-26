@@ -126,6 +126,7 @@ export const COAPage = () => {
               <TableHeader>
                 <TableRow className="border-white/10 hover:bg-transparent">
                   <TableHead className="text-[#A1A1AA]">Product</TableHead>
+                  <TableHead className="text-[#A1A1AA]">Client</TableHead>
                   <TableHead className="text-[#A1A1AA]">Batch Number</TableHead>
                   <TableHead className="text-[#A1A1AA]">Purity</TableHead>
                   <TableHead className="text-[#A1A1AA]">Test Date</TableHead>
@@ -143,6 +144,9 @@ export const COAPage = () => {
                   >
                     <TableCell className="font-semibold text-white">
                       {coa.product}
+                    </TableCell>
+                    <TableCell className="text-[#A1A1AA] text-sm" data-testid={`coa-client-${coa.id}`}>
+                      {coa.clientName || 'N/A'}
                     </TableCell>
                     <TableCell className="text-[#A1A1AA] font-mono text-sm">
                       {coa.batchNumber}

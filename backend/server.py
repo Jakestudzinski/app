@@ -185,7 +185,7 @@ async def create_order(request: dict):
             "shippingAddress": request.get("shipping"),
             "items": request.get("items"),
             "subtotal": request.get("subtotal"),
-            "shippingCost": request.get("shipping", 15),
+            "shippingCost": 15,  # Fixed flat rate shipping
             "total": request.get("total"),
             "status": "pending",
             "paymentStatus": "unpaid",

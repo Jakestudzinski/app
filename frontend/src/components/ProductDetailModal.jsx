@@ -83,9 +83,6 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
               <div>
                 {/* Badges */}
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="bg-gradient-to-r from-[#FF3B30] to-[#FF9500] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-                    Research Only
-                  </span>
                   <span className="bg-[#1C1C1E] border border-white/10 px-2 py-1 text-[10px] font-semibold text-[#34C759]">
                     99%+ PURE
                   </span>

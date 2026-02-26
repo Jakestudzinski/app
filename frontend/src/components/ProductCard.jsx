@@ -52,13 +52,6 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false 
     >
       {/* Image container */}
       <div className="product-image-container aspect-square relative overflow-hidden">
-        {/* Research badge */}
-        <div className="absolute top-3 left-3 z-10">
-          <span className="research-badge text-white">
-            Research Only
-          </span>
-        </div>
-        
         {/* Purity badge */}
         <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
           <span className="bg-[#1C1C1E] border border-white/10 px-2 py-1 text-[10px] font-semibold text-[#34C759]">

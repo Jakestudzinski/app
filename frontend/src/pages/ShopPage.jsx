@@ -71,6 +71,12 @@ export const ShopPage = () => {
   const handleViewDetails = (product) => {
     setSelectedProduct(product);
     setIsModalOpen(true);
+    addViewed(product.id);
+  };
+
+  const handleViewRelated = (product) => {
+    setSelectedProduct(product);
+    addViewed(product.id);
   };
 
   const handleCloseModal = () => {

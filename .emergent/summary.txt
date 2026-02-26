@@ -6,167 +6,145 @@
 3.  **Core Pages**: Home, Shop, About, Certificate of Authenticity (COA), Contact, and Terms.
 4.  **Products**: Display products with individual/bulk pricing and details in a modal. Each product must have a unique, cropped image.
 5.  **COA Page**: Mask client names, display COA images, and provide a support email for missing COAs.
-6.  **Shopping Cart & Checkout**: Full on-site cart and checkout for shipping info, with a flat 5 shipping rate. Payment is redirected to an external WooCommerce store.
+6.  **Shopping Cart & Checkout**: Full on-site cart with a seamless, automated redirect to an external WooCommerce store for payment.
 7.  **Newsletter**: A signup form to collect and store emails.
-8.  **Admin Panel**: A secure admin area () for:
-    *   Viewing dashboards with sales analytics (top products, revenue).
-    *   Managing orders (view details, update status, add tracking numbers).
-    *   Viewing lists of newsletter subscribers and contact form messages.
-    *   Sending email blasts to subscribers.
-    *   Managing promo codes and email templates.
-    *   Viewing abandoned carts.
+8.  **Admin Panel**: A secure admin area () for viewing dashboards, managing orders, subscribers, contact messages, sending email blasts, managing promo codes, email templates, reviews, and product inventory.
 9.  **Automated Emails**: System should automatically send emails for order confirmation, shipping updates, contact form replies, and abandoned cart reminders.
-10. **Customer Accounts**: Users should be able to register, log in, and manage their accounts.
-11. **WooCommerce Referral System**:
-    *   An automated referral program that can be toggled on/off.
-    *   Post-purchase, customers receive a unique referral link via email to share on social media.
-    *   If a referral leads to a new purchase, the original customer (referrer) receives a 33% discount code for a single vial after a 7-day verification delay.
-    *   The system must be 100% automated using WooCommerce webhooks.
+10. **Customer Accounts & Loyalty**: Users should be able to register, log in, manage their accounts, and participate in a loyalty points system.
+11. **WooCommerce Referral System**: An automated referral program that rewards existing customers for bringing in new sales, integrated via WooCommerce webhooks.
+12. **Customer Reviews**: A system for customers to leave reviews, which are displayed in a carousel on the homepage and managed by an admin.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack React/FastAPI application is in place. The frontend includes all core pages, a complete shopping cart and checkout flow, product detail modals, and advanced features like Recently Viewed and Related Products. The backend features a comprehensive, JWT-protected admin panel with dashboards, analytics, order management, promo code creation, and an email blast system. The application is integrated with an SMTP provider for automated emails (order confirmations, tracking, abandoned carts). The foundation for the customer account and WooCommerce referral system has been laid on the backend, but it's incomplete and has a known bug.
+A feature-complete full-stack application (React/FastAPI/MongoDB). The frontend has all core pages, a seamless WooCommerce checkout flow, customer accounts, a review submission system, and a homepage reviews carousel. The backend features a comprehensive JWT-protected admin panel with sales analytics, order management, promo code stats, an email blast tool, an automated referral system, review management, and product inventory control.
+
+The critical WooCommerce integration has been stabilized by moving API credentials from  files (which caused deployment inconsistencies) into a shared MongoDB collection, ensuring both preview and production environments work correctly. All 30 product images have been uploaded and mapped.
 
 **Last working item**:
-The agent was in the middle of a large, multi-feature implementation: building a customer account system and integrating a complex WooCommerce-based referral program.
+The agent was responding to two user requests: fixing a bug with client name masking on a Certificate of Authenticity (COA) page and a feature request to build a customer loyalty points system.
 
--   **Last item agent was working**: Debugging the newly created customer authentication endpoint. The agent discovered that the customer login was failing because the  was being read as  in the  module. This happens because the module is imported before  is called in , so the environment variable isn't available at import time.
+-   **Last item agent was working**: Investigating why the client name for the NAD+ 500 COA was not being masked. The agent had just started debugging by viewing the  file to check how the masking utility was being implemented. The loyalty points system has been requested but no code has been written for it yet.
 -   **Status**: IN PROGRESS
 -   **Agent Testing Done**: N
--   **Which testing method agent to use?**: testing_agent_v3_fork. This is a large and complex feature touching auth, backend services, and multiple frontend pages. A comprehensive test is required after the implementation is complete.
+-   **Which testing method agent to use?**: Use the  tool to verify the COA name masking fix. For the new loyalty points system, use  after implementation is complete to ensure it integrates correctly with accounts and checkout.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0)** Customer login is broken due to a JWT secret loading error.
+-   **Issue 1: (P0)** The client name on the NAD+ 500mg COA is not being masked correctly.
 
 **Issues Detail**:
--   **Issue 1: Customer login is broken**
-    -   **Attempted fixes**: The agent correctly identified the root cause:  in  is read at module import time, before  has a chance to load the  file.
+-   **Issue 1: COA client name is not masked**
+    -   **Attempted fixes**: The agent viewed  to begin the investigation.
     -   **Next debug checklist**:
-        1.  Open .
-        2.  Modify the file to read  from  *inside* the functions that need it (, ), rather than at the top level of the module. This will delay reading the variable until after it has been loaded by the main server application.
-        3.  Restart the backend service.
-        4.  Retry the  command to test the  endpoint to confirm the fix.
-    -   **Why fix this issue and what will be achieved with the fix?** This is a critical blocker. The entire customer account system and the subsequent referral program cannot function without a working login.
+        1.  Examine  more closely.
+        2.  Verify that the  property from the  object is being passed to the  utility function before being rendered in the JSX.
+        3.  If it is not being passed to the function, wrap  in the  call.
+        4.  If it *is* being passed correctly, check the source of the COA data in  to ensure the data for NAD+ 500mg is structured correctly.
+        5.  After applying the fix, navigate to the COA page and use the  tool to confirm the name is masked (e.g., L********e).
+    -   **Why fix this issue and what will be achieved with the fix?** This is required to protect client privacy, a core requirement of the application.
     -   **Status**: IN PROGRESS
     -   **Is recurring issue?** N
-    -   **Should Test frontend/backend/both after fix?** Backend
-    -   **Blocked on other issue**: None. This is the primary blocker.
+    -   **Should Test frontend/backend/both after fix?** Frontend
+    -   **Blocked on other issue**: None.
 
 **In progress Task List**:
--   **Task 1: (P0) Complete Customer Accounts and WooCommerce Referral System**
-    -   **Where to resume**: After fixing the JWT bug (Issue 1), the agent needs to build the frontend for the customer-facing and admin-facing features.
-        1.  Create new frontend pages: , , .
-        2.  Create the admin referral management page: .
-        3.  Update  to include the new public and admin routes.
-        4.  Update  to display Login/Register/Account links conditionally.
-        5.  Update  to add a link to the new Referral System page in the sidebar.
-        6.  Update  to add the toggle setting for the referral system and the ability to notify the mailing list.
-    -   **What will be achieved with this?** This will deliver the full customer account system and the automated WooCommerce referral program as requested by the user.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?** Both
-    -   **Blocked on something**: Issue 1: Customer login is broken.
+-   None.
 
 **Upcoming and Future Tasks**
--   None. The current task is very large. After completion, the agent should seek user confirmation and ask for the next set of priorities.
+-   **Task 1: (P0) Implement Loyalty Points System**
+    -   **Description**: The user wants a system where customers earn points for purchases, which can then be redeemed for discounts on future orders.
+    -   **Requirements**:
+        1.  **Backend**: Create endpoints to award points after an order, fetch a user's point balance, and apply points as a discount to the cart. Store loyalty settings (e.g., points-to-dollar ratio) in the database.
+        2.  **Frontend (Customer)**: Display the points balance and history on the . Add a feature on the  for users to apply their points.
+        3.  **Frontend (Admin)**: Create a new admin page to manage loyalty program settings and view/adjust individual user points.
+    -   **Status**: NOT STARTED
 
 **Completed work in this session**
--   **Initial Bug Fixes**:
-    -   Implemented individual product images using a CSS background-sprite technique.
-    -   Verified COA client name masking was working correctly.
-    -   Corrected the support email address () across the application.
--   **Feature Enhancements**:
-    -   Added Recently Viewed and Related Products sections to the shop.
-    -   Fixed the z-index issue on the age verification dropdown.
--   **Admin Panel & Email Automation**:
-    -   Built a complete, secure admin panel with JWT authentication.
-    -   Implemented a full suite of automated emails (order confirmation, tracking, contact form) using an SMTP service.
-    -   Added advanced admin features: sales analytics, email blast tool, promo code management, and abandoned cart recovery with automated reminders.
--   **User-Facing Features**:
-    -   Updated the browser tab title and favicon.
-    -   Added a public Track Order page.
-    -   Integrated promo code functionality into the checkout page.
+-   **Customer Accounts & Referral System**: Built the complete customer registration, login, and account management system. Implemented the automated WooCommerce referral program.
+-   **Seamless WooCommerce Checkout**: Engineered a robust checkout flow that creates an order via the WooCommerce API and auto-redirects the user to a direct payment URL.
+-   **WooCommerce Integration Hardening**: Migrated WooCommerce API credentials from  files to the MongoDB database to resolve critical deployment inconsistencies between preview and production environments.
+-   **Customer Reviews System**: Implemented a full-featured review system allowing users to submit reviews from their account page, with an admin panel to manage them and a dynamic carousel on the homepage.
+-   **Inventory Management**: Added a complete inventory control system, allowing an admin to mark products as In Stock or Out of Stock, which immediately reflects on the frontend by disabling purchases.
+-   **Admin Panel Enhancements**: Redesigned the Promo Codes page to boldly display sales statistics (revenue, usage count) for each code.
+-   **Product Image Management**: Uploaded, matched, and corrected images for all 30 products.
+-   **UI/UX Fixes**: Added an admin login link to the footer, improved the visibility of the BULK ONLY badge, and fixed numerous bugs in the checkout UI.
+-   **Critical Bug Fixes**:
+    -   Resolved a bug where the customer login failed due to the JWT secret being loaded incorrectly.
+    -   Fixed a checkout-crashing bug caused by a duplicate  key in the API payload.
+    -   Diagnosed and provided user guidance to fix several WooCommerce configuration issues (read-only API keys, incorrect store URL, Coming Soon mode, payment gateway setup).
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
 -   **Frontend**: React, Tailwind CSS, Shadcn UI, React Router
--   **Backend**: FastAPI (Python), PyJWT for authentication
+-   **Backend**: FastAPI (Python), PyJWT
 -   **Database**: MongoDB
--   **Authentication**: Separate JWT-based systems for Admin and Customers.
--   **Email**: SMTP integration for transactional emails and marketing blasts.
--   **Background Jobs**:  used for periodic tasks (e.g., referral reward processing, abandoned cart reminders).
--   **3rd Party Integration**: WooCommerce REST API for webhook processing and coupon creation.
+-   **Checkout Flow**: A hybrid approach where the cart is managed locally, but order creation and payment are handled by a headless integration with a WooCommerce store via its REST API.
+-   **Configuration Management**: Critical secrets and configuration (like WooCommerce API keys) are stored in a  collection in MongoDB to ensure consistency across different deployment environments.
 
 **key DB schema**
--   **newsletter_subscribers**: 
+-   **users**: 
 -   **orders**: 
--   **contact_messages**: 
+-   **reviews**: 
+-   **settings**: , 
+-   **products**: (Implicitly managed via a  collection) 
 -   **promo_codes**: 
--   **abandoned_carts**: 
--   **users**:  (for customers)
 -   **referrals**: 
--   **rewards**: 
 
 **changes in tech stack**
--   Added  Python library for API interaction.
--   Added  for running background tasks.
+-   No new libraries were added, but the application's reliability was improved by shifting dependency from  files to a database-centric configuration for the WooCommerce integration.
 
 **All files of reference**
--   **/app/backend/server.py**: Heavily modified to include new endpoints for customer auth, referrals, webhooks, and background task scheduling.
--   **/app/backend/customer_auth.py**: Newly created file for customer registration/login logic. **Contains the blocking bug.**
--   **/app/backend/referral_service.py**: Newly created file to manage referral logic.
--   **/app/backend/woocommerce_service.py**: Newly created file for WooCommerce API interactions.
--   **/app/backend/.env**: Updated with  and WooCommerce API keys. **A restart is required after changes.**
--   Files to be created/modified on the frontend:
-    -   , , , 
-    -   , , 
+-   **/app/frontend/src/pages/COAPage.jsx**: File to inspect for the COA masking bug.
+-   **/app/backend/server.py**: Contains the logic for orders, reviews, and inventory. Will need to be modified for the loyalty system.
+-   **/app/backend/woocommerce_service.py**: Contains the logic for creating orders on the external WooCommerce store.
+-   **/app/frontend/src/pages/CheckoutPage.jsx**: Has been modified extensively to support the seamless redirect flow. Will need changes for the loyalty system.
+-   **/app/frontend/src/pages/AccountPage.jsx**: Where users see their info. Will need to be updated to show loyalty points.
+-   **/app/frontend/src/pages/admin/AdminInventoryPage.jsx**: New page for managing stock.
+-   **/app/frontend/src/pages/admin/AdminReviewsPage.jsx**: New page for managing reviews.
 
 **Critical Info for New Agent**
--   You are resuming a large, multi-part feature implementation. The highest priority is to fix the customer login bug in .
--   The bug is due to the  being read at import time before it's loaded from . Move the  call inside the functions that use the secret.
--   After fixing the backend auth, proceed to build the entire frontend for customer accounts and the admin referral management page. The backend structure is mostly in place but has not been fully tested.
--   The referral system's logic is complex: it involves creating referrals on order, listening for WooCommerce webhooks for new customer purchases, and running a scheduled job to issue rewards after a 7-day delay.
--   The user has provided WooCommerce API keys, which are in .
+-   The immediate priority is to fix the client name masking bug on the COA page. It's a small but important fix for user privacy.
+-   The next major task is building the loyalty points system from scratch. This will involve backend, frontend, and admin changes.
+-   The WooCommerce integration is stable but complex. It relies on credentials stored in the  collection in MongoDB. Do not attempt to use  variables for this, as it will break production deployment. The user's store is at .
 
 **documents and test reports created in this job**
--   
--   Multiple test reports in  from previous features.
+-    (updated)
+-   Multiple test reports in  from features implemented in this session.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (LATEST):** Requested customer accounts and a complex, automated WooCommerce referral system.
-2.  **User:** Provided WooCommerce API keys and asked for the referral feature to be toggleable.
-3.  **User:** Requested an abandoned cart recovery feature.
-4.  **User:** Requested an email blast feature.
-5.  **User:** Requested several admin panel enhancements (analytics, promo codes, etc.) and a public order tracking page.
-6.  **User:** Provided admin credentials and SMTP details.
-7.  **User:** Confirmed Hostinger for email and provided an incorrect support email, later corrected.
-8.  **User:** Asked for the browser tab title/icon to be fixed, contact form to send emails, and a full admin panel to be built.
-9.  **User:** Requested Recently Viewed and Related Products features and reported the age dropdown bug.
-10. **User:** Reported three initial bugs: non-individual product images, incorrect COA masking, and wrong support email.
+1.  **User (LATEST):** Reported the COA name masking bug for NAD+ 500 and requested a new loyalty points system.
+2.  **User:** Confirmed the live checkout flow is working after troubleshooting.
+3.  **User:** Sent a screenshot of the Coming Soon page, which was blocking checkout.
+4.  **User:** Asked about payment gateway setup (Airwallex vs. WooPayments).
+5.  **User:** Sent a screenshot of incorrect WooCommerce page settings.
+6.  **User:** Reported the checkout was taking them to a blank page.
+7.  **User:** Reported multiple product images were swapped and needed correction.
+8.  **User:** Reported the Place Order button was giving an error.
+9.  **User:** Confirmed the checkout page isn't gathering credit card info directly (which is correct behavior).
+10. **User:** Requested the admin promo codes page be enhanced to boldly display sales data per code.
 
 **Project Health Check:**
 -   **Broken**:
-    -   Customer login/registration is non-functional due to the backend  loading bug.
-    -   The customer account and referral system features are incomplete.
+    -   Client name masking on the COA page is not working for at least one product ().
 -   **Mocked**:
-    -   The final payment step remains a redirect to an external WooCommerce site. This is the intended behavior.
+    -   None. The payment flow is a live integration with WooCommerce.
 
 **3rd Party Integrations**
--   **WooCommerce**: Used for payment redirect and now being integrated via REST API for an automated referral program.  and  keys are provided.
--   **SMTP (Hostinger)**: Used for all outgoing application emails. Credentials are in .
+-   **WooCommerce**: Core to the checkout process. Integrated via REST API for creating orders and generating payment links. Credentials are in the database.
+-   **SMTP (Hostinger)**: Used for all outgoing application emails.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The agent has consistently used  after every major feature implementation, ensuring high-quality, regression-tested code.
+-   **Testing agent used after significant changes**: YES. The agent used  for all major features like the reviews and inventory systems.
 -   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**: None. Testing has been done via the testing agent.
--   **Known regressions**: None.
+-   **Test files created**: None.
+-   **Known regressions**: The COA masking bug appears to be a minor regression or an edge case that was missed.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
--   **WooCommerce API**: Keys are in .
+-   **WooCommerce API**: Stored in the database; no need to access directly.
 
 **What agent forgot to execute**
--   The agent was in the middle of implementing the customer account and referral system. It correctly identified a bug preventing customer login but had not yet applied the fix. The entire frontend for this large feature set remains to be built.</analysis>
+-   The agent was just beginning to investigate the COA masking bug when the session ended. The implementation of the loyalty points system is pending.</analysis>

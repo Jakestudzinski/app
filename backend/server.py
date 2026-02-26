@@ -1,16 +1,19 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import re
-
+import jwt
+import asyncio
+from email_service import send_order_confirmation, send_tracking_email, send_contact_email
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -20,30 +23,23 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Auth config
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-# Newsletter Models
-class NewsletterSubscription(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    email: str
-    subscribed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    source: str = "website"
-    is_active: bool = True
+# --- Models ---
 
 class NewsletterSubscribeRequest(BaseModel):
     email: str
@@ -52,132 +48,112 @@ class NewsletterResponse(BaseModel):
     success: bool
     message: str
 
-# Order Models
-class OrderCustomer(BaseModel):
-    email: str
-    firstName: str
-    lastName: str
-    phone: str
-
-class OrderShipping(BaseModel):
-    address: str
-    apartment: Optional[str] = None
-    city: str
-    state: str
-    zipCode: str
-
-class OrderItem(BaseModel):
-    productId: str
+class ContactFormRequest(BaseModel):
     name: str
-    dosage: str
-    price: float
-    quantity: int
-    isBulk: bool = False
-    bulkQty: int = 1
+    email: str
+    inquiryType: str
+    subject: str
+    message: str
 
-class CreateOrderRequest(BaseModel):
-    customer: OrderCustomer
-    shipping: OrderShipping
-    items: List[OrderItem]
-    subtotal: float
-    shipping: float = Field(alias='shipping_cost')
-    total: float
-    
-    class Config:
-        populate_by_name = True
+class AdminLoginRequest(BaseModel):
+    username: str
+    password: str
 
-class Order(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    orderId: str = Field(default_factory=lambda: f"RPL-{uuid.uuid4().hex[:8].upper()}")
-    customer: dict
-    shippingAddress: dict
-    items: list
-    subtotal: float
-    shippingCost: float
-    total: float
-    status: str = "pending"
-    createdAt: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    paymentStatus: str = "unpaid"
+class TrackingRequest(BaseModel):
+    trackingNumber: str
+    carrier: str = "USPS"
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class OrderStatusUpdate(BaseModel):
+    status: Optional[str] = None
+    paymentStatus: Optional[str] = None
 
-# Add your routes to the router instead of directly to app
+class AdminNoteRequest(BaseModel):
+    note: str
+
+# --- Auth helpers ---
+
+def create_token(username: str) -> str:
+    payload = {
+        "sub": username,
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+        "iat": datetime.now(timezone.utc),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
+
+def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=["HS256"])
+        return payload["sub"]
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+
+# --- Public endpoints ---
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Red Pepper Labs API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Newsletter endpoints
 @api_router.post("/newsletter/subscribe", response_model=NewsletterResponse)
 async def subscribe_newsletter(request: NewsletterSubscribeRequest):
-    # Validate email format
     email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
     if not re.match(email_pattern, request.email):
         raise HTTPException(status_code=400, detail="Invalid email address")
-    
+
     email_lower = request.email.lower().strip()
-    
-    # Check if email already exists
+
     existing = await db.newsletter_subscribers.find_one({"email": email_lower}, {"_id": 0})
     if existing:
         if existing.get("is_active"):
             return NewsletterResponse(success=True, message="You're already subscribed! Check your email for exclusive deals.")
         else:
-            # Reactivate subscription
             await db.newsletter_subscribers.update_one(
                 {"email": email_lower},
                 {"$set": {"is_active": True, "subscribed_at": datetime.now(timezone.utc).isoformat()}}
             )
             return NewsletterResponse(success=True, message="Welcome back! Your subscription has been reactivated.")
-    
-    # Create new subscription
-    subscription = NewsletterSubscription(email=email_lower)
-    doc = subscription.model_dump()
-    doc['subscribed_at'] = doc['subscribed_at'].isoformat()
-    
+
+    doc = {
+        "id": str(uuid.uuid4()),
+        "email": email_lower,
+        "subscribed_at": datetime.now(timezone.utc).isoformat(),
+        "source": "website",
+        "is_active": True,
+    }
     await db.newsletter_subscribers.insert_one(doc)
-    
     return NewsletterResponse(success=True, message="Welcome! You'll receive exclusive deals and promotions.")
 
-@api_router.get("/newsletter/subscribers")
-async def get_newsletter_subscribers():
-    """Admin endpoint to view subscribers"""
-    subscribers = await db.newsletter_subscribers.find({"is_active": True}, {"_id": 0}).to_list(10000)
-    return {"count": len(subscribers), "subscribers": subscribers}
 
-# Order endpoints
+@api_router.post("/contact")
+async def submit_contact_form(request: ContactFormRequest):
+    # Save to DB
+    doc = {
+        "id": str(uuid.uuid4()),
+        "name": request.name,
+        "email": request.email,
+        "inquiryType": request.inquiryType,
+        "subject": request.subject,
+        "message": request.message,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "status": "new",
+    }
+    await db.contact_messages.insert_one(doc)
+
+    # Send email in background
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, send_contact_email, request.name, request.email, request.inquiryType, request.subject, request.message)
+
+    return {"success": True, "message": "Message sent successfully"}
+
+
 @api_router.post("/orders")
 async def create_order(request: dict):
-    """Create a new order"""
     try:
         order_id = f"RPL-{uuid.uuid4().hex[:8].upper()}"
-        
         order_doc = {
             "id": str(uuid.uuid4()),
             "orderId": order_id,
@@ -185,49 +161,181 @@ async def create_order(request: dict):
             "shippingAddress": request.get("shipping"),
             "items": request.get("items"),
             "subtotal": request.get("subtotal"),
-            "shippingCost": 15,  # Fixed flat rate shipping
+            "shippingCost": 15,
             "total": request.get("total"),
             "status": "pending",
             "paymentStatus": "unpaid",
-            "createdAt": datetime.now(timezone.utc).isoformat()
+            "trackingNumber": None,
+            "carrier": None,
+            "notes": [],
+            "createdAt": datetime.now(timezone.utc).isoformat(),
         }
-        
         await db.orders.insert_one(order_doc)
-        
+
+        # Send confirmation email in background
+        loop = asyncio.get_event_loop()
+        loop.run_in_executor(None, send_order_confirmation, order_doc)
+
         return {"success": True, "orderId": order_id, "message": "Order created successfully"}
     except Exception as e:
-        logging.error(f"Error creating order: {e}")
+        logger.error(f"Error creating order: {e}")
         raise HTTPException(status_code=500, detail="Failed to create order")
 
-@api_router.get("/orders")
-async def get_orders():
-    """Admin endpoint to view all orders"""
-    orders = await db.orders.find({}, {"_id": 0}).sort("createdAt", -1).to_list(1000)
-    return {"count": len(orders), "orders": orders}
 
 @api_router.get("/orders/{order_id}")
 async def get_order(order_id: str):
-    """Get a specific order by ID"""
     order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     return order
 
-@api_router.patch("/orders/{order_id}/status")
-async def update_order_status(order_id: str, status_update: dict):
-    """Update order status"""
-    result = await db.orders.update_one(
+
+# --- Admin auth ---
+
+@api_router.post("/admin/login")
+async def admin_login(request: AdminLoginRequest):
+    if request.username == ADMIN_USERNAME and request.password == ADMIN_PASSWORD:
+        token = create_token(request.username)
+        return {"success": True, "token": token}
+    raise HTTPException(status_code=401, detail="Invalid credentials")
+
+
+@api_router.get("/admin/verify")
+async def verify_admin(username: str = Depends(verify_token)):
+    return {"success": True, "username": username}
+
+
+# --- Admin: Orders ---
+
+@api_router.get("/admin/orders")
+async def admin_get_orders(username: str = Depends(verify_token)):
+    orders = await db.orders.find({}, {"_id": 0}).sort("createdAt", -1).to_list(1000)
+    return {"count": len(orders), "orders": orders}
+
+
+@api_router.get("/admin/orders/{order_id}")
+async def admin_get_order(order_id: str, username: str = Depends(verify_token)):
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return order
+
+
+@api_router.patch("/admin/orders/{order_id}/status")
+async def admin_update_order_status(order_id: str, body: OrderStatusUpdate, username: str = Depends(verify_token)):
+    update_fields = {}
+    if body.status:
+        update_fields["status"] = body.status
+    if body.paymentStatus:
+        update_fields["paymentStatus"] = body.paymentStatus
+    if not update_fields:
+        raise HTTPException(status_code=400, detail="No fields to update")
+
+    result = await db.orders.update_one({"orderId": order_id}, {"$set": update_fields})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"success": True}
+
+
+@api_router.post("/admin/orders/{order_id}/tracking")
+async def admin_add_tracking(order_id: str, body: TrackingRequest, username: str = Depends(verify_token)):
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    await db.orders.update_one(
         {"orderId": order_id},
         {"$set": {
-            "status": status_update.get("status", "pending"),
-            "paymentStatus": status_update.get("paymentStatus", "unpaid")
+            "trackingNumber": body.trackingNumber,
+            "carrier": body.carrier,
+            "status": "shipped",
         }}
+    )
+
+    # Send tracking email in background
+    order["trackingNumber"] = body.trackingNumber
+    order["carrier"] = body.carrier
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, send_tracking_email, order, body.trackingNumber, body.carrier)
+
+    return {"success": True, "message": "Tracking added and email sent"}
+
+
+@api_router.post("/admin/orders/{order_id}/resend-confirmation")
+async def admin_resend_confirmation(order_id: str, username: str = Depends(verify_token)):
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    loop = asyncio.get_event_loop()
+    result = await loop.run_in_executor(None, send_order_confirmation, order)
+
+    if result:
+        return {"success": True, "message": "Confirmation email resent"}
+    raise HTTPException(status_code=500, detail="Failed to send email")
+
+
+@api_router.post("/admin/orders/{order_id}/notes")
+async def admin_add_note(order_id: str, body: AdminNoteRequest, username: str = Depends(verify_token)):
+    note = {
+        "text": body.note,
+        "author": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    result = await db.orders.update_one(
+        {"orderId": order_id},
+        {"$push": {"notes": note}}
     )
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Order not found")
-    return {"success": True, "message": "Order updated"}
+    return {"success": True}
 
-# Include the router in the main app
+
+# --- Admin: Newsletter ---
+
+@api_router.get("/admin/subscribers")
+async def admin_get_subscribers(username: str = Depends(verify_token)):
+    subscribers = await db.newsletter_subscribers.find({}, {"_id": 0}).sort("subscribed_at", -1).to_list(10000)
+    active = [s for s in subscribers if s.get("is_active")]
+    return {"total": len(subscribers), "active": len(active), "subscribers": subscribers}
+
+
+# --- Admin: Contact messages ---
+
+@api_router.get("/admin/messages")
+async def admin_get_messages(username: str = Depends(verify_token)):
+    messages = await db.contact_messages.find({}, {"_id": 0}).sort("createdAt", -1).to_list(1000)
+    return {"count": len(messages), "messages": messages}
+
+
+# --- Admin: Dashboard stats ---
+
+@api_router.get("/admin/stats")
+async def admin_get_stats(username: str = Depends(verify_token)):
+    total_orders = await db.orders.count_documents({})
+    pending_orders = await db.orders.count_documents({"status": "pending"})
+    shipped_orders = await db.orders.count_documents({"status": "shipped"})
+    completed_orders = await db.orders.count_documents({"status": "completed"})
+    total_subscribers = await db.newsletter_subscribers.count_documents({"is_active": True})
+    total_messages = await db.contact_messages.count_documents({"status": "new"})
+
+    # Revenue
+    pipeline = [{"$group": {"_id": None, "total": {"$sum": "$total"}}}]
+    revenue_result = await db.orders.aggregate(pipeline).to_list(1)
+    total_revenue = revenue_result[0]["total"] if revenue_result else 0
+
+    return {
+        "totalOrders": total_orders,
+        "pendingOrders": pending_orders,
+        "shippedOrders": shipped_orders,
+        "completedOrders": completed_orders,
+        "totalSubscribers": total_subscribers,
+        "newMessages": total_messages,
+        "totalRevenue": total_revenue,
+    }
+
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -237,13 +345,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

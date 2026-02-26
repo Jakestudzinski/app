@@ -116,6 +116,11 @@ class CustomerUpdateRequest(BaseModel):
     lastName: Optional[str] = None
     phone: Optional[str] = None
 
+class ReviewSubmitRequest(BaseModel):
+    rating: int
+    text: str
+    productName: Optional[str] = None
+
 # --- Auth helpers ---
 
 def create_token(username: str) -> str:

@@ -1,0 +1,174 @@
+{
+  "summary": "Iteration 16: Admin Pricing Control System and Referral Text Updates. All 15 backend tests passed. Frontend testing verified admin inventory page with pricing controls, sale badge display on shop page with % off, product modal with strikethrough + SAVE % text, and updated referral modal text ($200 store credit, 33% single vial or bulk, when someone buys through your link).",
+
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+
+  "passed_tests": [
+    {
+      "feature": "GET /api/pricing (public)",
+      "tests": [
+        "Returns 200 status (no auth required)",
+        "Returns dict of productId -> pricing overrides",
+        "Each override has productId, singlePrice, bulkPrice, onSale, updatedAt fields"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "POST /api/admin/pricing/{product_id}",
+      "tests": [
+        "Saves singlePrice, bulkPrice, onSale to product_pricing collection",
+        "Returns success:true and productId",
+        "Persists data verified via GET /api/pricing",
+        "Requires admin authentication (401 without token)"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "GET /api/admin/pricing (admin)",
+      "tests": [
+        "Returns 200 with auth token",
+        "Returns pricing object with all overrides"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Admin Inventory Page UI",
+      "tests": [
+        "Page loads with data-testid='admin-inventory-page'",
+        "Shows all products with Single, Bulk, Sale, Stock columns",
+        "Search input present (data-testid='inventory-search')",
+        "Edit button (data-testid='edit-price-{id}') opens inline form",
+        "Edit form shows single price input, bulk price input, sale checkbox, save button",
+        "Save persists pricing and updates table",
+        "SALE badge appears for products with onSale=true"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Frontend Shop - Sale Badge on Product Card",
+      "tests": [
+        "Products with onSale=true AND lower price show SALE badge",
+        "Badge shows percentage off (e.g., 'SALE -13%')",
+        "Original price shown with line-through",
+        "Sale price shown in red",
+        "Products with price INCREASE do NOT show % off"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Frontend Product Modal - Sale Display",
+      "tests": [
+        "Modal shows strikethrough original price when on sale",
+        "Sale price displayed prominently",
+        "SAVE X% badge shown (e.g., 'SAVE 13%')",
+        "Both single and bulk pricing respect overrides"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Referral Modal Text Updates",
+      "tests": [
+        "Step 3 says: 'When someone buys through your link, you earn 33% off'",
+        "Rules say: '33% applies to single vial or bulk ordering'",
+        "Contest section says: '$200 store credit' (not 'free vial')",
+        "Rules bullet point mentions '$200 store credit'"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Homepage Leaderboard Text",
+      "tests": [
+        "ReferralLeaderboard.jsx shows '$200 store credit' for contest prize"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Admin Referrals Page",
+      "tests": [
+        "Winner button says 'Award $200 Credit'",
+        "Contest standings show correctly"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "GLP-3 10mg Image Update",
+      "tests": [
+        "productImages.js has glp3-10mg entry with URL containing 'zqbsva7s'",
+        "New image URL: https://customer-assets.emergentagent.com/job_8fa9740a-73de-481a-890b-9287b1f4e411/artifacts/zqbsva7s_image%20%2838%29.jpg"
+      ],
+      "result": "PASS"
+    }
+  ],
+
+  "test_report_links": [
+    "/app/backend/tests/test_pricing_referral_iter16.py",
+    "/app/test_reports/pytest/pytest_results_iter16.xml"
+  ],
+
+  "action_items": [],
+
+  "critical_code_review_comments": [
+    "Pricing override logic correctly compares override vs base price to determine if price went DOWN (show %) or UP (no %)",
+    "Sale badge only shows when onSale=true AND price decreased - correctly implemented",
+    "Admin inventory page supports inline editing with immediate save feedback",
+    "getOriginalPrice() in ProductDetailModal correctly returns base price for comparison",
+    "Referral text updates properly explain the 33% discount mechanism"
+  ],
+
+  "updated_files": [
+    "/app/backend/tests/test_pricing_referral_iter16.py"
+  ],
+
+  "success_rate": {
+    "backend": "100% (15/15 tests passed)",
+    "frontend": "100% (all features verified via Playwright)"
+  },
+
+  "test_credentials": {
+    "admin_login": "admin / Peptiderichgang",
+    "age_bypass": "localStorage.setItem('redpep_age_verified', 'true')"
+  },
+
+  "seed_data_creation": "Temporarily set BPC-157 pricing override ($35 single, $280 bulk, onSale=true) to test sale badge display, then reset to base price.",
+
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "list": []
+  },
+
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+
+  "context_for_next_testing_agent": "Iteration 16 verified the complete admin pricing control system. The pricing works as follows: 1) Admin sets singlePrice, bulkPrice, onSale via POST /api/admin/pricing/{id}. 2) Public /api/pricing returns all overrides. 3) Frontend compares override vs base (from products.js) to determine if price decreased. 4) SALE badge with % off only shows when onSale=true AND price is lower than base. 5) ProductDetailModal has getOriginalPrice() function for displaying strikethrough. Referral text now correctly states: '33% applies to single vial or bulk', '$200 store credit' for contest prize, and 'when someone buys through your link, you earn 33% off'.",
+
+  "verified_api_responses": {
+    "pricing_override_example": {
+      "productId": "bpc157-10mg",
+      "singlePrice": 35,
+      "bulkPrice": 280,
+      "onSale": true,
+      "updatedAt": "2026-02-26T20:31:00+00:00",
+      "updatedBy": "admin"
+    },
+    "referral_leaderboard": {
+      "leaderboard": [{"rank": 1, "email": "l*****8@test.com", "buys": 1, "platform": "tiktok"}],
+      "cycle": {"cycleId": "cycle-20260301", "daysRemaining": 92}
+    }
+  },
+
+  "screenshots_taken": [
+    ".screenshots/referral_modal_iter16.png - Shows referral modal with $200 store credit and 33% single/bulk text",
+    ".screenshots/admin_inventory_page_iter16.png - Admin inventory with pricing columns",
+    ".screenshots/shop_sale_badge_test_iter16.png - Shop page showing SALE -13% badge on BPC-157",
+    ".screenshots/modal_sale_display_iter16.png - Product modal showing strikethrough + SAVE 13%"
+  ]
+}

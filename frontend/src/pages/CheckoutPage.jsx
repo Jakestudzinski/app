@@ -637,6 +637,55 @@ export const CheckoutPage = () => {
                     </div>
                   )}
 
+                  {/* Loyalty Points Redemption */}
+                  {token && loyaltyPoints > 0 && loyaltySettings?.enabled && (
+                    <div className="bg-[#FF9500]/5 border border-[#FF9500]/20 p-3" data-testid="loyalty-redeem-section">
+                      <p className="text-xs text-[#FF9500] font-semibold mb-2">
+                        You have {loyaltyPoints.toLocaleString()} loyalty points
+                      </p>
+                      {loyaltyDiscount > 0 ? (
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-[#34C759]">
+                            Points discount ({loyaltyRedeem} pts)
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-[#34C759]">-${loyaltyDiscount.toFixed(2)}</span>
+                            <button
+                              type="button"
+                              onClick={removeLoyaltyDiscount}
+                              className="text-xs text-[#FF3B30] hover:underline"
+                              data-testid="remove-loyalty-btn"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex gap-2">
+                          <Input
+                            type="number"
+                            placeholder={`Min ${loyaltySettings.minRedemption}`}
+                            value={loyaltyRedeem || ''}
+                            onChange={e => { setLoyaltyRedeem(Math.min(parseInt(e.target.value) || 0, loyaltyPoints)); setLoyaltyError(''); }}
+                            className="flex-1 bg-[#1C1C1E] border-white/10 h-8 rounded-none text-white text-xs"
+                            data-testid="loyalty-points-input"
+                          />
+                          <Button
+                            type="button"
+                            onClick={applyLoyaltyPoints}
+                            disabled={loyaltyRedeem < (loyaltySettings.minRedemption || 100)}
+                            variant="outline"
+                            className="border-[#FF9500]/30 text-[#FF9500] rounded-none h-8 text-xs"
+                            data-testid="apply-loyalty-btn"
+                          >
+                            Redeem
+                          </Button>
+                        </div>
+                      )}
+                      {loyaltyError && <p className="text-[#FF3B30] text-xs mt-1">{loyaltyError}</p>}
+                    </div>
+                  )}
+
                   <div className="flex justify-between text-sm">
                     <span className="text-[#A1A1AA]">Subtotal</span>
                     <span className="text-white">${getSubtotal().toFixed(2)}</span>

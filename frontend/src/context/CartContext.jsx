@@ -1,0 +1,133 @@
+import { createContext, useContext, useState, useEffect } from 'react';
+
+const CartContext = createContext(null);
+
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error('useCart must be used within a CartProvider');
+  }
+  return context;
+};
+
+const SHIPPING_RATE = 15; // Flat rate shipping
+
+export const CartProvider = ({ children }) => {
+  const [items, setItems] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Load cart from localStorage on mount
+  useEffect(() => {
+    const savedCart = localStorage.getItem('redpep_cart');
+    if (savedCart) {
+      try {
+        setItems(JSON.parse(savedCart));
+      } catch (e) {
+        console.error('Error loading cart:', e);
+      }
+    }
+  }, []);
+
+  // Save cart to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('redpep_cart', JSON.stringify(items));
+  }, [items]);
+
+  const addToCart = (product, quantity = 1, isBulk = false, bulkQty = 10) => {
+    setItems(prevItems => {
+      const existingIndex = prevItems.findIndex(
+        item => item.id === product.id && item.isBulk === isBulk && item.bulkQty === bulkQty
+      );
+
+      if (existingIndex > -1) {
+        // Update quantity of existing item
+        const updated = [...prevItems];
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + quantity
+        };
+        return updated;
+      }
+
+      // Add new item
+      const price = isBulk ? product.bulkPrice * (bulkQty / 10) : product.singlePrice;
+      return [...prevItems, {
+        id: product.id,
+        name: product.name,
+        dosage: product.dosage,
+        price,
+        quantity,
+        isBulk,
+        bulkQty: isBulk ? bulkQty : 1,
+        image: product.image,
+        category: product.category
+      }];
+    });
+  };
+
+  const removeFromCart = (itemId, isBulk, bulkQty) => {
+    setItems(prevItems => 
+      prevItems.filter(item => 
+        !(item.id === itemId && item.isBulk === isBulk && item.bulkQty === bulkQty)
+      )
+    );
+  };
+
+  const updateQuantity = (itemId, isBulk, bulkQty, newQuantity) => {
+    if (newQuantity < 1) {
+      removeFromCart(itemId, isBulk, bulkQty);
+      return;
+    }
+
+    setItems(prevItems =>
+      prevItems.map(item =>
+        item.id === itemId && item.isBulk === isBulk && item.bulkQty === bulkQty
+          ? { ...item, quantity: newQuantity }
+          : item
+      )
+    );
+  };
+
+  const clearCart = () => {
+    setItems([]);
+  };
+
+  const getSubtotal = () => {
+    return items.reduce((total, item) => total + (item.price * item.quantity), 0);
+  };
+
+  const getShipping = () => {
+    return items.length > 0 ? SHIPPING_RATE : 0;
+  };
+
+  const getTotal = () => {
+    return getSubtotal() + getShipping();
+  };
+
+  const getItemCount = () => {
+    return items.reduce((count, item) => count + item.quantity, 0);
+  };
+
+  const value = {
+    items,
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+    getSubtotal,
+    getShipping,
+    getTotal,
+    getItemCount,
+    isCartOpen,
+    setIsCartOpen,
+    SHIPPING_RATE
+  };
+
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+    </CartContext.Provider>
+  );
+};
+
+export default CartProvider;

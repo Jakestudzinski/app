@@ -226,84 +226,149 @@ export const Header = () => {
 
       {/* Referral Program Modal */}
       <Dialog open={referralOpen} onOpenChange={setReferralOpen}>
-        <DialogContent className="bg-[#0A0A0A] border border-white/10 max-w-lg p-0 rounded-none" data-testid="referral-modal">
+        <DialogContent className="bg-[#0A0A0A] border border-white/10 max-w-lg p-0 rounded-none max-h-[85vh] overflow-y-auto" data-testid="referral-modal">
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#FF3B30] to-[#FF9500] p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <Share2 className="w-6 h-6 text-white" />
-              <h2 className="text-xl font-bold text-white tracking-tight">Referral Program</h2>
+          <div className="bg-gradient-to-r from-[#FF3B30] to-[#FF9500] p-5">
+            <div className="flex items-center gap-3 mb-1">
+              <Share2 className="w-5 h-5 text-white" />
+              <h2 className="text-lg font-bold text-white tracking-tight">Referral Program</h2>
             </div>
-            <p className="text-white/80 text-sm">Share. Post. Save 33%.</p>
+            <p className="text-white/80 text-sm">Share. Post. Save 33%. Win a free vial every 90 days.</p>
           </div>
 
-          <div className="p-6 space-y-5">
+          <div className="p-5 space-y-5">
             {/* How It Works */}
             <div>
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">How It Works</h3>
-              <div className="space-y-3">
+              <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3">How It Works</h3>
+              <div className="space-y-2.5">
                 <div className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 bg-[#FF3B30] text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <span className="flex-shrink-0 w-5 h-5 bg-[#FF3B30] text-white text-[10px] font-bold flex items-center justify-center">1</span>
                   <p className="text-sm text-[#A1A1AA]">
-                    <span className="text-white font-semibold">Get your unique referral code</span> — sign in to your account to receive your personal code.
+                    <span className="text-white font-semibold">Sign in</span> and get your unique referral code.
                   </p>
                 </div>
                 <div className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 bg-[#FF3B30] text-white text-xs font-bold flex items-center justify-center">2</span>
+                  <span className="flex-shrink-0 w-5 h-5 bg-[#FF3B30] text-white text-[10px] font-bold flex items-center justify-center">2</span>
                   <p className="text-sm text-[#A1A1AA]">
-                    <span className="text-white font-semibold">Post on TikTok or Twitter</span> — create a post featuring your referral code and tag us:
+                    <span className="text-white font-semibold">Post</span> your code on TikTok or Twitter and tag us:
                   </p>
                 </div>
-                <div className="ml-9 flex gap-4">
-                  <div className="bg-[#1C1C1E] border border-white/10 px-3 py-2 flex-1">
-                    <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-0.5">TikTok</p>
+                <div className="ml-8 flex gap-3">
+                  <div className="bg-[#1C1C1E] border border-white/10 px-3 py-1.5 flex-1">
+                    <p className="text-[10px] text-[#52525B] uppercase mb-0.5">TikTok</p>
                     <p className="text-sm text-white font-semibold" data-testid="tiktok-handle">@redpepshop</p>
                   </div>
-                  <div className="bg-[#1C1C1E] border border-white/10 px-3 py-2 flex-1">
-                    <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-0.5">Twitter / X</p>
+                  <div className="bg-[#1C1C1E] border border-white/10 px-3 py-1.5 flex-1">
+                    <p className="text-[10px] text-[#52525B] uppercase mb-0.5">Twitter / X</p>
                     <p className="text-sm text-white font-semibold" data-testid="twitter-handle">@redpeplabs</p>
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 bg-[#FF3B30] text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <span className="flex-shrink-0 w-5 h-5 bg-[#FF3B30] text-white text-[10px] font-bold flex items-center justify-center">3</span>
                   <p className="text-sm text-[#A1A1AA]">
-                    <span className="text-white font-semibold">Send us proof</span> — DM us on the platform or email <span className="text-[#FF9500]">support@redpep.shop</span> with a link to your post.
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 bg-[#FF3B30] text-white text-xs font-bold flex items-center justify-center">4</span>
-                  <p className="text-sm text-[#A1A1AA]">
-                    <span className="text-white font-semibold">Receive 33% off a single vial</span> — once verified, we'll send you a one-time promo code.
+                    <span className="text-white font-semibold">Submit your post link</span> below or DM us. Once verified, you get <span className="text-[#34C759] font-bold">33% off</span> a single vial.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Your Code */}
-            {isLoggedIn && referralCode ? (
-              <div className="bg-[#1C1C1E] border border-[#FF3B30]/30 p-4" data-testid="referral-code-section">
-                <p className="text-xs text-[#A1A1AA] mb-2">Your Referral Code</p>
-                <div className="flex items-center gap-3">
-                  <code className="flex-1 bg-[#0A0A0A] border border-white/10 px-4 py-2.5 text-lg font-mono font-bold text-[#FF9500] tracking-widest" data-testid="referral-code-display">
-                    {referralCode}
-                  </code>
-                  <Button
-                    onClick={copyCode}
-                    variant="outline"
-                    className="border-white/10 text-white rounded-none h-10 px-3"
-                    data-testid="copy-code-btn"
-                  >
-                    {copied ? <Check className="w-4 h-4 text-[#34C759]" /> : <Copy className="w-4 h-4" />}
-                  </Button>
+            {/* 90-Day Contest */}
+            <div className="bg-gradient-to-br from-[#FFD700]/10 to-[#FF9500]/5 border border-[#FFD700]/20 p-4" data-testid="contest-section">
+              <div className="flex items-center gap-2 mb-2">
+                <Trophy className="w-4 h-4 text-[#FFD700]" />
+                <h3 className="text-sm font-bold text-[#FFD700]">90-Day Referral Contest</h3>
+              </div>
+              <p className="text-xs text-[#A1A1AA] mb-2">
+                Every <span className="text-white font-semibold">90 days</span>, the customer who generates the <span className="text-[#FFD700] font-bold">most purchases</span> from their social media referrals wins a <span className="text-[#34C759] font-bold">free vial of their choice</span> (shipping only).
+              </p>
+              {claimStatus.currentCycle && (
+                <div className="flex items-center gap-4 text-[10px]">
+                  <span className="text-[#52525B]">Current cycle ends: <span className="text-[#A1A1AA]">{claimStatus.currentCycle.endDate?.slice(0, 10)}</span></span>
+                  <span className="text-[#FFD700] font-semibold">{claimStatus.currentCycle.daysRemaining} days left</span>
                 </div>
+              )}
+            </div>
+
+            {/* Your Code & Claim Form */}
+            {isLoggedIn ? (
+              <div className="space-y-3">
+                {referralCode && (
+                  <div className="bg-[#1C1C1E] border border-[#FF3B30]/30 p-3" data-testid="referral-code-section">
+                    <p className="text-[10px] text-[#A1A1AA] mb-1.5">Your Referral Code</p>
+                    <div className="flex items-center gap-2">
+                      <code className="flex-1 bg-[#0A0A0A] border border-white/10 px-3 py-2 text-base font-mono font-bold text-[#FF9500] tracking-widest" data-testid="referral-code-display">
+                        {referralCode}
+                      </code>
+                      <Button onClick={copyCode} variant="outline" className="border-white/10 text-white rounded-none h-9 px-2.5" data-testid="copy-code-btn">
+                        {copied ? <Check className="w-4 h-4 text-[#34C759]" /> : <Copy className="w-4 h-4" />}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Submit Claim Form */}
+                {claimStatus.canClaim ? (
+                  <div className="bg-[#1C1C1E] border border-white/10 p-3" data-testid="claim-form">
+                    <p className="text-xs font-semibold text-white mb-2 flex items-center gap-1.5">
+                      <Send className="w-3 h-3 text-[#FF3B30]" /> Submit Your Post for 33% Off
+                    </p>
+                    <div className="flex gap-2 mb-2">
+                      <select
+                        value={claimForm.platform}
+                        onChange={e => setClaimForm(f => ({ ...f, platform: e.target.value }))}
+                        className="bg-[#0A0A0A] border border-white/10 text-white text-xs h-8 px-2 rounded-none"
+                        data-testid="claim-platform-select"
+                      >
+                        <option value="tiktok">TikTok</option>
+                        <option value="twitter">Twitter / X</option>
+                      </select>
+                      <Input
+                        placeholder="Paste your post URL..."
+                        value={claimForm.postUrl}
+                        onChange={e => setClaimForm(f => ({ ...f, postUrl: e.target.value }))}
+                        className="flex-1 bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-xs"
+                        data-testid="claim-url-input"
+                      />
+                    </div>
+                    <Button
+                      onClick={submitClaim}
+                      disabled={submitting || !claimForm.postUrl.trim()}
+                      className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-8 text-xs font-semibold"
+                      data-testid="submit-claim-btn"
+                    >
+                      {submitting ? 'Submitting...' : 'Submit Claim'}
+                    </Button>
+                    {claimMsg && (
+                      <p className={`text-xs mt-1.5 ${claimMsg.includes('Error') || claimMsg.includes('Failed') || claimMsg.includes('already') || claimMsg.includes('only') || claimMsg.includes('location') ? 'text-[#FF3B30]' : 'text-[#34C759]'}`} data-testid="claim-message">
+                        {claimMsg}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="bg-[#1C1C1E] border border-[#FF9500]/20 p-3 text-center">
+                    <p className="text-xs text-[#FF9500]">You've already submitted a claim. Next claim available in 90 days.</p>
+                  </div>
+                )}
+
+                {/* Recent Claims */}
+                {claimStatus.claims?.length > 0 && (
+                  <div>
+                    <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-1">Your Claims</p>
+                    {claimStatus.claims.slice(0, 3).map(c => (
+                      <div key={c.id} className="flex items-center justify-between py-1.5 border-b border-white/5 text-xs">
+                        <span className="text-[#A1A1AA]">{c.platform} - {c.createdAt?.slice(0, 10)}</span>
+                        <span className={`font-semibold ${c.status === 'approved' ? 'text-[#34C759]' : c.status === 'rejected' ? 'text-[#FF3B30]' : 'text-[#FF9500]'}`}>
+                          {c.status}{c.promoCode ? `: ${c.promoCode}` : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="bg-[#1C1C1E] border border-white/10 p-4 text-center" data-testid="referral-login-prompt">
-                <p className="text-sm text-[#A1A1AA] mb-3">Sign in to get your unique referral code</p>
-                <Link
-                  to="/auth"
-                  onClick={() => setReferralOpen(false)}
-                  className="inline-block"
-                >
+                <p className="text-sm text-[#A1A1AA] mb-3">Sign in to get your referral code and submit claims</p>
+                <Link to="/auth" onClick={() => setReferralOpen(false)} className="inline-block">
                   <Button className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none px-6 h-9 text-sm font-semibold" data-testid="referral-signin-btn">
                     Sign In
                   </Button>
@@ -312,15 +377,16 @@ export const Header = () => {
             )}
 
             {/* Rules */}
-            <div className="border-t border-white/10 pt-4">
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-2">Rules & Terms</h3>
-              <ul className="space-y-1.5 text-xs text-[#52525B]">
-                <li className="flex gap-2"><span className="text-[#FF3B30]">-</span> Discount applies to <span className="text-[#A1A1AA] font-medium">one single vial</span> per referral post.</li>
-                <li className="flex gap-2"><span className="text-[#FF3B30]">-</span> <span className="text-[#FF9500] font-semibold">Cannot</span> be combined with any other promotions, promo codes, or discounts.</li>
-                <li className="flex gap-2"><span className="text-[#FF3B30]">-</span> Post must tag <span className="text-[#A1A1AA]">@redpepshop</span> (TikTok) or <span className="text-[#A1A1AA]">@redpeplabs</span> (Twitter/X) to qualify.</li>
-                <li className="flex gap-2"><span className="text-[#FF3B30]">-</span> Post must be <span className="text-[#A1A1AA] font-medium">public</span> and remain live for at least 7 days.</li>
-                <li className="flex gap-2"><span className="text-[#FF3B30]">-</span> Red Pepper Labs reserves the right to approve or deny any referral claim.</li>
-                <li className="flex gap-2"><span className="text-[#FF3B30]">-</span> One referral reward per customer per 30-day period.</li>
+            <div className="border-t border-white/10 pt-3">
+              <h3 className="text-[10px] font-bold text-white uppercase tracking-wider mb-1.5">Rules & Terms</h3>
+              <ul className="space-y-1 text-[11px] text-[#52525B]">
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> 33% off applies to <span className="text-[#A1A1AA] font-medium">one single vial</span> per claim.</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> <span className="text-[#FF9500] font-semibold">Cannot</span> be combined with other promotions or discounts.</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Post must tag <span className="text-[#A1A1AA]">@redpepshop</span> (TikTok) or <span className="text-[#A1A1AA]">@redpeplabs</span> (Twitter/X).</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Post must be <span className="text-[#A1A1AA] font-medium">public</span> and remain live for at least 7 days.</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> One claim per customer every <span className="text-[#A1A1AA] font-medium">90 days</span>. IP tracked.</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> <span className="text-[#FFD700]">Contest:</span> Top referrer each 90-day cycle wins a <span className="text-[#34C759]">free vial</span> (shipping only).</li>
+                <li className="flex gap-1.5"><span className="text-[#FF3B30]">-</span> Red Pepper Labs reserves the right to approve or deny any claim.</li>
               </ul>
             </div>
           </div>

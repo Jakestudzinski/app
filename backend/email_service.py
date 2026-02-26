@@ -1,0 +1,188 @@
+import smtplib
+import ssl
+import os
+import logging
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+
+logger = logging.getLogger(__name__)
+
+SMTP_HOST = os.environ.get("SMTP_HOST")
+SMTP_PORT = int(os.environ.get("SMTP_PORT", 465))
+SMTP_USER = os.environ.get("SMTP_USER")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD")
+FROM_EMAIL = SMTP_USER
+
+
+def _send_email(to_email: str, subject: str, html_body: str):
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = f"Red Pepper Labs <{FROM_EMAIL}>"
+    msg["To"] = to_email
+    msg.attach(MIMEText(html_body, "html"))
+
+    context = ssl.create_default_context()
+    try:
+        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context, timeout=15) as server:
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.sendmail(FROM_EMAIL, to_email, msg.as_string())
+        logger.info(f"Email sent to {to_email}: {subject}")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to send email to {to_email}: {e}")
+        return False
+
+
+def send_order_confirmation(order: dict):
+    customer = order.get("customer", {})
+    to_email = customer.get("email")
+    if not to_email:
+        return False
+
+    items_html = ""
+    for item in order.get("items", []):
+        qty_label = f"{item.get('bulkQty', 1)} units" if item.get("isBulk") else f"{item.get('quantity', 1)} unit"
+        items_html += f"""
+        <tr>
+            <td style="padding:10px 12px;border-bottom:1px solid #222;">{item.get('name')} ({item.get('dosage','')})</td>
+            <td style="padding:10px 12px;border-bottom:1px solid #222;text-align:center;">{qty_label}</td>
+            <td style="padding:10px 12px;border-bottom:1px solid #222;text-align:right;">${item.get('price', 0):.2f}</td>
+        </tr>"""
+
+    shipping = order.get("shippingAddress", {})
+    address_lines = f"{shipping.get('address', '')}"
+    if shipping.get("apartment"):
+        address_lines += f", {shipping['apartment']}"
+    address_lines += f"<br>{shipping.get('city', '')}, {shipping.get('state', '')} {shipping.get('zipCode', '')}"
+
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:64px;width:64px;margin-bottom:16px;" />
+            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">Order Confirmed</h1>
+            <p style="color:#A1A1AA;margin:0 0 24px;">Thank you for your order, {customer.get('firstName', '')}!</p>
+
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#FF3B30;font-weight:bold;margin:0 0 4px;">Order #{order.get('orderId','')}</p>
+                <p style="color:#A1A1AA;font-size:13px;margin:0;">Placed on {order.get('createdAt','')[:10]}</p>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;color:#fff;font-size:14px;margin-bottom:24px;">
+                <thead>
+                    <tr style="border-bottom:2px solid #FF3B30;">
+                        <th style="padding:8px 12px;text-align:left;color:#A1A1AA;">Product</th>
+                        <th style="padding:8px 12px;text-align:center;color:#A1A1AA;">Qty</th>
+                        <th style="padding:8px 12px;text-align:right;color:#A1A1AA;">Price</th>
+                    </tr>
+                </thead>
+                <tbody>{items_html}</tbody>
+                <tfoot>
+                    <tr><td colspan="2" style="padding:8px 12px;text-align:right;color:#A1A1AA;">Subtotal</td>
+                        <td style="padding:8px 12px;text-align:right;">${order.get('subtotal', 0):.2f}</td></tr>
+                    <tr><td colspan="2" style="padding:8px 12px;text-align:right;color:#A1A1AA;">Shipping</td>
+                        <td style="padding:8px 12px;text-align:right;">${order.get('shippingCost', 15):.2f}</td></tr>
+                    <tr><td colspan="2" style="padding:8px 12px;text-align:right;font-weight:bold;font-size:16px;">Total</td>
+                        <td style="padding:8px 12px;text-align:right;font-weight:bold;font-size:16px;color:#FF3B30;">${order.get('total', 0):.2f}</td></tr>
+                </tfoot>
+            </table>
+
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#A1A1AA;font-size:12px;margin:0 0 4px;">SHIPPING TO</p>
+                <p style="color:#fff;margin:0;font-size:14px;">
+                    {customer.get('firstName','')} {customer.get('lastName','')}<br>
+                    {address_lines}
+                </p>
+            </div>
+
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#A1A1AA;font-size:12px;margin:0 0 4px;">ESTIMATED DELIVERY</p>
+                <p style="color:#fff;margin:0;font-size:14px;">5-7 business days via standard shipping</p>
+            </div>
+
+            <div style="text-align:center;margin-bottom:24px;">
+                <a href="https://redpep.shop" style="display:inline-block;background:#FF3B30;color:#fff;padding:12px 32px;text-decoration:none;font-weight:bold;font-size:14px;">
+                    Complete Payment at RedPep.shop
+                </a>
+            </div>
+
+            <p style="color:#52525B;font-size:11px;text-align:center;margin:24px 0 0;">
+                FOR RESEARCH PURPOSES ONLY. Not for human consumption.<br>
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+
+    return _send_email(to_email, f"Order Confirmation - {order.get('orderId','')}", html)
+
+
+def send_tracking_email(order: dict, tracking_number: str, carrier: str = "USPS"):
+    customer = order.get("customer", {})
+    to_email = customer.get("email")
+    if not to_email:
+        return False
+
+    tracking_urls = {
+        "USPS": f"https://tools.usps.com/go/TrackConfirmAction?tLabels={tracking_number}",
+        "UPS": f"https://www.ups.com/track?tracknum={tracking_number}",
+        "FedEx": f"https://www.fedex.com/fedextrack/?trknbr={tracking_number}",
+    }
+    tracking_url = tracking_urls.get(carrier, tracking_urls["USPS"])
+
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:64px;width:64px;margin-bottom:16px;" />
+            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">Your Order Has Shipped!</h1>
+            <p style="color:#A1A1AA;margin:0 0 24px;">Great news, {customer.get('firstName', '')}! Your order is on the way.</p>
+
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#FF3B30;font-weight:bold;margin:0 0 8px;">Order #{order.get('orderId','')}</p>
+                <p style="color:#A1A1AA;font-size:13px;margin:0 0 4px;">Carrier: {carrier}</p>
+                <p style="color:#fff;font-size:16px;font-weight:bold;margin:0;">Tracking: {tracking_number}</p>
+            </div>
+
+            <div style="text-align:center;margin-bottom:24px;">
+                <a href="{tracking_url}" style="display:inline-block;background:#FF3B30;color:#fff;padding:12px 32px;text-decoration:none;font-weight:bold;font-size:14px;">
+                    Track Your Package
+                </a>
+            </div>
+
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#A1A1AA;font-size:12px;margin:0 0 4px;">ESTIMATED DELIVERY</p>
+                <p style="color:#fff;margin:0;font-size:14px;">3-5 business days</p>
+            </div>
+
+            <p style="color:#52525B;font-size:11px;text-align:center;margin:24px 0 0;">
+                FOR RESEARCH PURPOSES ONLY. Not for human consumption.<br>
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+
+    return _send_email(to_email, f"Shipping Confirmation - {order.get('orderId','')}", html)
+
+
+def send_contact_email(name: str, email: str, inquiry_type: str, subject: str, message: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <h1 style="color:#fff;font-size:20px;margin:0 0 16px;">New Contact Form Submission</h1>
+            <table style="width:100%;color:#fff;font-size:14px;">
+                <tr><td style="padding:6px 0;color:#A1A1AA;width:120px;">Name</td><td>{name}</td></tr>
+                <tr><td style="padding:6px 0;color:#A1A1AA;">Email</td><td><a href="mailto:{email}" style="color:#FF3B30;">{email}</a></td></tr>
+                <tr><td style="padding:6px 0;color:#A1A1AA;">Type</td><td>{inquiry_type}</td></tr>
+                <tr><td style="padding:6px 0;color:#A1A1AA;">Subject</td><td>{subject}</td></tr>
+            </table>
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-top:16px;">
+                <p style="color:#A1A1AA;font-size:12px;margin:0 0 8px;">MESSAGE</p>
+                <p style="color:#fff;margin:0;font-size:14px;white-space:pre-wrap;">{message}</p>
+            </div>
+        </div>
+    </div>"""
+
+    return _send_email(FROM_EMAIL, f"[Contact Form] {subject}", html)

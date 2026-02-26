@@ -173,6 +173,67 @@ export const coaData = [
     clientName: 'b***k',
     imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/q0s4ncqp_coa10.jfif'
   },
+  // Batch 4 COAs
+  {
+    id: 15,
+    product: 'GHK-Cu 100mg',
+    batchNumber: '2025031801',
+    reportNumber: 'COA-2025031801',
+    purity: '99.6%',
+    testDate: '2025-03-30',
+    method: 'HPLC',
+    status: 'Verified',
+    clientName: 'N/A',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/osteu76b_coa11.jfif'
+  },
+  {
+    id: 16,
+    product: 'GHRP-2',
+    batchNumber: '024-G82-TSX',
+    reportNumber: 'COA-G82-TSX',
+    purity: '98.86%',
+    testDate: '2025-03-11',
+    method: 'HPLC',
+    status: 'Verified',
+    clientName: 'N/A',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/57vsapr8_coa12.jfif'
+  },
+  {
+    id: 17,
+    product: 'GHK-Cu (Copper Tripeptide-1)',
+    batchNumber: 'PG-GHK-25070102',
+    reportNumber: 'COA-25070102',
+    purity: '99.9%',
+    testDate: '2025-07-01',
+    method: 'HPLC',
+    status: 'Verified',
+    clientName: 'N/A',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/3je70vtu_coa13.jfif'
+  },
+  {
+    id: 18,
+    product: 'Epitalon 50mg',
+    batchNumber: '2025062301-1',
+    reportNumber: 'COA-062301',
+    purity: '98.9%',
+    testDate: '2025-07-11',
+    method: 'HPLC',
+    status: 'Verified',
+    clientName: 'N/A',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/ekuqmfuu_coa14.jfif'
+  },
+  {
+    id: 19,
+    product: 'BPC-157',
+    batchNumber: '2025060301-1',
+    reportNumber: 'COA-060301',
+    purity: '99.8%',
+    testDate: '2025-07-03',
+    method: 'HPLC',
+    status: 'Verified',
+    clientName: 'N/A',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/txtvqek6_coa15.jfif'
+  },
 ];
 
 // Helper function to mask client names

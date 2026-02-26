@@ -240,6 +240,55 @@ async def get_order(order_id: str):
     return order
 
 
+@api_router.post("/orders/lookup")
+async def lookup_order(body: OrderLookupRequest):
+    order = await db.orders.find_one(
+        {"orderId": body.orderId.upper(), "customer.email": body.email.lower()},
+        {"_id": 0}
+    )
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found. Please check your order ID and email.")
+    # Return limited info for public
+    return {
+        "orderId": order["orderId"],
+        "status": order["status"],
+        "paymentStatus": order["paymentStatus"],
+        "trackingNumber": order.get("trackingNumber"),
+        "carrier": order.get("carrier"),
+        "items": [{"name": i["name"], "dosage": i.get("dosage"), "quantity": i.get("quantity", 1)} for i in order.get("items", [])],
+        "total": order["total"],
+        "createdAt": order["createdAt"],
+    }
+
+
+@api_router.post("/promo-codes/validate")
+async def validate_promo_code(body: dict):
+    code = body.get("code", "").upper()
+    subtotal = body.get("subtotal", 0)
+
+    promo = await db.promo_codes.find_one({"code": code, "isActive": True}, {"_id": 0})
+    if not promo:
+        raise HTTPException(status_code=404, detail="Invalid promo code")
+
+    if promo.get("expiresAt") and promo["expiresAt"] < datetime.now(timezone.utc).isoformat():
+        raise HTTPException(status_code=400, detail="Promo code has expired")
+
+    if promo.get("maxUses", 0) > 0 and promo.get("usedCount", 0) >= promo["maxUses"]:
+        raise HTTPException(status_code=400, detail="Promo code usage limit reached")
+
+    if subtotal < promo.get("minOrder", 0):
+        raise HTTPException(status_code=400, detail=f"Minimum order ${promo['minOrder']:.2f} required")
+
+    if promo["discountType"] == "percentage":
+        discount = subtotal * (promo["discountValue"] / 100)
+        label = f"{promo['discountValue']}% off"
+    else:
+        discount = min(promo["discountValue"], subtotal)
+        label = f"${promo['discountValue']:.2f} off"
+
+    return {"valid": True, "discount": round(discount, 2), "label": label, "code": code}
+
+
 # --- Admin auth ---
 
 @api_router.post("/admin/login")

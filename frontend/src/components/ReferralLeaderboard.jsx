@@ -21,13 +21,13 @@ const TIKTOK_ICON = (
 );
 
 function buildTwitterText(code) {
-  const codeSnippet = code ? `\n\nUse my referral code: ${code}` : '';
-  return `Just found @redpeplabs for my peptide research — 99%+ purity, COAs on every batch, and seriously fast shipping.\n\nIf you run in-vitro studies, these guys are the real deal.${codeSnippet}\n\n#PeptideResearch #LabLife #RedPepperLabs`;
+  const link = code ? `\n\nCheck them out: ${window.location.origin}/r/${code}` : '';
+  return `Just found @redpeplabs for my peptide research — 99%+ purity, COAs on every batch, and seriously fast shipping.\n\nIf you run in-vitro studies, these guys are the real deal.${link}\n\n#PeptideResearch #LabLife #RedPepperLabs`;
 }
 
 function buildTikTokCaption(code) {
-  const codeSnippet = code ? ` Use code ${code} to save!` : '';
-  return `POV: You finally found a legit peptide supplier for your research. @redpepshop has 99%+ purity with COAs on every single batch — for in-vitro lab use only.${codeSnippet} #peptideresearch #lablife #research #redpepperlabs`;
+  const link = code ? ` Link in bio or visit ${window.location.origin}/r/${code}` : '';
+  return `POV: You finally found a legit peptide supplier for your research. @redpepshop has 99%+ purity with COAs on every single batch — for in-vitro lab use only.${link} #peptideresearch #lablife #research #redpepperlabs`;
 }
 
 export const ReferralLeaderboard = () => {

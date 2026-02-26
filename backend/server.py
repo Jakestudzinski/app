@@ -261,6 +261,17 @@ async def create_order(request: dict):
         }
         await db.orders.insert_one(order_doc)
 
+        # Create WooCommerce order and get payment URL
+        wc_result = await asyncio.get_event_loop().run_in_executor(None, create_wc_order, order_doc)
+        payment_url = None
+        if wc_result:
+            payment_url = wc_result.get("payment_url")
+            wc_order_id = wc_result.get("wc_order_id")
+            await db.orders.update_one(
+                {"orderId": order_id},
+                {"$set": {"wcOrderId": wc_order_id, "paymentUrl": payment_url}}
+            )
+
         # Send confirmation email in background
         loop = asyncio.get_event_loop()
         loop.run_in_executor(None, send_order_confirmation, order_doc)

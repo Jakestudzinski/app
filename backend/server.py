@@ -171,6 +171,62 @@ async def get_newsletter_subscribers():
     subscribers = await db.newsletter_subscribers.find({"is_active": True}, {"_id": 0}).to_list(10000)
     return {"count": len(subscribers), "subscribers": subscribers}
 
+# Order endpoints
+@api_router.post("/orders")
+async def create_order(request: dict):
+    """Create a new order"""
+    try:
+        order_id = f"RPL-{uuid.uuid4().hex[:8].upper()}"
+        
+        order_doc = {
+            "id": str(uuid.uuid4()),
+            "orderId": order_id,
+            "customer": request.get("customer"),
+            "shippingAddress": request.get("shipping"),
+            "items": request.get("items"),
+            "subtotal": request.get("subtotal"),
+            "shippingCost": request.get("shipping", 15),
+            "total": request.get("total"),
+            "status": "pending",
+            "paymentStatus": "unpaid",
+            "createdAt": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.orders.insert_one(order_doc)
+        
+        return {"success": True, "orderId": order_id, "message": "Order created successfully"}
+    except Exception as e:
+        logging.error(f"Error creating order: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create order")
+
+@api_router.get("/orders")
+async def get_orders():
+    """Admin endpoint to view all orders"""
+    orders = await db.orders.find({}, {"_id": 0}).sort("createdAt", -1).to_list(1000)
+    return {"count": len(orders), "orders": orders}
+
+@api_router.get("/orders/{order_id}")
+async def get_order(order_id: str):
+    """Get a specific order by ID"""
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return order
+
+@api_router.patch("/orders/{order_id}/status")
+async def update_order_status(order_id: str, status_update: dict):
+    """Update order status"""
+    result = await db.orders.update_one(
+        {"orderId": order_id},
+        {"$set": {
+            "status": status_update.get("status", "pending"),
+            "paymentStatus": status_update.get("paymentStatus", "unpaid")
+        }}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"success": True, "message": "Order updated"}
+
 # Include the router in the main app
 app.include_router(api_router)
 

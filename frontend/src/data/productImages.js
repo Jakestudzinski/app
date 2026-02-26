@@ -5,8 +5,16 @@
 const VIALS_GRID = 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/u6q3n8l1_all%20vials.jpg';
 
 // Individual images for products not on the grid
-const BAC_WATER_IMG = 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/vsi57xmo_bacwater.jpg';
+const BAC_WATER_IMG = 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/6lclzor1_image%20%289%29.jpg';
 const PINEALON_IMG = 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/gnmxdz1f_image%20%285%29.jpg';
+
+// Dedicated product photos (uploaded by user)
+const dedicatedImages = {
+  'bpc-tb-combo': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/6ogw0ukm_image%20%2811%29.jpg',
+  'bpc157-10mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/gu5g8ejx_image%20%2810%29.jpg',
+  '5am1q-50mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/9mgg10a4_image%20%288%29.jpg',
+  'aod9604-5mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/j8480zwe_image%20%287%29.jpg',
+};
 
 // Grid positions (percentage-based for background-position)
 // 6 cols: 0, 20, 40, 60, 80, 100

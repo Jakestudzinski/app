@@ -295,6 +295,7 @@ async def create_order(request: dict):
             "discount": round(discount, 2),
             "total": round(total, 2),
             "referralCode": referral_code,
+            "paymentUrl": payment_url,
             "message": "Order created successfully",
         }
     except Exception as e:

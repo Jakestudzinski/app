@@ -78,7 +78,7 @@ export default function AdminReferralsPage() {
   };
 
   const generateWinnerCode = async (email, cycleId) => {
-    if (!confirm(`Generate a FREE VIAL code for ${email}? They only pay shipping.`)) return;
+    if (!confirm(`Generate a $200 STORE CREDIT code for ${email}?`)) return;
     const res = await fetch(`${API}/api/admin/referral-contest/generate-winner-code`, {
       method: 'POST', headers,
       body: JSON.stringify({ email, contestCycleId: cycleId }),
@@ -284,7 +284,7 @@ export default function AdminReferralsPage() {
                             className="bg-[#FFD700] hover:bg-[#E6C200] text-black rounded-none h-8 text-xs font-bold"
                             data-testid="generate-winner-code-btn"
                           >
-                            <Trophy className="w-3 h-3 mr-1" /> Award Free Vial
+                            <Trophy className="w-3 h-3 mr-1" /> Award $200 Credit
                           </Button>
                         )}
                       </div>
@@ -315,7 +315,7 @@ export default function AdminReferralsPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-mono font-bold text-[#34C759]">{w.promoCode}</p>
-                        <p className="text-[10px] text-[#52525B]">Free vial (shipping only)</p>
+                        <p className="text-[10px] text-[#52525B]">$200 store credit</p>
                       </div>
                     </div>
                   ))}

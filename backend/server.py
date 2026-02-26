@@ -460,6 +460,164 @@ async def admin_get_stats(username: str = Depends(verify_token)):
     }
 
 
+# --- Admin: Analytics ---
+
+@api_router.get("/admin/analytics")
+async def admin_get_analytics(username: str = Depends(verify_token)):
+    # Top selling products
+    pipeline = [
+        {"$unwind": "$items"},
+        {"$group": {"_id": "$items.name", "totalQty": {"$sum": "$items.quantity"}, "totalRevenue": {"$sum": "$items.price"}}},
+        {"$sort": {"totalQty": -1}},
+        {"$limit": 10},
+    ]
+    top_products = await db.orders.aggregate(pipeline).to_list(10)
+    top_products = [{"name": p["_id"], "totalQty": p["totalQty"], "totalRevenue": p["totalRevenue"]} for p in top_products]
+
+    # Orders by day (last 30 days)
+    thirty_days_ago = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+    day_pipeline = [
+        {"$match": {"createdAt": {"$gte": thirty_days_ago}}},
+        {"$group": {
+            "_id": {"$substr": ["$createdAt", 0, 10]},
+            "count": {"$sum": 1},
+            "revenue": {"$sum": "$total"},
+        }},
+        {"$sort": {"_id": 1}},
+    ]
+    daily_stats = await db.orders.aggregate(day_pipeline).to_list(30)
+    daily_stats = [{"date": d["_id"], "count": d["count"], "revenue": d["revenue"]} for d in daily_stats]
+
+    # Status breakdown
+    status_pipeline = [
+        {"$group": {"_id": "$status", "count": {"$sum": 1}}},
+    ]
+    status_counts = await db.orders.aggregate(status_pipeline).to_list(10)
+    status_counts = {s["_id"]: s["count"] for s in status_counts}
+
+    return {
+        "topProducts": top_products,
+        "dailyStats": daily_stats,
+        "statusBreakdown": status_counts,
+    }
+
+
+# --- Admin: Email blast ---
+
+@api_router.post("/admin/email-blast")
+async def admin_send_blast(body: EmailBlastRequest, username: str = Depends(verify_token)):
+    subscribers = await db.newsletter_subscribers.find({"is_active": True}, {"_id": 0}).to_list(10000)
+    emails = [s["email"] for s in subscribers]
+
+    if not emails:
+        raise HTTPException(status_code=400, detail="No active subscribers")
+
+    # Save blast record
+    blast_doc = {
+        "id": str(uuid.uuid4()),
+        "subject": body.subject,
+        "recipientCount": len(emails),
+        "sentBy": username,
+        "sentAt": datetime.now(timezone.utc).isoformat(),
+        "status": "sending",
+    }
+    await db.email_blasts.insert_one(blast_doc)
+
+    # Send in background
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, _send_blast_background, emails, body.subject, body.htmlBody, blast_doc["id"])
+
+    return {"success": True, "recipientCount": len(emails), "message": f"Sending to {len(emails)} subscribers"}
+
+
+def _send_blast_background(emails, subject, html_body, blast_id):
+    sent = 0
+    for email in emails:
+        if send_blast_email(email, subject, html_body):
+            sent += 1
+    # Update blast record (sync)
+    import pymongo
+    sync_client = pymongo.MongoClient(os.environ['MONGO_URL'])
+    sync_db = sync_client[os.environ['DB_NAME']]
+    sync_db.email_blasts.update_one({"id": blast_id}, {"$set": {"status": "sent", "sentCount": sent}})
+    sync_client.close()
+
+
+@api_router.get("/admin/email-blasts")
+async def admin_get_blasts(username: str = Depends(verify_token)):
+    blasts = await db.email_blasts.find({}, {"_id": 0}).sort("sentAt", -1).to_list(100)
+    return {"blasts": blasts}
+
+
+# --- Admin: Email templates ---
+
+@api_router.get("/admin/email-templates")
+async def admin_get_templates(username: str = Depends(verify_token)):
+    templates = await db.email_templates.find({}, {"_id": 0}).sort("createdAt", -1).to_list(100)
+    return {"templates": templates}
+
+
+@api_router.post("/admin/email-templates")
+async def admin_save_template(body: EmailTemplateRequest, username: str = Depends(verify_token)):
+    doc = {
+        "id": str(uuid.uuid4()),
+        "name": body.name,
+        "subject": body.subject,
+        "htmlBody": body.htmlBody,
+        "createdBy": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.email_templates.insert_one(doc)
+    return {"success": True, "id": doc["id"]}
+
+
+@api_router.delete("/admin/email-templates/{template_id}")
+async def admin_delete_template(template_id: str, username: str = Depends(verify_token)):
+    result = await db.email_templates.delete_one({"id": template_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return {"success": True}
+
+
+# --- Admin: Promo codes ---
+
+@api_router.get("/admin/promo-codes")
+async def admin_get_promo_codes(username: str = Depends(verify_token)):
+    codes = await db.promo_codes.find({}, {"_id": 0}).sort("createdAt", -1).to_list(100)
+    return {"codes": codes}
+
+
+@api_router.post("/admin/promo-codes")
+async def admin_create_promo_code(body: PromoCodeRequest, username: str = Depends(verify_token)):
+    existing = await db.promo_codes.find_one({"code": body.code.upper()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Promo code already exists")
+
+    doc = {
+        "id": str(uuid.uuid4()),
+        "code": body.code.upper(),
+        "discountType": body.discountType,
+        "discountValue": body.discountValue,
+        "minOrder": body.minOrder,
+        "maxUses": body.maxUses,
+        "usedCount": 0,
+        "isActive": True,
+        "expiresAt": body.expiresAt,
+        "createdBy": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.promo_codes.insert_one(doc)
+    return {"success": True, "id": doc["id"]}
+
+
+@api_router.delete("/admin/promo-codes/{code_id}")
+async def admin_delete_promo_code(code_id: str, username: str = Depends(verify_token)):
+    result = await db.promo_codes.update_one({"id": code_id}, {"$set": {"isActive": False}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Promo code not found")
+    return {"success": True}
+
+
 # Include router
 app.include_router(api_router)
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FileCheck, Download, Search, ExternalLink, Shield, Beaker, Mail, AlertCircle } from 'lucide-react';
+import { FileCheck, Download, Search, ExternalLink, Shield, Beaker, Mail, AlertCircle, Eye, X } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import {
@@ -11,105 +11,31 @@ import {
   TableHeader,
   TableRow,
 } from '../components/ui/table';
-
-// Helper function to mask client name (show first and last letter only)
-const maskClientName = (name) => {
-  if (!name || name.length < 2) return '***';
-  return `${name[0]}${'*'.repeat(Math.max(name.length - 2, 1))}${name[name.length - 1]}`;
-};
-
-// Sample COA data - will be replaced with real data when user provides COA files
-// Client names are masked to protect supplier information
-const coaData = [
-  {
-    id: 1,
-    product: 'GLP-3 10mg',
-    batchNumber: 'GLP3-2024-001',
-    purity: '99.24%',
-    testDate: '2024-01-15',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: maskClientName('Peptide Sciences')
-  },
-  {
-    id: 2,
-    product: 'BPC-157 10mg',
-    batchNumber: 'BPC-2024-002',
-    purity: '99.18%',
-    testDate: '2024-01-18',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: maskClientName('Research Labs')
-  },
-  {
-    id: 3,
-    product: 'GHK-Cu 100mg',
-    batchNumber: 'GHK-2024-003',
-    purity: '99.32%',
-    testDate: '2024-01-20',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: maskClientName('Amino Co')
-  },
-  {
-    id: 4,
-    product: 'MOTS-C 10mg',
-    batchNumber: 'MOT-2024-004',
-    purity: '99.15%',
-    testDate: '2024-01-22',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: maskClientName('BioTech Labs')
-  },
-  {
-    id: 5,
-    product: 'TB-500 10mg',
-    batchNumber: 'TB5-2024-005',
-    purity: '99.21%',
-    testDate: '2024-01-25',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: maskClientName('Peptide Co')
-  },
-  {
-    id: 6,
-    product: 'Pinealon 10mg',
-    batchNumber: 'PIN-2024-006',
-    purity: '99.28%',
-    testDate: '2024-01-28',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: maskClientName('Neuro Labs')
-  },
-  {
-    id: 7,
-    product: 'NAD+ 500mg',
-    batchNumber: 'NAD-2024-007',
-    purity: '99.30%',
-    testDate: '2024-02-01',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: maskClientName('Cell Sciences')
-  },
-  {
-    id: 8,
-    product: 'Ipamorelin 5mg',
-    batchNumber: 'IPA-2024-008',
-    purity: '99.22%',
-    testDate: '2024-02-05',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: maskClientName('Growth Labs')
-  },
-];
+import {
+  Dialog,
+  DialogContent,
+} from '../components/ui/dialog';
+import { coaData } from '../data/coa';
 
 export const COAPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCOA, setSelectedCOA] = useState(null);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
 
   const filteredCOAs = coaData.filter(coa =>
     coa.product.toLowerCase().includes(searchQuery.toLowerCase()) ||
     coa.batchNumber.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const handleViewCOA = (coa) => {
+    setSelectedCOA(coa);
+    setIsViewerOpen(true);
+  };
+
+  const handleCloseCOA = () => {
+    setIsViewerOpen(false);
+    setSelectedCOA(null);
+  };
 
   return (
     <div className="min-h-screen py-12" data-testid="coa-page">
@@ -145,7 +71,7 @@ export const COAPage = () => {
             </div>
             <h3 className="text-lg font-bold text-white mb-2">Third-Party Verified</h3>
             <p className="text-sm text-[#A1A1AA]">
-              All testing performed by independent laboratories to ensure unbiased results.
+              All testing performed by NST (North South Precision Testing) to ensure unbiased results.
             </p>
           </div>
           <div className="bg-[#0A0A0A] border border-white/10 p-6">
@@ -242,11 +168,12 @@ export const COAPage = () => {
                       <Button
                         variant="ghost"
                         size="sm"
+                        onClick={() => handleViewCOA(coa)}
                         className="text-[#FF3B30] hover:text-white hover:bg-[#FF3B30] rounded-none"
-                        data-testid={`download-coa-${coa.id}`}
+                        data-testid={`view-coa-${coa.id}`}
                       >
-                        <Download className="w-4 h-4 mr-2" />
-                        Download
+                        <Eye className="w-4 h-4 mr-2" />
+                        View
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -261,6 +188,39 @@ export const COAPage = () => {
             <p className="text-[#A1A1AA]">No certificates found matching your search.</p>
           </div>
         )}
+
+        {/* COA Viewer Modal */}
+        <Dialog open={isViewerOpen} onOpenChange={handleCloseCOA}>
+          <DialogContent className="bg-[#0A0A0A] border border-white/10 max-w-4xl p-0 rounded-none overflow-hidden max-h-[90vh]">
+            <div className="h-1 bg-gradient-to-r from-[#FF3B30] to-[#FF9500]" />
+            <div className="p-4 border-b border-white/10 flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-white">{selectedCOA?.product}</h3>
+                <p className="text-sm text-[#A1A1AA]">Batch: {selectedCOA?.batchNumber} • Purity: {selectedCOA?.purity}</p>
+              </div>
+              <a 
+                href={selectedCOA?.imageUrl} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-[#FF3B30] hover:text-white"
+              >
+                <Button variant="ghost" size="sm" className="rounded-none">
+                  <Download className="w-4 h-4 mr-2" />
+                  Download
+                </Button>
+              </a>
+            </div>
+            <div className="overflow-auto max-h-[70vh] bg-white">
+              {selectedCOA && (
+                <img 
+                  src={selectedCOA.imageUrl} 
+                  alt={`COA for ${selectedCOA.product}`}
+                  className="w-full h-auto"
+                />
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Missing COA Notice */}
         <motion.div

@@ -172,6 +172,77 @@ export const AccountPage = () => {
           </div>
         )}
 
+        {/* Loyalty */}
+        {tab === 'loyalty' && (
+          <div data-testid="loyalty-section">
+            {/* Points Balance Card */}
+            <div className="bg-gradient-to-br from-[#FF3B30]/10 to-[#FF9500]/10 border border-[#FF3B30]/20 p-6 mb-6">
+              <div className="flex items-center gap-3 mb-3">
+                <Award className="w-6 h-6 text-[#FF9500]" />
+                <h2 className="text-lg font-bold text-white">Loyalty Points</h2>
+              </div>
+              <p className="text-4xl font-bold text-[#FF9500] mb-1" data-testid="loyalty-balance">
+                {(loyalty.points || 0).toLocaleString()}
+              </p>
+              <p className="text-sm text-[#A1A1AA]">
+                {loyalty.settings?.redemptionRate
+                  ? `Worth $${((loyalty.points || 0) / loyalty.settings.redemptionRate).toFixed(2)} in discounts`
+                  : 'Points balance'}
+              </p>
+              {loyalty.settings?.enabled === false && (
+                <p className="text-xs text-[#FF9500] mt-2">Loyalty program is currently paused</p>
+              )}
+            </div>
+
+            {/* How It Works */}
+            <div className="bg-[#0A0A0A] border border-white/10 p-5 mb-6">
+              <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                <Gift className="w-4 h-4 text-[#FF3B30]" /> How It Works
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div className="text-[#A1A1AA]">
+                  <span className="text-white font-semibold block mb-0.5">Earn</span>
+                  {loyalty.settings?.pointsPerDollar
+                    ? `${loyalty.settings.pointsPerDollar} point${loyalty.settings.pointsPerDollar !== 1 ? 's' : ''} per $1 spent`
+                    : '1 point per $1 spent'}
+                </div>
+                <div className="text-[#A1A1AA]">
+                  <span className="text-white font-semibold block mb-0.5">Redeem</span>
+                  {loyalty.settings?.redemptionRate
+                    ? `${loyalty.settings.redemptionRate} points = $1 discount`
+                    : '100 points = $1 discount'}
+                </div>
+                <div className="text-[#A1A1AA]">
+                  <span className="text-white font-semibold block mb-0.5">Minimum</span>
+                  {loyalty.settings?.minRedemption
+                    ? `${loyalty.settings.minRedemption} points to redeem`
+                    : '100 points to redeem'}
+                </div>
+              </div>
+            </div>
+
+            {/* Transaction History */}
+            <h3 className="text-base font-semibold text-white mb-3">Points History</h3>
+            {(!loyalty.transactions || loyalty.transactions.length === 0) ? (
+              <p className="text-[#A1A1AA] text-sm">No points activity yet. Place an order to earn points!</p>
+            ) : (
+              <div className="space-y-2">
+                {loyalty.transactions.map(tx => (
+                  <div key={tx.id} className="bg-[#0A0A0A] border border-white/10 p-3 flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-white">{tx.note}</p>
+                      <p className="text-xs text-[#52525B]">{tx.createdAt?.slice(0, 10)}</p>
+                    </div>
+                    <span className={`font-bold text-sm ${tx.points > 0 ? 'text-[#34C759]' : 'text-[#FF3B30]'}`} data-testid={`tx-${tx.id}`}>
+                      {tx.points > 0 ? '+' : ''}{tx.points}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Reviews */}
         {tab === 'reviews' && (
           <div data-testid="reviews-section">

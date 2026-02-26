@@ -1154,9 +1154,13 @@ def get_customer_tier(lifetime_points: int, tiers=None):
 
 async def get_loyalty_settings():
     settings = await db.app_settings.find_one({"key": "loyalty_config"}, {"_id": 0})
+    defaults = {"pointsPerDollar": 1.0, "redemptionRate": 100.0, "minRedemption": 100, "enabled": True, "tiers": DEFAULT_TIERS}
     if not settings:
-        return {"pointsPerDollar": 1.0, "redemptionRate": 100.0, "minRedemption": 100, "enabled": True}
-    return settings.get("config", {"pointsPerDollar": 1.0, "redemptionRate": 100.0, "minRedemption": 100, "enabled": True})
+        return defaults
+    config = settings.get("config", defaults)
+    if "tiers" not in config:
+        config["tiers"] = DEFAULT_TIERS
+    return config
 
 
 async def award_loyalty_points(email: str, order_id: str, order_total: float):

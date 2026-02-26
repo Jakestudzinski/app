@@ -37,78 +37,79 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - Admin dashboard, orders, subscribers, messages pages
 
 ### Phase 5 - Advanced Features (February 2026)
-- **Email Blast System**: Admin can compose and send promotional emails to all active subscribers with HTML body, preview, save/load templates, and send history
-- **Order Search & Date Filters**: Admin orders page has search by order ID/name/email, status filter, date range filters (from/to), clear filters button
-- **Analytics Dashboard**: Top selling products with bar charts, daily order trends with revenue, order status breakdown widget
-- **Promo Code System**: Admin CRUD for promo codes (percentage/fixed discount, min order, max uses, usage tracking). Checkout page has promo code input with Apply and discount display
-- **Customer Order Tracking**: Public /track-order page where customers enter order ID + email to see status, tracking info, and items
-- **Email Templates Manager**: Save reusable email blast templates, load from saved templates, delete templates
+- Email Blast System, Order Search & Date Filters, Analytics Dashboard
+- Promo Code System, Customer Order Tracking, Email Templates Manager
 
 ### Phase 6 - Abandoned Cart Recovery (February 2026)
-- **Auto-save**: Cart automatically saved to DB when customer enters email at checkout (onBlur)
-- **Auto-convert**: Cart marked as "converted" when order completes successfully
-- **Admin Page** (`/admin/abandoned-carts`): View all abandoned carts with stats
-- **Individual/Bulk Reminders**: Send targeted or bulk reminder emails
-- **Smart Subject Lines**: 3 different email subject lines based on reminder count
-- **Dashboard Integration**: Abandoned Carts count shown on admin dashboard
+- Auto-save carts, admin management, individual/bulk reminders
 
 ### Phase 7 - Customer Accounts & Referral System (February 2026)
-- **Customer Registration/Login**: JWT-based customer auth (separate from admin auth)
-- **Customer Account Page** (`/account`): Orders, Addresses, Profile tabs
-- **Profile Management**: Edit name, phone; view member since date
-- **Address Book**: Add/delete saved shipping addresses
-- **Order History**: View all past orders with expandable details and tracking info
-- **Header Integration**: Account icon in header, links to /auth or /account based on login state
-- **Auth Page** (`/auth`): Combined login/register form with toggle
-- **WooCommerce Referral System**: Automated referral program (toggleable by admin)
-  - Post-purchase referral link generation and email
-  - 33% discount reward after 7-day verification period
-  - Admin management page with stats, toggle, process rewards, activity logs
-  - WooCommerce webhook endpoint for order verification
-- **Admin Referrals Page** (`/admin/referrals`): Toggle program, view referrals, process rewards, activity log
+- Customer Registration/Login with JWT auth
+- Account Page with Orders, Addresses, Profile tabs
+- WooCommerce Referral System (automated, toggleable)
+- Admin Referrals Page with stats, toggle, process rewards, activity logs
+- WooCommerce webhook endpoint (fixed to accept pings)
+
+### Phase 8 - Reviews & Welcome Back (February 2026)
+- **Welcome Back Banner**: Personalized banner on homepage for logged-in customers
+- **Customer Review System**:
+  - Customers submit reviews (1-5 stars + text) from Account page "Reviews" tab
+  - Auto-scrolling review carousel on homepage (after Features, before Products)
+  - Only 3, 4, 5-star active reviews shown publicly
+  - "Customers Rate Us: X.X/5" average rating badge
+  - Review cards show stars, text, customer initials, date
+- **Admin Review Management** (`/admin/reviews`):
+  - Global toggle to pause/show all reviews on site
+  - Pause/unpause individual reviews
+  - Delete reviews permanently
+  - Stats: Total, Active, Paused, Displayed
+  - Shows customer email, rating, text, date for each review
 
 ## Technical Stack
 - Frontend: React 19, Tailwind CSS, Shadcn/UI, Framer Motion, React Router
 - Backend: FastAPI (Python), PyJWT for admin & customer auth
-- Database: MongoDB
+- Database: MongoDB (collections: orders, newsletter_subscribers, contact_messages, promo_codes, email_templates, email_blasts, abandoned_carts, customers, referrals, referral_logs, reviews, app_settings)
 - Email: Hostinger SMTP (smtplib, SSL port 465)
 - State: React Context (cart, admin auth, customer auth), localStorage
-- Background Jobs: apscheduler for referral reward processing
 
 ## API Endpoints
 ### Public
 - POST /api/newsletter/subscribe
-- POST /api/contact (sends email)
-- POST /api/orders (sends confirmation email, supports promo codes)
+- POST /api/contact
+- POST /api/orders
 - GET /api/orders/{order_id}
-- POST /api/orders/lookup (order ID + email)
+- POST /api/orders/lookup
 - POST /api/promo-codes/validate
 - GET /api/referral-program/status
 - POST /api/webhooks/woocommerce
+- GET /api/reviews (public, 3+ stars only)
 
 ### Customer Auth (JWT protected)
 - POST /api/auth/register
 - POST /api/auth/login
-- GET /api/auth/me
-- PATCH /api/auth/me
+- GET /api/auth/me | PATCH /api/auth/me
 - GET /api/auth/orders
-- POST /api/auth/addresses
-- DELETE /api/auth/addresses/{id}
+- POST /api/auth/addresses | DELETE /api/auth/addresses/{id}
+- GET /api/auth/reviews
+- POST /api/reviews
 
 ### Admin (JWT protected)
 - POST /api/admin/login | GET /api/admin/verify
 - GET /api/admin/stats | GET /api/admin/analytics
-- GET /api/admin/orders (search, status, dateFrom, dateTo params)
-- GET/PATCH/POST /api/admin/orders/{id} (status, tracking, notes, resend)
-- GET /api/admin/subscribers
-- GET /api/admin/messages
+- GET /api/admin/orders (search, filters)
+- GET/PATCH/POST /api/admin/orders/{id}
+- GET /api/admin/subscribers | GET /api/admin/messages
 - POST /api/admin/email-blast | GET /api/admin/email-blasts
 - GET/POST/DELETE /api/admin/email-templates
 - GET/POST/DELETE /api/admin/promo-codes
-- GET /api/admin/abandoned-carts + send reminders
+- GET /api/admin/abandoned-carts + reminders
 - POST /api/admin/referral-program/toggle
 - GET /api/admin/referrals | GET /api/admin/referral-logs
 - POST /api/admin/referrals/process-rewards
+- GET /api/admin/reviews
+- PATCH /api/admin/reviews/{id}/toggle
+- DELETE /api/admin/reviews/{id}
+- POST /api/admin/reviews/toggle-display
 
 ## Prioritized Backlog
 

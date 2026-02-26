@@ -61,6 +61,10 @@ const gridPositions = {
 
 // Get image URL and crop position for a product
 export const getProductImage = (productId) => {
+  // Check dedicated individual photos first
+  if (dedicatedImages[productId]) {
+    return { url: dedicatedImages[productId], position: null };
+  }
   if (productId === 'bac-water') {
     return { url: BAC_WATER_IMG, position: null };
   }

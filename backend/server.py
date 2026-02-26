@@ -157,6 +157,16 @@ async def root():
     return {"message": "Red Pepper Labs API"}
 
 
+@api_router.get("/debug/wc-config")
+async def debug_wc_config():
+    return {
+        "wc_url_set": bool(os.environ.get("WC_STORE_URL")),
+        "wc_url_value": os.environ.get("WC_STORE_URL", "NOT_SET")[:30],
+        "wc_key_set": bool(os.environ.get("WC_CONSUMER_KEY")),
+        "wc_secret_set": bool(os.environ.get("WC_CONSUMER_SECRET")),
+    }
+
+
 @api_router.post("/newsletter/subscribe", response_model=NewsletterResponse)
 async def subscribe_newsletter(request: NewsletterSubscribeRequest):
     email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'

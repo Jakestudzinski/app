@@ -175,15 +175,15 @@ export const Header = () => {
                 <Link to={isLoggedIn ? '/account' : '/auth'} onClick={() => setMobileMenuOpen(false)} className="block py-2 text-lg font-medium text-white" data-testid="mobile-account-link">
                   {isLoggedIn ? 'My Account' : 'Sign In'}
                 </Link>
-                <Link 
-                  to="/shop" 
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block pt-4"
+                <button
+                  onClick={() => { setMobileMenuOpen(false); openReferralModal(); }}
+                  className="block pt-4 w-full"
+                  data-testid="mobile-referrals-btn"
                 >
-                  <Button className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-12 font-semibold">
-                    Shop Now
+                  <Button className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-12 font-semibold flex items-center justify-center gap-2">
+                    <Share2 className="w-4 h-4" /> Referrals
                   </Button>
-                </Link>
+                </button>
               </nav>
             </motion.div>
           )}

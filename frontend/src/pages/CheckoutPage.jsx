@@ -1,0 +1,515 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { 
+  ShoppingCart, 
+  Truck, 
+  CreditCard, 
+  AlertTriangle, 
+  CheckCircle2,
+  ArrowLeft,
+  ExternalLink,
+  Loader2
+} from 'lucide-react';
+import { useCart } from '../context/CartContext';
+import { Input } from '../components/ui/input';
+import { Button } from '../components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/select';
+import { Checkbox } from '../components/ui/checkbox';
+import { getProductImage } from '../data/productImages';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const WOOCOMMERCE_URL = 'https://redpep.shop';
+
+const US_STATES = [
+  'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut',
+  'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa',
+  'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan',
+  'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire',
+  'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio',
+  'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota',
+  'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia',
+  'Wisconsin', 'Wyoming'
+];
+
+export const CheckoutPage = () => {
+  const navigate = useNavigate();
+  const { items, getSubtotal, getShipping, getTotal, clearCart, SHIPPING_RATE } = useCart();
+  
+  const [formData, setFormData] = useState({
+    email: '',
+    firstName: '',
+    lastName: '',
+    address: '',
+    apartment: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    phone: '',
+    researchConfirm: false,
+    termsAgree: false
+  });
+  
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderComplete, setOrderComplete] = useState(false);
+  const [orderId, setOrderId] = useState('');
+
+  const handleChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    
+    if (!formData.email) newErrors.email = 'Email is required';
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Invalid email';
+    
+    if (!formData.firstName) newErrors.firstName = 'First name is required';
+    if (!formData.lastName) newErrors.lastName = 'Last name is required';
+    if (!formData.address) newErrors.address = 'Address is required';
+    if (!formData.city) newErrors.city = 'City is required';
+    if (!formData.state) newErrors.state = 'State is required';
+    if (!formData.zipCode) newErrors.zipCode = 'ZIP code is required';
+    if (!formData.phone) newErrors.phone = 'Phone is required';
+    if (!formData.researchConfirm) newErrors.researchConfirm = 'You must confirm research use';
+    if (!formData.termsAgree) newErrors.termsAgree = 'You must agree to terms';
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) return;
+    
+    setIsSubmitting(true);
+    
+    try {
+      // Create order in database
+      const orderData = {
+        customer: {
+          email: formData.email,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          phone: formData.phone
+        },
+        shipping: {
+          address: formData.address,
+          apartment: formData.apartment,
+          city: formData.city,
+          state: formData.state,
+          zipCode: formData.zipCode
+        },
+        items: items.map(item => ({
+          productId: item.id,
+          name: item.name,
+          dosage: item.dosage,
+          price: item.price,
+          quantity: item.quantity,
+          isBulk: item.isBulk,
+          bulkQty: item.bulkQty
+        })),
+        subtotal: getSubtotal(),
+        shipping: getShipping(),
+        total: getTotal()
+      };
+      
+      const response = await fetch(`${BACKEND_URL}/api/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderData)
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        setOrderId(result.orderId);
+        setOrderComplete(true);
+        clearCart();
+      } else {
+        throw new Error(result.detail || 'Failed to create order');
+      }
+    } catch (error) {
+      console.error('Order error:', error);
+      setErrors({ submit: 'Failed to process order. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const redirectToWooCommerce = () => {
+    window.open(WOOCOMMERCE_URL, '_blank');
+  };
+
+  // Redirect if cart is empty (unless order is complete)
+  if (items.length === 0 && !orderComplete) {
+    return (
+      <div className="min-h-screen py-12" data-testid="checkout-page">
+        <div className="max-w-2xl mx-auto px-4 text-center">
+          <ShoppingCart className="w-20 h-20 text-[#52525B] mx-auto mb-6" />
+          <h2 className="text-2xl font-bold text-white mb-4">Your cart is empty</h2>
+          <Button
+            onClick={() => navigate('/shop')}
+            className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none"
+          >
+            Browse Products
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Order complete screen
+  if (orderComplete) {
+    return (
+      <div className="min-h-screen py-12" data-testid="order-complete">
+        <div className="max-w-2xl mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-[#0A0A0A] border border-white/10 p-8 text-center"
+          >
+            <div className="w-20 h-20 bg-[#34C759]/20 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle2 className="w-10 h-10 text-[#34C759]" />
+            </div>
+            
+            <h1 className="text-3xl font-bold text-white mb-2">Order Received!</h1>
+            <p className="text-[#A1A1AA] mb-6">
+              Your order #{orderId} has been saved. Complete payment on our secure checkout.
+            </p>
+            
+            <div className="bg-[#1C1C1E] p-6 mb-6">
+              <p className="text-white font-semibold mb-2">Order Total</p>
+              <p className="text-3xl font-bold text-[#FF3B30]">${getTotal().toFixed(2)}</p>
+            </div>
+            
+            <Button
+              onClick={redirectToWooCommerce}
+              className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 font-bold text-base btn-glow mb-4"
+            >
+              COMPLETE PAYMENT ON REDPEP.SHOP
+              <ExternalLink className="w-5 h-5 ml-2" />
+            </Button>
+            
+            <p className="text-xs text-[#52525B]">
+              You will be redirected to our secure WooCommerce checkout to complete payment.
+            </p>
+            
+            <Button
+              onClick={() => navigate('/shop')}
+              variant="ghost"
+              className="mt-6 text-[#A1A1AA]"
+            >
+              Continue Shopping
+            </Button>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen py-12" data-testid="checkout-page">
+      <div className="max-w-6xl mx-auto px-4 md:px-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <button
+            onClick={() => navigate('/cart')}
+            className="flex items-center gap-2 text-[#A1A1AA] hover:text-white mb-4 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Cart
+          </button>
+          <p className="text-sm text-[#FF3B30] uppercase tracking-widest mb-2">
+            Checkout
+          </p>
+          <h1 className="text-4xl font-bold text-white">SHIPPING INFORMATION</h1>
+        </motion.div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Form */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Contact */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-[#0A0A0A] border border-white/10 p-6"
+              >
+                <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                  <CreditCard className="w-5 h-5 text-[#FF3B30]" />
+                  Contact Information
+                </h2>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm text-[#A1A1AA] mb-2">Email *</label>
+                    <Input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleChange('email', e.target.value)}
+                      className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white ${errors.email ? 'border-[#FF3B30]' : ''}`}
+                      placeholder="your@email.com"
+                      data-testid="checkout-email"
+                    />
+                    {errors.email && <p className="text-[#FF3B30] text-xs mt-1">{errors.email}</p>}
+                  </div>
+                  
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm text-[#A1A1AA] mb-2">First Name *</label>
+                      <Input
+                        value={formData.firstName}
+                        onChange={(e) => handleChange('firstName', e.target.value)}
+                        className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white ${errors.firstName ? 'border-[#FF3B30]' : ''}`}
+                        data-testid="checkout-firstname"
+                      />
+                      {errors.firstName && <p className="text-[#FF3B30] text-xs mt-1">{errors.firstName}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm text-[#A1A1AA] mb-2">Last Name *</label>
+                      <Input
+                        value={formData.lastName}
+                        onChange={(e) => handleChange('lastName', e.target.value)}
+                        className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white ${errors.lastName ? 'border-[#FF3B30]' : ''}`}
+                        data-testid="checkout-lastname"
+                      />
+                      {errors.lastName && <p className="text-[#FF3B30] text-xs mt-1">{errors.lastName}</p>}
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm text-[#A1A1AA] mb-2">Phone *</label>
+                    <Input
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => handleChange('phone', e.target.value)}
+                      className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white ${errors.phone ? 'border-[#FF3B30]' : ''}`}
+                      placeholder="(555) 555-5555"
+                      data-testid="checkout-phone"
+                    />
+                    {errors.phone && <p className="text-[#FF3B30] text-xs mt-1">{errors.phone}</p>}
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Shipping */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="bg-[#0A0A0A] border border-white/10 p-6"
+              >
+                <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                  <Truck className="w-5 h-5 text-[#FF3B30]" />
+                  Shipping Address
+                </h2>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm text-[#A1A1AA] mb-2">Street Address *</label>
+                    <Input
+                      value={formData.address}
+                      onChange={(e) => handleChange('address', e.target.value)}
+                      className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white ${errors.address ? 'border-[#FF3B30]' : ''}`}
+                      placeholder="123 Main St"
+                      data-testid="checkout-address"
+                    />
+                    {errors.address && <p className="text-[#FF3B30] text-xs mt-1">{errors.address}</p>}
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm text-[#A1A1AA] mb-2">Apartment, suite, etc. (optional)</label>
+                    <Input
+                      value={formData.apartment}
+                      onChange={(e) => handleChange('apartment', e.target.value)}
+                      className="bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white"
+                      placeholder="Apt 4B"
+                    />
+                  </div>
+                  
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-sm text-[#A1A1AA] mb-2">City *</label>
+                      <Input
+                        value={formData.city}
+                        onChange={(e) => handleChange('city', e.target.value)}
+                        className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white ${errors.city ? 'border-[#FF3B30]' : ''}`}
+                        data-testid="checkout-city"
+                      />
+                      {errors.city && <p className="text-[#FF3B30] text-xs mt-1">{errors.city}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm text-[#A1A1AA] mb-2">State *</label>
+                      <Select value={formData.state} onValueChange={(value) => handleChange('state', value)}>
+                        <SelectTrigger className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none ${errors.state ? 'border-[#FF3B30]' : ''}`}>
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none max-h-60">
+                          {US_STATES.map(state => (
+                            <SelectItem key={state} value={state} className="hover:bg-[#FF3B30]/10">
+                              {state}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {errors.state && <p className="text-[#FF3B30] text-xs mt-1">{errors.state}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-sm text-[#A1A1AA] mb-2">ZIP Code *</label>
+                      <Input
+                        value={formData.zipCode}
+                        onChange={(e) => handleChange('zipCode', e.target.value)}
+                        className={`bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white ${errors.zipCode ? 'border-[#FF3B30]' : ''}`}
+                        placeholder="12345"
+                        data-testid="checkout-zip"
+                      />
+                      {errors.zipCode && <p className="text-[#FF3B30] text-xs mt-1">{errors.zipCode}</p>}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Confirmations */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="bg-[#0A0A0A] border border-white/10 p-6"
+              >
+                <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 text-[#FF3B30]" />
+                  Required Confirmations
+                </h2>
+                
+                <div className="space-y-4">
+                  <div className={`flex items-start gap-3 p-4 ${errors.researchConfirm ? 'bg-[#FF3B30]/10 border border-[#FF3B30]/30' : 'bg-[#1C1C1E]'}`}>
+                    <Checkbox
+                      id="research"
+                      checked={formData.researchConfirm}
+                      onCheckedChange={(checked) => handleChange('researchConfirm', checked)}
+                      className="mt-0.5 border-white/20 data-[state=checked]:bg-[#FF3B30] data-[state=checked]:border-[#FF3B30] rounded-none"
+                      data-testid="research-checkbox"
+                    />
+                    <label htmlFor="research" className="text-sm text-[#A1A1AA] cursor-pointer">
+                      I confirm that I am a qualified researcher and these products are for 
+                      <span className="text-white font-semibold"> in-vitro research use only</span>. 
+                      Not for human or animal consumption.
+                    </label>
+                  </div>
+                  
+                  <div className={`flex items-start gap-3 p-4 ${errors.termsAgree ? 'bg-[#FF3B30]/10 border border-[#FF3B30]/30' : 'bg-[#1C1C1E]'}`}>
+                    <Checkbox
+                      id="terms"
+                      checked={formData.termsAgree}
+                      onCheckedChange={(checked) => handleChange('termsAgree', checked)}
+                      className="mt-0.5 border-white/20 data-[state=checked]:bg-[#FF3B30] data-[state=checked]:border-[#FF3B30] rounded-none"
+                      data-testid="terms-checkbox"
+                    />
+                    <label htmlFor="terms" className="text-sm text-[#A1A1AA] cursor-pointer">
+                      I agree to the <a href="/terms" className="text-[#FF3B30] hover:underline">Terms & Conditions</a> and 
+                      confirm I am 21 years or older.
+                    </label>
+                  </div>
+                </div>
+              </motion.div>
+
+              {errors.submit && (
+                <div className="p-4 bg-[#FF3B30]/10 border border-[#FF3B30]/30 text-[#FF3B30] text-sm">
+                  {errors.submit}
+                </div>
+              )}
+            </div>
+
+            {/* Order Summary */}
+            <div className="lg:col-span-1">
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="bg-[#0A0A0A] border border-white/10 p-6 sticky top-24"
+              >
+                <h2 className="text-xl font-bold text-white mb-6">Order Summary</h2>
+                
+                {/* Items */}
+                <div className="space-y-4 mb-6 max-h-60 overflow-y-auto">
+                  {items.map(item => (
+                    <div key={`${item.id}-${item.isBulk}-${item.bulkQty}`} className="flex gap-3">
+                      <div className="w-16 h-16 bg-[#1C1C1E] flex-shrink-0 overflow-hidden">
+                        <img
+                          src={getProductImage(item.id)}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-white text-sm font-semibold truncate">{item.name}</p>
+                        <p className="text-xs text-[#A1A1AA]">{item.dosage} × {item.quantity}</p>
+                        <p className="text-[#FF3B30] font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Totals */}
+                <div className="space-y-3 border-t border-white/10 pt-4 mb-6">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-[#A1A1AA]">Subtotal</span>
+                    <span className="text-white">${getSubtotal().toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-[#A1A1AA]">Shipping (Flat Rate)</span>
+                    <span className="text-white">${SHIPPING_RATE.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-lg font-bold pt-3 border-t border-white/10">
+                    <span className="text-white">Total</span>
+                    <span className="text-[#FF3B30]">${getTotal().toFixed(2)}</span>
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 font-bold text-base btn-glow"
+                  data-testid="place-order-btn"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      PROCESSING...
+                    </>
+                  ) : (
+                    <>
+                      PLACE ORDER
+                      <ExternalLink className="w-5 h-5 ml-2" />
+                    </>
+                  )}
+                </Button>
+                
+                <p className="text-xs text-[#52525B] text-center mt-4">
+                  You will complete payment on redpep.shop
+                </p>
+              </motion.div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default CheckoutPage;

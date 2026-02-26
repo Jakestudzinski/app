@@ -23,6 +23,7 @@ import {
 } from '../components/ui/select';
 import { Checkbox } from '../components/ui/checkbox';
 import { getProductImage } from '../data/productImages';
+import ProductImage from '../components/ProductImage';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const WOOCOMMERCE_URL = 'https://redpep.shop';
@@ -450,10 +451,9 @@ export const CheckoutPage = () => {
                   {items.map(item => (
                     <div key={`${item.id}-${item.isBulk}-${item.bulkQty}`} className="flex gap-3">
                       <div className="w-16 h-16 bg-[#1C1C1E] flex-shrink-0 overflow-hidden">
-                        <img
-                          src={getProductImage(item.id)}
+                        <ProductImage
+                          productId={item.id}
                           alt={item.name}
-                          className="w-full h-full object-cover"
                         />
                       </div>
                       <div className="flex-1 min-w-0">

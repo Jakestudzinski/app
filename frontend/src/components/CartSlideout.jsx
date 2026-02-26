@@ -4,6 +4,7 @@ import { X, ShoppingCart, Trash2, Plus, Minus, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Button } from './ui/button';
 import { getProductImage } from '../data/productImages';
+import ProductImage from './ProductImage';
 
 export const CartSlideout = () => {
   const { 
@@ -84,10 +85,9 @@ export const CartSlideout = () => {
                     <div className="flex gap-4">
                       {/* Image */}
                       <div className="w-20 h-20 bg-[#050505] flex-shrink-0 overflow-hidden">
-                        <img
-                          src={getProductImage(item.id)}
+                        <ProductImage
+                          productId={item.id}
                           alt={item.name}
-                          className="w-full h-full object-cover"
                         />
                       </div>
 

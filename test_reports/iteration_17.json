@@ -1,0 +1,181 @@
+{
+  "summary": "Iteration 17: Verified all 4 requested features - 1) '$200 store credit' text changed to '$200 in reward points' across homepage leaderboard, referral modal, and admin award button; 2) Admin Messages page has Delete and Ban IP buttons with functional banned IPs panel; 3) Admin Dashboard split into 'Top Single Vials' and 'Top Bulk Orders' widgets; 4) Product images updated for GLP-3 10mg and GLP-2 20mg with new static.prod-images URLs. All 10 backend API tests passed.",
+
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+
+  "passed_tests": [
+    {
+      "feature": "Analytics API Split Products",
+      "tests": [
+        "GET /api/admin/analytics returns 200",
+        "Response has 'topSingleProducts' field (list)",
+        "Response has 'topBulkProducts' field (list)", 
+        "Old 'topProducts' field does NOT exist",
+        "Other fields (dailyStats, statusBreakdown) still present"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Admin Messages - Get Messages",
+      "tests": [
+        "GET /api/admin/messages returns 200",
+        "Response has 'messages' list",
+        "Each message has id, name, email, ip_address fields"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Admin Ban IP",
+      "tests": [
+        "POST /api/admin/ban-ip bans IP with reason",
+        "Banned IP appears in GET /api/admin/banned-ips",
+        "Duplicate ban attempt returns 400",
+        "DELETE /api/admin/banned-ips/{id} unbans IP",
+        "Unbanned IP removed from list"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Admin Delete Message",
+      "tests": [
+        "DELETE /api/admin/messages/{id} returns 200",
+        "Deleted message removed from messages list",
+        "Deleting nonexistent message returns 404"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Contact Form IP Capture",
+      "tests": [
+        "POST /api/contact captures client IP from x-forwarded-for",
+        "IP stored in message record visible in admin view"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Admin Dashboard Split Widgets",
+      "tests": [
+        "Dashboard shows 'Top Single Vials' widget",
+        "Dashboard shows 'Top Bulk Orders' widget",
+        "Old 'Top Selling Products' widget removed",
+        "Both widgets have correct data-testid attributes"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Admin Messages Page UI",
+      "tests": [
+        "Page loads with data-testid='admin-messages-page'",
+        "Toggle Banned IPs button present",
+        "Banned IPs panel shows when toggled",
+        "Expanded message shows Delete button",
+        "Expanded message shows Ban IP button",
+        "IP address displayed in expanded message"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Referral Text Updates - '$200 in reward points'",
+      "tests": [
+        "Homepage leaderboard shows '$200 in reward points'",
+        "Referral modal contest section shows '$200 in reward points'",
+        "Referral modal rules show '$200 in reward points'",
+        "Old text '$200 store credit' NOT present"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Admin Referrals Award Button",
+      "tests": [
+        "Award button shows 'Award $200 Points'",
+        "POST /api/admin/referral-contest/generate-winner-code requires existing customer"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Product Images Update",
+      "tests": [
+        "GLP-3 10mg uses new static.prod-images URL",
+        "GLP-2 20mg uses new static.prod-images URL",
+        "Both in dedicatedImages object for priority loading"
+      ],
+      "result": "PASS"
+    }
+  ],
+
+  "test_report_links": [
+    "/app/backend/tests/test_iter17_features.py",
+    "/app/test_reports/pytest/pytest_results_iter17.xml"
+  ],
+
+  "action_items": [],
+
+  "critical_code_review_comments": [
+    "Analytics API correctly filters orders by isBulk field to separate single vs bulk products",
+    "Ban IP functionality properly checks for duplicates before inserting",
+    "Message deletion uses 'id' field correctly (not MongoDB _id)",
+    "Contact form captures IP from x-forwarded-for header with proper comma handling",
+    "Product images use static.prod-images.emergentagent.com for GLP-2 and GLP-3 (new URLs)"
+  ],
+
+  "updated_files": [
+    "/app/backend/tests/test_iter17_features.py"
+  ],
+
+  "success_rate": {
+    "backend": "100% (10/10 tests passed)",
+    "frontend": "100% (all features verified via Playwright)"
+  },
+
+  "test_credentials": {
+    "admin_login": "admin / Peptiderichgang",
+    "age_bypass": "localStorage.setItem('redpep_age_verified', 'true')"
+  },
+
+  "seed_data_creation": "None - used existing test data",
+
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "list": []
+  },
+
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+
+  "context_for_next_testing_agent": "Iteration 17 verified all 4 user-requested changes: 1) Referral prize text changed from '$200 store credit' to '$200 in reward points' in Header.jsx (lines 282, 435), ReferralLeaderboard.jsx (lines 90, 139), and AdminReferralsPage.jsx ('Award $200 Points' button); 2) Admin Messages page now has delete/ban IP functionality with AdminMessagesPage.jsx showing Delete and Ban IP buttons when message expanded, plus banned IPs panel toggle; 3) Admin Dashboard split top products into two widgets via AdminDashboard.jsx using topSingleProducts and topBulkProducts from analytics API; 4) Product images updated in productImages.js - GLP-3 10mg and GLP-2 20mg use new static.prod-images URLs.",
+
+  "verified_api_responses": {
+    "analytics_split_products": {
+      "topSingleProducts": "List of single vial products with totalQty and totalRevenue",
+      "topBulkProducts": "List of bulk products (filtered by isBulk: true)",
+      "dailyStats": "Last 30 days order counts",
+      "statusBreakdown": "Order status distribution"
+    },
+    "ban_ip": {
+      "request": {"ip_address": "192.168.x.x", "reason": "string"},
+      "response": {"success": true}
+    },
+    "banned_ips_list": {
+      "bannedIps": [{"id": "uuid", "ip_address": "string", "reason": "string", "createdAt": "iso"}]
+    }
+  },
+
+  "screenshots_taken": [
+    ".screenshots/admin_dashboard_split_widgets.png - Dashboard showing Top Single Vials and Top Bulk Orders widgets",
+    ".screenshots/admin_messages_page.png - Messages page with Banned IPs button",
+    ".screenshots/messages_expanded_view.png - Expanded message showing Delete and Ban IP buttons",
+    ".screenshots/admin_referrals_contest.png - Admin Referrals page with Award $200 Points button",
+    ".screenshots/referral_modal_text.png - Referral modal showing $200 in reward points text",
+    ".screenshots/homepage_leaderboard.png - Homepage leaderboard section",
+    ".screenshots/shop_page_products.png - Shop page with product images"
+  ]
+}

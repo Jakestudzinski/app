@@ -24,6 +24,7 @@ from referral_service import (
     check_and_issue_rewards, send_referral_email,
     send_referral_program_notification, verify_wc_webhook_signature,
 )
+from woocommerce_service import create_wc_order
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')

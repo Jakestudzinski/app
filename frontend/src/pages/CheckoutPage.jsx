@@ -12,6 +12,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import {
@@ -41,6 +42,7 @@ const US_STATES = [
 export const CheckoutPage = () => {
   const navigate = useNavigate();
   const { items, getSubtotal, getShipping, getTotal, clearCart, SHIPPING_RATE } = useCart();
+  const { token } = useCustomerAuth();
   
   const [formData, setFormData] = useState({
     email: '',
@@ -66,6 +68,26 @@ export const CheckoutPage = () => {
   const [promoResult, setPromoResult] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [promoLoading, setPromoLoading] = useState(false);
+  const [loyaltyPoints, setLoyaltyPoints] = useState(0);
+  const [loyaltySettings, setLoyaltySettings] = useState(null);
+  const [loyaltyRedeem, setLoyaltyRedeem] = useState(0);
+  const [loyaltyDiscount, setLoyaltyDiscount] = useState(0);
+  const [loyaltyError, setLoyaltyError] = useState('');
+
+  // Fetch loyalty points if logged in
+  useState(() => {
+    if (!token) return;
+    const headers = { Authorization: `Bearer ${token}` };
+    fetch(`${BACKEND_URL}/api/auth/loyalty`, { headers })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data) {
+          setLoyaltyPoints(data.points || 0);
+          setLoyaltySettings(data.settings);
+        }
+      })
+      .catch(() => {});
+  });
 
   // Save abandoned cart when email is entered
   const saveAbandonedCart = async () => {

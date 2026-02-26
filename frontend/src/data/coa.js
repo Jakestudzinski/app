@@ -234,6 +234,31 @@ export const coaData = [
     clientName: 'N/A',
     imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/txtvqek6_coa15.jfif'
   },
+  // Batch 5 COAs (Final)
+  {
+    id: 20,
+    product: 'LR3-IGF1',
+    batchNumber: '024-L82-TSX',
+    reportNumber: 'COA-L82-TSX',
+    purity: '97.31%',
+    testDate: '2025-03-21',
+    method: 'HPLC',
+    status: 'Verified',
+    clientName: 'N/A',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/v5l2i7x9_coa16.jfif'
+  },
+  {
+    id: 21,
+    product: 'Somatropin 24IU',
+    batchNumber: '20250408',
+    reportNumber: 'COA-20250408',
+    purity: '100.20%',
+    testDate: '2025-04-07',
+    method: 'HPLC/SEC',
+    status: 'Verified',
+    clientName: 'H*****e',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/p5ntgrvz_coa17.jfif'
+  },
 ];
 
 // Helper function to mask client names

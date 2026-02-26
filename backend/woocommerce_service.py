@@ -19,16 +19,23 @@ WC_PRODUCT_MAP = {
 }
 
 
-def create_wc_order(order_doc):
+def create_wc_order(order_doc, db_wc_config=None):
     """Create an order on WooCommerce and return the payment URL."""
-    wc_url = os.environ.get("WC_STORE_URL")
-    # Override: always use checkout subdomain for WC API
-    if wc_url and "checkout" not in wc_url:
+    # Use DB config first (set via admin), then fall back to env
+    if db_wc_config:
+        wc_url = db_wc_config.get("url", "")
+        wc_key = db_wc_config.get("key", "")
+        wc_secret = db_wc_config.get("secret", "")
+    else:
+        wc_url = os.environ.get("WC_STORE_URL", "")
+        wc_key = os.environ.get("WC_CONSUMER_KEY", "")
+        wc_secret = os.environ.get("WC_CONSUMER_SECRET", "")
+
+    # Override: always use checkout subdomain
+    if wc_url and "checkout" not in wc_url and "redpep" in wc_url:
         wc_url = wc_url.replace("redpep.shop", "checkout.redpep.shop")
     if not wc_url:
         wc_url = "https://checkout.redpep.shop"
-    wc_key = os.environ.get("WC_CONSUMER_KEY")
-    wc_secret = os.environ.get("WC_CONSUMER_SECRET")
 
     if not wc_url or not wc_key or not wc_secret:
         logger.warning(f"WooCommerce credentials not configured: url={bool(wc_url)}, key={bool(wc_key)}, secret={bool(wc_secret)}")

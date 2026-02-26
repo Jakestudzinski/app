@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Outlet } from "react-router-dom";
 
 // Context
 import { CartProvider } from "./context/CartContext";
@@ -41,22 +41,18 @@ function AdminGuard() {
     );
   }
 
-  if (!isAuthenticated) {
-    return <AdminLoginPage />;
-  }
+  if (!isAuthenticated) return <AdminLoginPage />;
 
-  return <AdminLayout />;
+  return <Outlet />;
 }
 
-function PublicSite() {
+function PublicWrapper() {
   const [isVerified, setIsVerified] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const verified = localStorage.getItem('redpep_age_verified');
-    if (verified === 'true') {
-      setIsVerified(true);
-    }
+    if (verified === 'true') setIsVerified(true);
     setIsLoading(false);
   }, []);
 
@@ -82,16 +78,7 @@ function PublicSite() {
         <Header />
         <CartSlideout />
         <main>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/shop" element={<ShopPage />} />
-            <Route path="/coa" element={<COAPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
-          </Routes>
+          <Outlet />
         </main>
         <Footer />
       </div>
@@ -99,32 +86,32 @@ function PublicSite() {
   );
 }
 
-function AppRouter() {
-  const location = useLocation();
-  const isAdmin = location.pathname.startsWith('/admin');
-
-  if (isAdmin) {
-    return (
-      <AdminAuthProvider>
-        <Routes>
-          <Route path="/admin/*" element={<AdminGuard />}>
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Admin routes */}
+        <Route path="/admin" element={<AdminAuthProvider><AdminGuard /></AdminAuthProvider>}>
+          <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="orders" element={<AdminOrdersPage />} />
             <Route path="subscribers" element={<AdminSubscribersPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
           </Route>
-        </Routes>
-      </AdminAuthProvider>
-    );
-  }
+        </Route>
 
-  return <PublicSite />;
-}
-
-function App() {
-  return (
-    <BrowserRouter>
-      <AppRouter />
+        {/* Public routes */}
+        <Route element={<PublicWrapper />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/coa" element={<COAPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

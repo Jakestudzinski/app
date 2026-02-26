@@ -21,6 +21,7 @@ import { ContactPage } from "./pages/ContactPage";
 import { TermsPage } from "./pages/TermsPage";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
+import { OrderTrackingPage } from "./pages/OrderTrackingPage";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";

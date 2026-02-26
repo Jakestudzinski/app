@@ -1,21 +1,26 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3 } from 'lucide-react';
 
 export default function AdminDashboard() {
   const { token } = useAdminAuth();
   const [stats, setStats] = useState(null);
+  const [analytics, setAnalytics] = useState(null);
   const API = process.env.REACT_APP_BACKEND_URL;
+  const headers = { Authorization: `Bearer ${token}` };
 
   useEffect(() => {
-    fetch(`${API}/api/admin/stats`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(setStats)
-      .catch(console.error);
-  }, [token, API]);
+    Promise.all([
+      fetch(`${API}/api/admin/stats`, { headers }).then(r => r.json()),
+      fetch(`${API}/api/admin/analytics`, { headers }).then(r => r.json()),
+    ]).then(([s, a]) => {
+      setStats(s);
+      setAnalytics(a);
+    });
+  }, [token]);
 
-  const cards = stats ? [
+  const statCards = stats ? [
     { label: 'Total Orders', value: stats.totalOrders, icon: Package, color: '#FF3B30', link: '/admin/orders' },
     { label: 'Pending', value: stats.pendingOrders, icon: Clock, color: '#FF9500', link: '/admin/orders?status=pending' },
     { label: 'Shipped', value: stats.shippedOrders, icon: Truck, color: '#34C759', link: '/admin/orders?status=shipped' },
@@ -28,23 +33,96 @@ export default function AdminDashboard() {
   return (
     <div data-testid="admin-dashboard">
       <h1 className="text-2xl font-bold text-white mb-6">Dashboard</h1>
+
       {!stats ? (
         <p className="text-[#A1A1AA]">Loading...</p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {cards.map(c => {
-            const Inner = (
-              <div key={c.label} className="bg-[#0A0A0A] border border-white/10 hover:border-white/20 p-5 transition-colors">
-                <div className="flex items-center justify-between mb-3">
-                  <c.icon className="w-5 h-5" style={{ color: c.color }} />
+        <>
+          {/* Stats grid */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+            {statCards.map(c => {
+              const Inner = (
+                <div className="bg-[#0A0A0A] border border-white/10 hover:border-white/20 p-5 transition-colors">
+                  <div className="flex items-center justify-between mb-3">
+                    <c.icon className="w-5 h-5" style={{ color: c.color }} />
+                  </div>
+                  <p className="text-2xl font-bold text-white">{c.value}</p>
+                  <p className="text-xs text-[#A1A1AA] mt-1">{c.label}</p>
                 </div>
-                <p className="text-2xl font-bold text-white">{c.value}</p>
-                <p className="text-xs text-[#A1A1AA] mt-1">{c.label}</p>
+              );
+              return c.link ? <Link key={c.label} to={c.link}>{Inner}</Link> : <div key={c.label}>{Inner}</div>;
+            })}
+          </div>
+
+          {/* Analytics section */}
+          {analytics && (
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Top products */}
+              <div className="bg-[#0A0A0A] border border-white/10 p-5" data-testid="top-products-widget">
+                <div className="flex items-center gap-2 mb-4">
+                  <BarChart3 className="w-4 h-4 text-[#FF3B30]" />
+                  <h3 className="text-sm font-bold text-white uppercase">Top Selling Products</h3>
+                </div>
+                {analytics.topProducts.length === 0 ? (
+                  <p className="text-sm text-[#52525B]">No data yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {analytics.topProducts.slice(0, 5).map((p, i) => {
+                      const maxQty = analytics.topProducts[0].totalQty;
+                      return (
+                        <div key={p.name}>
+                          <div className="flex justify-between text-sm mb-1">
+                            <span className="text-white truncate mr-4">{p.name}</span>
+                            <span className="text-[#A1A1AA] whitespace-nowrap">{p.totalQty} sold · ${p.totalRevenue.toFixed(0)}</span>
+                          </div>
+                          <div className="h-1.5 bg-[#1C1C1E]">
+                            <div className="h-full bg-gradient-to-r from-[#FF3B30] to-[#FF9500]" style={{ width: `${(p.totalQty / maxQty) * 100}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            );
-            return c.link ? <Link key={c.label} to={c.link}>{Inner}</Link> : <div key={c.label}>{Inner}</div>;
-          })}
-        </div>
+
+              {/* Order trends */}
+              <div className="bg-[#0A0A0A] border border-white/10 p-5" data-testid="order-trends-widget">
+                <div className="flex items-center gap-2 mb-4">
+                  <TrendingUp className="w-4 h-4 text-[#34C759]" />
+                  <h3 className="text-sm font-bold text-white uppercase">Recent Orders</h3>
+                </div>
+                {analytics.dailyStats.length === 0 ? (
+                  <p className="text-sm text-[#52525B]">No recent orders</p>
+                ) : (
+                  <div className="space-y-2">
+                    {analytics.dailyStats.slice(-7).map(d => (
+                      <div key={d.date} className="flex items-center justify-between text-sm">
+                        <span className="text-[#A1A1AA]">{d.date}</span>
+                        <div className="flex gap-4">
+                          <span className="text-white">{d.count} order{d.count !== 1 ? 's' : ''}</span>
+                          <span className="text-[#34C759] font-semibold">${d.revenue.toFixed(2)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Status breakdown */}
+              <div className="bg-[#0A0A0A] border border-white/10 p-5 md:col-span-2" data-testid="status-breakdown-widget">
+                <h3 className="text-sm font-bold text-white uppercase mb-4">Order Status Breakdown</h3>
+                <div className="flex gap-4 flex-wrap">
+                  {Object.entries(analytics.statusBreakdown).map(([status, count]) => (
+                    <div key={status} className="bg-[#1C1C1E] px-4 py-3 min-w-[120px]">
+                      <p className="text-xl font-bold text-white">{count}</p>
+                      <p className="text-xs text-[#A1A1AA] capitalize">{status}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

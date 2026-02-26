@@ -112,6 +112,67 @@ export const coaData = [
     clientName: 'J**********n',
     imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/5l1w26sj_coa5.jfif'
   },
+  // Batch 3 COAs
+  {
+    id: 10,
+    product: 'Tesamorelin 10mg',
+    batchNumber: '29107',
+    reportNumber: 'Chromate-29107',
+    purity: '99.228%',
+    testDate: '2025-11-03',
+    method: 'RP-HPLC',
+    status: 'Verified',
+    clientName: 'b***k',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/nme65c0b_coa6.jfif'
+  },
+  {
+    id: 11,
+    product: 'Semax 10mg',
+    batchNumber: '29500',
+    reportNumber: 'Chromate-29500',
+    purity: '99.113%',
+    testDate: '2025-11-11',
+    method: 'RP-HPLC',
+    status: 'Verified',
+    clientName: 'b***k',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/331tq988_coa7.jfif'
+  },
+  {
+    id: 12,
+    product: 'Semaglutide (GLP1-SM) 10mg',
+    batchNumber: '29309',
+    reportNumber: 'Chromate-29309',
+    purity: '99.678%',
+    testDate: '2025-11-11',
+    method: 'RP-HPLC',
+    status: 'Verified',
+    clientName: 'b***k',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/fvj04sz8_coa8.jfif'
+  },
+  {
+    id: 13,
+    product: 'GLP-3 (Retatrutide) 20mg',
+    batchNumber: '29100',
+    reportNumber: 'Chromate-29100',
+    purity: '99.913%',
+    testDate: '2025-11-02',
+    method: 'RP-HPLC',
+    status: 'Verified',
+    clientName: 'b***k',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/cpaxr4e6_coa9.jfif'
+  },
+  {
+    id: 14,
+    product: 'GLP-3 (Retatrutide) 10mg',
+    batchNumber: '29101',
+    reportNumber: 'Chromate-29101',
+    purity: '99.361%',
+    testDate: '2025-11-02',
+    method: 'RP-HPLC',
+    status: 'Verified',
+    clientName: 'b***k',
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/q0s4ncqp_coa10.jfif'
+  },
 ];
 
 // Helper function to mask client names

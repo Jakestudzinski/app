@@ -2,11 +2,12 @@ import requests
 import sys
 from datetime import datetime
 
-class SimpleAPITester:
+class PeptideAPITester:
     def __init__(self, base_url="https://peptide-vault.preview.emergentagent.com"):
         self.base_url = base_url
         self.tests_run = 0
         self.tests_passed = 0
+        self.created_order_id = None
 
     def run_test(self, name, method, endpoint, expected_status, data=None):
         """Run a single API test"""
@@ -69,6 +70,100 @@ class SimpleAPITester:
         )
         
         return success1 and success2
+
+    def test_newsletter_subscription(self):
+        """Test newsletter subscription endpoint"""
+        success, response = self.run_test(
+            "Newsletter Subscription",
+            "POST",
+            "api/newsletter/subscribe",
+            200,
+            data={"email": f"test_{datetime.now().strftime('%H%M%S')}@example.com"}
+        )
+        return success
+
+    def test_create_order(self):
+        """Test creating an order (main shopping cart functionality)"""
+        order_data = {
+            "customer": {
+                "email": "test@example.com",
+                "firstName": "Test",
+                "lastName": "Customer",  
+                "phone": "(555) 123-4567"
+            },
+            "shipping": {
+                "address": "123 Test Street",
+                "apartment": "Apt 1",
+                "city": "Test City",
+                "state": "California", 
+                "zipCode": "90210"
+            },
+            "items": [
+                {
+                    "productId": "test-peptide-1",
+                    "name": "Test Peptide Alpha",
+                    "dosage": "5mg",
+                    "price": 99.99,
+                    "quantity": 2,
+                    "isBulk": False,
+                    "bulkQty": 1
+                }
+            ],
+            "subtotal": 199.98,
+            "shipping": 15.00,
+            "total": 214.98
+        }
+        
+        success, response = self.run_test(
+            "Create Order (Shopping Cart)",
+            "POST",
+            "api/orders",
+            200,
+            data=order_data
+        )
+        
+        if success and response.get('orderId'):
+            self.created_order_id = response['orderId']
+            print(f"   Order ID created: {self.created_order_id}")
+            
+        return success
+
+    def test_get_orders(self):
+        """Test getting all orders"""
+        success, response = self.run_test(
+            "Get All Orders",
+            "GET", 
+            "api/orders",
+            200
+        )
+        
+        if success:
+            count = response.get('count', 0)
+            print(f"   Found {count} orders in database")
+            
+        return success
+
+    def test_get_specific_order(self):
+        """Test getting a specific order by ID"""
+        if not self.created_order_id:
+            print("\n🔍 Testing Get Specific Order...")
+            print("❌ Failed - No order ID available (create order test failed)")
+            self.tests_run += 1
+            return False
+            
+        success, response = self.run_test(
+            f"Get Order by ID ({self.created_order_id})",
+            "GET",
+            f"api/orders/{self.created_order_id}",
+            200
+        )
+        
+        if success:
+            order_status = response.get('status', 'N/A')
+            payment_status = response.get('paymentStatus', 'N/A')
+            print(f"   Order Status: {order_status}, Payment: {payment_status}")
+            
+        return success
 
 def main():
     print("🧪 Starting Red Pepper Labs Backend API Tests")

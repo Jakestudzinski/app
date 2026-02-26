@@ -280,7 +280,7 @@ export const CheckoutPage = () => {
               <>
                 <div className="bg-[#1C1C1E] p-6 mb-6">
                   <p className="text-white font-semibold mb-2">Order Total</p>
-                  <p className="text-3xl font-bold text-[#FF3B30]">${getFinalTotal().toFixed(2)}</p>
+                  <p className="text-3xl font-bold text-[#FF3B30]">${orderTotal.toFixed(2)}</p>
                 </div>
                 
                 <Button

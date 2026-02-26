@@ -60,24 +60,32 @@ def create_wc_order(order_doc):
     fee_lines = []
     for item in order_doc.get("items", []):
         qty = item.get("quantity", 1)
-        item_name = f"{item.get('name', '')} {item.get('dosage', '')}".strip()
-        if qty > 1:
-            item_name = f"{item_name} x{qty}"
-        item_total = round(item.get("price", 0) * item.get("quantity", 1), 2)
-        fee_lines.append({
-            "name": item_name,
-            "total": str(item_total),
-            "tax_status": "none",
-        })
+        product_id = WC_PRODUCT_MAP.get(item.get("productId"))
+        item_total = round(item.get("price", 0) * qty, 2)
 
-    # Add shipping as a fee or use shipping lines
+        if product_id:
+            line_items.append({
+                "product_id": product_id,
+                "quantity": qty,
+                "total": str(item_total),
+            })
+        else:
+            item_name = f"{item.get('name', '')} {item.get('dosage', '')}".strip()
+            if qty > 1:
+                item_name = f"{item_name} x{qty}"
+            fee_lines.append({
+                "name": item_name,
+                "total": str(item_total),
+                "tax_status": "none",
+            })
+
     wc_data = {
         "payment_method": "",
         "payment_method_title": "",
         "set_paid": False,
         "billing": billing,
         "shipping": shipping_addr,
-        "fee_lines": fee_lines,
+        "line_items": line_items,
         "shipping_lines": [
             {
                 "method_id": "flat_rate",
@@ -89,6 +97,9 @@ def create_wc_order(order_doc):
             {"key": "rpl_order_id", "value": order_doc.get("orderId", "")},
         ],
     }
+
+    if fee_lines:
+        wc_data["fee_lines"] = fee_lines
 
     # Add discount as a coupon line or fee
     discount = order_doc.get("discount", 0)

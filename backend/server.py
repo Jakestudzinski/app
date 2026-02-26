@@ -70,6 +70,27 @@ class OrderStatusUpdate(BaseModel):
 class AdminNoteRequest(BaseModel):
     note: str
 
+class EmailBlastRequest(BaseModel):
+    subject: str
+    htmlBody: str
+
+class EmailTemplateRequest(BaseModel):
+    name: str
+    subject: str
+    htmlBody: str
+
+class PromoCodeRequest(BaseModel):
+    code: str
+    discountType: str  # "percentage" or "fixed"
+    discountValue: float
+    minOrder: float = 0
+    maxUses: int = 0  # 0 = unlimited
+    expiresAt: Optional[str] = None
+
+class OrderLookupRequest(BaseModel):
+    orderId: str
+    email: str
+
 # --- Auth helpers ---
 
 def create_token(username: str) -> str:

@@ -101,6 +101,21 @@ class OrderLookupRequest(BaseModel):
     orderId: str
     email: str
 
+class CustomerRegisterRequest(BaseModel):
+    email: str
+    password: str
+    firstName: str
+    lastName: str
+
+class CustomerLoginRequest(BaseModel):
+    email: str
+    password: str
+
+class CustomerUpdateRequest(BaseModel):
+    firstName: Optional[str] = None
+    lastName: Optional[str] = None
+    phone: Optional[str] = None
+
 # --- Auth helpers ---
 
 def create_token(username: str) -> str:

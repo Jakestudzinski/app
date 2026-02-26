@@ -72,6 +72,35 @@ export const CheckoutPage = () => {
     }
   };
 
+  const applyPromoCode = async () => {
+    if (!promoCode.trim()) return;
+    setPromoError('');
+    setPromoResult(null);
+    setPromoLoading(true);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/promo-codes/validate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: promoCode.trim(), subtotal: getSubtotal() }),
+      });
+      if (res.ok) {
+        setPromoResult(await res.json());
+      } else {
+        const data = await res.json();
+        setPromoError(data.detail || 'Invalid code');
+      }
+    } catch {
+      setPromoError('Failed to validate');
+    } finally {
+      setPromoLoading(false);
+    }
+  };
+
+  const getFinalTotal = () => {
+    const discount = promoResult?.discount || 0;
+    return Math.max(0, getTotal() - discount);
+  };
+
   const validateForm = () => {
     const newErrors = {};
     

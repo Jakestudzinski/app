@@ -499,7 +499,35 @@ export const CheckoutPage = () => {
                 </div>
 
                 {/* Totals */}
-                <div className="space-y-3 border-t border-white/10 pt-4 mb-6">
+                <div className="space-y-3 border-t border-white/10 pt-4 mb-4">
+                  {/* Promo code */}
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Promo code"
+                      value={promoCode}
+                      onChange={e => { setPromoCode(e.target.value); setPromoError(''); }}
+                      className="flex-1 bg-[#1C1C1E] border-white/10 h-9 rounded-none text-white text-sm uppercase"
+                      data-testid="promo-code-input"
+                    />
+                    <Button
+                      type="button"
+                      onClick={applyPromoCode}
+                      disabled={promoLoading || !promoCode.trim()}
+                      variant="outline"
+                      className="border-white/10 text-[#A1A1AA] rounded-none h-9 text-sm"
+                      data-testid="apply-promo-btn"
+                    >
+                      {promoLoading ? '...' : 'Apply'}
+                    </Button>
+                  </div>
+                  {promoError && <p className="text-[#FF3B30] text-xs">{promoError}</p>}
+                  {promoResult && (
+                    <div className="flex justify-between text-sm bg-[#34C759]/10 border border-[#34C759]/20 px-3 py-2">
+                      <span className="text-[#34C759]">{promoResult.label} ({promoResult.code})</span>
+                      <span className="text-[#34C759]">-${promoResult.discount.toFixed(2)}</span>
+                    </div>
+                  )}
+
                   <div className="flex justify-between text-sm">
                     <span className="text-[#A1A1AA]">Subtotal</span>
                     <span className="text-white">${getSubtotal().toFixed(2)}</span>
@@ -508,9 +536,15 @@ export const CheckoutPage = () => {
                     <span className="text-[#A1A1AA]">Shipping (Flat Rate)</span>
                     <span className="text-white">${SHIPPING_RATE.toFixed(2)}</span>
                   </div>
+                  {promoResult && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-[#34C759]">Discount</span>
+                      <span className="text-[#34C759]">-${promoResult.discount.toFixed(2)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-lg font-bold pt-3 border-t border-white/10">
                     <span className="text-white">Total</span>
-                    <span className="text-[#FF3B30]">${getTotal().toFixed(2)}</span>
+                    <span className="text-[#FF3B30]">${getFinalTotal().toFixed(2)}</span>
                   </div>
                 </div>
 

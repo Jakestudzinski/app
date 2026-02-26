@@ -80,8 +80,8 @@ def create_wc_order(order_doc):
             })
 
     wc_data = {
-        "payment_method": "",
-        "payment_method_title": "",
+        "payment_method": "woocommerce_payments",
+        "payment_method_title": "Credit Card",
         "set_paid": False,
         "billing": billing,
         "shipping": shipping_addr,

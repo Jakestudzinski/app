@@ -14,13 +14,11 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 ### Phase 12-16 - Social Referral Contest System (February 2026)
 - Social media referral claims (90-day IP-enforced cooldown, 33% off single vial)
 - 90-day contest (starts 03/01/2026) — top referrer wins free vial
-- Admin: approve/reject claims, add buys, leaderboard, one-click winner code
-- Automated emails: approval + winner notifications
-- Customer percentile ranking in referral popup
-- Public homepage leaderboard (top 3 anonymized)
-- **Share on X/Twitter** button: Pre-filled tweet intent with research-focused copy, @redpeplabs tag, referral code
-- **Share on TikTok** button: Copies compliant caption to clipboard ("in-vitro lab use only"), opens TikTok upload
-- Removed "Made with Emergent" badge
+- Admin contest management, automated emails, customer percentile ranking
+- Public homepage leaderboard with share buttons (Twitter intent + TikTok clipboard)
+- **Referral link shortener**: `/r/{CODE}` redirects to `/?ref=CODE`, auto-stores in localStorage
+  - Referral modal shows full short link (e.g., `site.com/r/ABC123`) with copy button
+  - Share buttons use short links instead of raw codes in pre-filled posts
 
 ## Prioritized Backlog
 ### P1

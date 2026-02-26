@@ -89,10 +89,20 @@ function PublicWrapper() {
   );
 }
 
+// Referral short link redirect
+function ReferralRedirect() {
+  const { code } = useParams();
+  if (code) localStorage.setItem('redpep_referral_code', code);
+  return <Navigate to={`/?ref=${code}`} replace />;
+}
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Referral short link */}
+        <Route path="/r/:code" element={<ReferralRedirect />} />
+
         {/* Admin routes */}
         <Route path="/admin" element={<AdminAuthProvider><AdminGuard /></AdminAuthProvider>}>
           <Route element={<AdminLayout />}>

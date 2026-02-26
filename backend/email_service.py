@@ -206,3 +206,72 @@ def send_blast_email(to_email: str, subject: str, html_body: str):
         </div>
     </div>"""
     return _send_email(to_email, subject, wrapped)
+
+
+
+def send_abandoned_cart_email(cart: dict):
+    to_email = cart.get("email")
+    if not to_email:
+        return False
+
+    items_html = ""
+    for item in cart.get("items", []):
+        items_html += f"""
+        <tr>
+            <td style="padding:10px 12px;border-bottom:1px solid #222;color:#fff;">{item.get('name', '')} ({item.get('dosage', '')})</td>
+            <td style="padding:10px 12px;border-bottom:1px solid #222;text-align:right;color:#fff;">${item.get('price', 0):.2f}</td>
+        </tr>"""
+
+    reminder_num = cart.get("reminderCount", 0)
+    if reminder_num == 0:
+        subject_line = "You left something behind..."
+        headline = "Still Thinking It Over?"
+        message = "We noticed you left some items in your cart. They're still waiting for you!"
+    elif reminder_num == 1:
+        subject_line = "Your cart is about to expire"
+        headline = "Don't Miss Out!"
+        message = "Your selected research peptides are still available, but we can't hold them forever."
+    else:
+        subject_line = "Last chance - your cart items are waiting"
+        headline = "Final Reminder"
+        message = "This is your last reminder. Complete your order before these items are gone."
+
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:64px;width:64px;margin-bottom:16px;" />
+            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">{headline}</h1>
+            <p style="color:#A1A1AA;margin:0 0 24px;font-size:14px;">{message}</p>
+
+            <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px;">
+                <thead>
+                    <tr style="border-bottom:2px solid #FF3B30;">
+                        <th style="padding:8px 12px;text-align:left;color:#A1A1AA;">Product</th>
+                        <th style="padding:8px 12px;text-align:right;color:#A1A1AA;">Price</th>
+                    </tr>
+                </thead>
+                <tbody>{items_html}</tbody>
+                <tfoot>
+                    <tr>
+                        <td style="padding:12px;text-align:right;font-weight:bold;color:#A1A1AA;">Subtotal</td>
+                        <td style="padding:12px;text-align:right;font-weight:bold;font-size:18px;color:#FF3B30;">${cart.get('subtotal', 0):.2f}</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div style="text-align:center;margin-bottom:24px;">
+                <a href="https://redpep.shop" style="display:inline-block;background:#FF3B30;color:#fff;padding:14px 40px;text-decoration:none;font-weight:bold;font-size:16px;">
+                    Complete Your Order
+                </a>
+            </div>
+
+            <p style="color:#52525B;font-size:11px;text-align:center;margin:24px 0 0;">
+                FOR RESEARCH PURPOSES ONLY. Not for human consumption.<br>
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+
+    return _send_email(to_email, subject_line, html)

@@ -8,9 +8,9 @@ logger = logging.getLogger(__name__)
 
 def create_wc_order(order_doc):
     """Create an order on WooCommerce and return the payment URL."""
-    wc_url = os.environ.get("WC_URL")
-    wc_key = os.environ.get("WC_KEY")
-    wc_secret = os.environ.get("WC_SECRET")
+    wc_url = os.environ.get("WC_STORE_URL")
+    wc_key = os.environ.get("WC_CONSUMER_KEY")
+    wc_secret = os.environ.get("WC_CONSUMER_SECRET")
 
     if not wc_url or not wc_key or not wc_secret:
         logger.warning("WooCommerce credentials not configured")

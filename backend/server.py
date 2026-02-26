@@ -214,10 +214,41 @@ async def get_stock_status():
     return {item["productId"]: item["inStock"] for item in items}
 
 
+@api_router.get("/pricing")
+async def get_pricing():
+    """Public endpoint to get all pricing overrides."""
+    items = await db.product_pricing.find({}, {"_id": 0}).to_list(200)
+    return {item["productId"]: item for item in items}
+
+
 @api_router.get("/admin/stock")
 async def admin_get_stock(username: str = Depends(verify_token)):
     items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
     return {"stock": {item["productId"]: item["inStock"] for item in items}}
+
+
+@api_router.get("/admin/pricing")
+async def admin_get_pricing(username: str = Depends(verify_token)):
+    items = await db.product_pricing.find({}, {"_id": 0}).to_list(200)
+    return {"pricing": {item["productId"]: item for item in items}}
+
+
+@api_router.post("/admin/pricing/{product_id}")
+async def admin_update_pricing(product_id: str, body: dict, username: str = Depends(verify_token)):
+    update = {
+        "productId": product_id,
+        "singlePrice": body.get("singlePrice"),
+        "bulkPrice": body.get("bulkPrice"),
+        "onSale": body.get("onSale", False),
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "updatedBy": username,
+    }
+    await db.product_pricing.update_one(
+        {"productId": product_id},
+        {"$set": update},
+        upsert=True,
+    )
+    return {"success": True, "productId": product_id}
 
 
 @api_router.post("/admin/stock/{product_id}")

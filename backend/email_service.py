@@ -186,3 +186,23 @@ def send_contact_email(name: str, email: str, inquiry_type: str, subject: str, m
     </div>"""
 
     return _send_email(FROM_EMAIL, f"[Contact Form] {subject}", html)
+
+
+
+def send_blast_email(to_email: str, subject: str, html_body: str):
+    wrapped = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
+            {html_body}
+            <div style="border-top:1px solid #222;margin-top:24px;padding-top:16px;">
+                <p style="color:#52525B;font-size:11px;text-align:center;margin:0;">
+                    Red Pepper Labs | support@redpep.shop<br>
+                    FOR RESEARCH PURPOSES ONLY
+                </p>
+            </div>
+        </div>
+    </div>"""
+    return _send_email(to_email, subject, wrapped)

@@ -20,10 +20,36 @@ const navLinks = [
 
 export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [referralOpen, setReferralOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [referralCode, setReferralCode] = useState('');
   const location = useLocation();
   const { getItemCount, setIsCartOpen } = useCart();
-  const { isLoggedIn, customer } = useCustomerAuth();
+  const { isLoggedIn, customer, token } = useCustomerAuth();
   const itemCount = getItemCount();
+
+  const openReferralModal = async () => {
+    setReferralOpen(true);
+    if (token) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setReferralCode(data.referralCode || '');
+        }
+      } catch {}
+    }
+  };
+
+  const copyCode = () => {
+    if (referralCode) {
+      navigator.clipboard.writeText(referralCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   return (
     <>

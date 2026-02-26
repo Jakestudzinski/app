@@ -662,6 +662,44 @@ async def admin_get_messages(username: str = Depends(verify_token)):
     return {"count": len(messages), "messages": messages}
 
 
+@api_router.delete("/admin/messages/{msg_id}")
+async def admin_delete_message(msg_id: str, username: str = Depends(verify_token)):
+    result = await db.contact_messages.delete_one({"id": msg_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Message not found")
+    return {"success": True}
+
+
+@api_router.get("/admin/banned-ips")
+async def admin_get_banned_ips(username: str = Depends(verify_token)):
+    ips = await db.banned_ips.find({}, {"_id": 0}).sort("createdAt", -1).to_list(500)
+    return {"bannedIps": ips}
+
+
+@api_router.post("/admin/ban-ip")
+async def admin_ban_ip(body: BanIPRequest, username: str = Depends(verify_token)):
+    existing = await db.banned_ips.find_one({"ip_address": body.ip_address})
+    if existing:
+        raise HTTPException(status_code=400, detail="IP already banned")
+    doc = {
+        "id": str(uuid.uuid4()),
+        "ip_address": body.ip_address,
+        "reason": body.reason,
+        "bannedBy": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.banned_ips.insert_one(doc)
+    return {"success": True}
+
+
+@api_router.delete("/admin/banned-ips/{ban_id}")
+async def admin_unban_ip(ban_id: str, username: str = Depends(verify_token)):
+    result = await db.banned_ips.delete_one({"id": ban_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Ban record not found")
+    return {"success": True}
+
+
 # --- Admin: Dashboard stats ---
 
 @api_router.get("/admin/stats")

@@ -33,19 +33,46 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - [x] Framer Motion animations
 - [x] LocalStorage for age verification persistence
 
+## What's Been Implemented (February 2026)
+- [x] 30 real products added (10 individual + 20 bulk-only)
+- [x] Product detail popup modal (no separate page)
+- [x] Individual pricing (single unit purchase)
+- [x] Bulk pricing dropdown (10, 20, 30, 40, 50 units)
+- [x] "BULK ONLY" badges for bulk-only products
+- [x] Purchase type filter (All, Individual + Bulk, Bulk Only)
+- [x] Missing COA request notice with support@redpep.shop
+- [x] Product descriptions with research disclaimers
+
+## Product Catalog (30 Products)
+### Individual + Bulk (10 products)
+- GLP-3 10mg: $60 / 10 for $400
+- GLP-3 20mg: $80 / 10 for $500
+- BPC-157 10mg: $40 / 10 for $300
+- MOTS-C 10mg: $40 / 10 for $300
+- Tesamorelin 10mg: $40 / 10 for $300
+- 5-Amino-1MQ 50mg: $100 / 10 for $600
+- Pinealon 10mg: $40 / 10 for $200
+- BPC-157 + TB-500 10mg+10mg: $120 / 10 for $700
+- GHK-Cu 100mg: $75 / 10 for $400
+- Bacteriostatic Water 10ml: $10
+
+### Bulk Only (20 products)
+- GLP-1, GLP-2, TB-500, IGF, Cagrilintide, NAD+, Glow70, Klow80, AOD-9604, Ipamorelin, SS-31, DSIP, KPV, Epitalon, PT-141, Semax, Selank, Melanotan 2, Glutathione, Sermorelin
+
 ## Assets Used
 - Logo: Red Pepper Labs fiery logo (provided by user)
 - Banner: Test tubes with Pepper Labs branding (provided by user)
+- All vials product image: Showing full product lineup
 
 ## Prioritized Backlog
 
 ### P0 - Ready for User Input
-- [ ] Add real product data (names, prices, descriptions, images)
-- [ ] Add real COA documents (PDF links)
+- [ ] Add real COA PDF documents (user to provide)
+- [ ] Mask client names on COAs (first+last letter only)
 - [ ] Configure WooCommerce integration links
+- [ ] Add actual product images (crop from provided images)
 
 ### P1 - Future Enhancements
-- [ ] Individual product detail pages
 - [ ] Shopping cart functionality (if needed beyond WooCommerce)
 - [ ] Newsletter signup
 - [ ] Blog/Research section

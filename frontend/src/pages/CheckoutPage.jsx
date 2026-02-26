@@ -61,6 +61,7 @@ export const CheckoutPage = () => {
   const [orderComplete, setOrderComplete] = useState(false);
   const [orderId, setOrderId] = useState('');
   const [paymentUrl, setPaymentUrl] = useState('');
+  const [orderTotal, setOrderTotal] = useState(0);
   const [promoCode, setPromoCode] = useState('');
   const [promoResult, setPromoResult] = useState(null);
   const [promoError, setPromoError] = useState('');

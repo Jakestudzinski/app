@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ShoppingCart, FlaskConical } from 'lucide-react';
 import { Button } from './ui/button';
+import { useCart } from '../context/CartContext';
 
 const navLinks = [
   { name: 'Home', path: '/' },
@@ -15,6 +16,8 @@ const navLinks = [
 export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { getItemCount, setIsCartOpen } = useCart();
+  const itemCount = getItemCount();
 
   return (
     <>
@@ -65,6 +68,20 @@ export const Header = () => {
 
             {/* Actions */}
             <div className="flex items-center gap-4">
+              {/* Cart button */}
+              <button
+                onClick={() => setIsCartOpen(true)}
+                className="relative p-2 text-[#A1A1AA] hover:text-white transition-colors"
+                data-testid="cart-icon-btn"
+              >
+                <ShoppingCart className="w-6 h-6" />
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-[#FF3B30] text-white text-xs font-bold rounded-full flex items-center justify-center">
+                    {itemCount > 99 ? '99+' : itemCount}
+                  </span>
+                )}
+              </button>
+
               <Link to="/shop">
                 <Button 
                   className="hidden sm:flex items-center gap-2 bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none px-6 h-10 font-semibold tracking-wide btn-glow"
@@ -112,6 +129,9 @@ export const Header = () => {
                     {link.name}
                   </Link>
                 ))}
+                <Link to="/cart" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-lg font-medium text-white">
+                  Cart ({itemCount})
+                </Link>
                 <Link 
                   to="/shop" 
                   onClick={() => setMobileMenuOpen(false)}

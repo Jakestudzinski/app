@@ -1,8 +1,14 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FlaskConical, FileCheck, Beaker } from 'lucide-react';
+import { FlaskConical, FileCheck, Beaker, ShoppingCart, Check } from 'lucide-react';
 import { Button } from './ui/button';
+import { useCart } from '../context/CartContext';
+import { getProductImage } from '../data/productImages';
 
 export const ProductCard = ({ product, index, onViewDetails }) => {
+  const [addedToCart, setAddedToCart] = useState(false);
+  const { addToCart } = useCart();
+  
   const isIndividual = product.purchaseType === 'individual';
   const isBulkOnly = product.purchaseType === 'bulk-only';
 
@@ -11,6 +17,27 @@ export const ProductCard = ({ product, index, onViewDetails }) => {
       return `$${product.bulkPrice}/10`;
     }
     return `$${product.singlePrice}`;
+  };
+
+  const handleQuickAdd = (e) => {
+    e.stopPropagation();
+    
+    if (isBulkOnly) {
+      // For bulk only, add 10 units
+      addToCart({
+        ...product,
+        image: getProductImage(product.id)
+      }, 1, true, 10);
+    } else {
+      // For individual, add single unit
+      addToCart({
+        ...product,
+        image: getProductImage(product.id)
+      }, 1, false, 1);
+    }
+    
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 1500);
   };
 
   return (
@@ -23,7 +50,7 @@ export const ProductCard = ({ product, index, onViewDetails }) => {
       data-testid={`product-card-${product.id}`}
     >
       {/* Image container */}
-      <div className="product-image-container aspect-square relative">
+      <div className="product-image-container aspect-square relative overflow-hidden">
         {/* Research badge */}
         <div className="absolute top-3 left-3 z-10">
           <span className="research-badge text-white">
@@ -43,10 +70,12 @@ export const ProductCard = ({ product, index, onViewDetails }) => {
           )}
         </div>
 
-        {/* Product image placeholder */}
-        <div className="w-full h-full flex items-center justify-center">
-          <FlaskConical className="w-20 h-20 text-[#FF3B30]/30 group-hover:text-[#FF3B30]/50 transition-colors" />
-        </div>
+        {/* Product image */}
+        <img 
+          src={getProductImage(product.id)} 
+          alt={product.name}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
       </div>
 
       {/* Content */}
@@ -80,7 +109,7 @@ export const ProductCard = ({ product, index, onViewDetails }) => {
         </div>
 
         {/* Price */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-4">
           <div>
             <span className="text-xs text-[#A1A1AA]">
               {isBulkOnly ? 'Bulk Price' : 'From'}
@@ -92,12 +121,36 @@ export const ProductCard = ({ product, index, onViewDetails }) => {
               </p>
             )}
           </div>
+        </div>
+
+        {/* Buttons */}
+        <div className="flex gap-2">
           <Button 
             onClick={() => onViewDetails(product)}
-            className="bg-[#1C1C1E] hover:bg-[#FF3B30] text-white rounded-none px-4 h-10 text-sm font-semibold transition-all duration-300"
+            variant="outline"
+            className="flex-1 border-white/10 hover:border-[#FF3B30] text-white rounded-none h-10 text-sm font-semibold"
             data-testid={`view-product-${product.id}`}
           >
-            View Details
+            Details
+          </Button>
+          <Button 
+            onClick={handleQuickAdd}
+            disabled={addedToCart}
+            className={`flex-1 rounded-none h-10 text-sm font-semibold transition-all ${
+              addedToCart 
+                ? 'bg-[#34C759] hover:bg-[#34C759] text-white' 
+                : 'bg-[#FF3B30] hover:bg-[#D62F24] text-white'
+            }`}
+            data-testid={`add-cart-${product.id}`}
+          >
+            {addedToCart ? (
+              <Check className="w-4 h-4" />
+            ) : (
+              <>
+                <ShoppingCart className="w-4 h-4 mr-1" />
+                Add
+              </>
+            )}
           </Button>
         </div>
 

@@ -1,10 +1,17 @@
 import { useState, useEffect } from 'react';
-import { Award, Settings, Users, TrendingUp, Plus, Minus, Save, Search } from 'lucide-react';
+import { Award, Settings, Users, TrendingUp, Plus, Minus, Save, Search, ChevronDown, ChevronUp } from 'lucide-react';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+
+const DEFAULT_TIERS = [
+  { name: 'Bronze', minPoints: 0, multiplier: 1.0, color: '#CD7F32' },
+  { name: 'Silver', minPoints: 500, multiplier: 1.25, color: '#C0C0C0' },
+  { name: 'Gold', minPoints: 2000, multiplier: 1.5, color: '#FFD700' },
+  { name: 'Platinum', minPoints: 5000, multiplier: 2.0, color: '#E5E4E2' },
+];
 
 export default function AdminLoyaltyPage() {
   const { token } = useAdminAuth();
@@ -15,11 +22,13 @@ export default function AdminLoyaltyPage() {
     redemptionRate: 100,
     minRedemption: 100,
     enabled: true,
+    tiers: DEFAULT_TIERS,
   });
   const [customers, setCustomers] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [adjustForm, setAdjustForm] = useState({ email: '', points: 0, note: '' });
   const [showAdjust, setShowAdjust] = useState(false);
+  const [showTiers, setShowTiers] = useState(false);
   const [msg, setMsg] = useState('');
   const [settingsMsg, setSettingsMsg] = useState('');
 
@@ -30,7 +39,13 @@ export default function AdminLoyaltyPage() {
 
   const fetchSettings = async () => {
     const res = await fetch(`${BACKEND_URL}/api/admin/loyalty/settings`, { headers });
-    if (res.ok) setSettings(await res.json());
+    if (res.ok) {
+      const data = await res.json();
+      setSettings({
+        ...data,
+        tiers: data.tiers || DEFAULT_TIERS,
+      });
+    }
   };
 
   const fetchCustomers = async () => {
@@ -68,6 +83,12 @@ export default function AdminLoyaltyPage() {
     }
   };
 
+  const updateTier = (index, field, value) => {
+    const newTiers = [...settings.tiers];
+    newTiers[index] = { ...newTiers[index], [field]: value };
+    setSettings(s => ({ ...s, tiers: newTiers }));
+  };
+
   const filteredCustomers = customers.filter(c =>
     c.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     c.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -82,11 +103,11 @@ export default function AdminLoyaltyPage() {
       <h1 className="text-2xl font-bold text-white mb-6">Loyalty Program</h1>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
         <div className="bg-[#0A0A0A] border border-white/10 p-5">
           <div className="flex items-center gap-3 mb-2">
             <Award className="w-5 h-5 text-[#FF9500]" />
-            <span className="text-sm text-[#A1A1AA]">Total Points Outstanding</span>
+            <span className="text-sm text-[#A1A1AA]">Total Points</span>
           </div>
           <p className="text-2xl font-bold text-white" data-testid="total-points-stat">{totalPoints.toLocaleString()}</p>
         </div>
@@ -100,11 +121,26 @@ export default function AdminLoyaltyPage() {
         <div className="bg-[#0A0A0A] border border-white/10 p-5">
           <div className="flex items-center gap-3 mb-2">
             <TrendingUp className="w-5 h-5 text-[#34C759]" />
-            <span className="text-sm text-[#A1A1AA]">Point Value Outstanding</span>
+            <span className="text-sm text-[#A1A1AA]">Point Value</span>
           </div>
           <p className="text-2xl font-bold text-white" data-testid="point-value-stat">
             ${(totalPoints / (settings.redemptionRate || 100)).toFixed(2)}
           </p>
+        </div>
+        {/* Tier Breakdown */}
+        <div className="bg-[#0A0A0A] border border-white/10 p-5">
+          <span className="text-sm text-[#A1A1AA] block mb-2">Tier Breakdown</span>
+          <div className="flex gap-2">
+            {(settings.tiers || DEFAULT_TIERS).map(t => {
+              const count = customers.filter(c => c.tier?.name === t.name).length;
+              return (
+                <div key={t.name} className="text-center flex-1">
+                  <p className="text-lg font-bold" style={{ color: t.color }}>{count}</p>
+                  <p className="text-[10px] text-[#52525B]">{t.name}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -161,7 +197,63 @@ export default function AdminLoyaltyPage() {
             </label>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+
+        {/* Tier Settings */}
+        <div className="border-t border-white/10 pt-4 mt-4">
+          <button
+            onClick={() => setShowTiers(!showTiers)}
+            className="flex items-center gap-2 text-sm font-semibold text-white mb-3 hover:text-[#FF9500] transition-colors"
+            data-testid="toggle-tiers-btn"
+          >
+            {showTiers ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            Tier Configuration
+          </button>
+          {showTiers && (
+            <div className="space-y-3" data-testid="tier-settings">
+              {(settings.tiers || DEFAULT_TIERS).map((tier, i) => (
+                <div key={i} className="flex items-center gap-3 bg-[#1C1C1E] p-3">
+                  <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: tier.color }} />
+                  <Input
+                    value={tier.name}
+                    onChange={e => updateTier(i, 'name', e.target.value)}
+                    className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-28"
+                    placeholder="Name"
+                  />
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs text-[#52525B]">Min:</span>
+                    <Input
+                      type="number"
+                      value={tier.minPoints}
+                      onChange={e => updateTier(i, 'minPoints', parseInt(e.target.value) || 0)}
+                      className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs text-[#52525B]">Multiplier:</span>
+                    <Input
+                      type="number"
+                      step="0.05"
+                      value={tier.multiplier}
+                      onChange={e => updateTier(i, 'multiplier', parseFloat(e.target.value) || 1)}
+                      className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs text-[#52525B]">Color:</span>
+                    <input
+                      type="color"
+                      value={tier.color}
+                      onChange={e => updateTier(i, 'color', e.target.value)}
+                      className="w-8 h-8 bg-transparent border-none cursor-pointer"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3 mt-4">
           <Button onClick={saveSettings} className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none" data-testid="save-settings-btn">
             <Save className="w-4 h-4 mr-2" /> Save Settings
           </Button>
@@ -235,6 +327,7 @@ export default function AdminLoyaltyPage() {
               <tr className="border-b border-white/10 text-[#A1A1AA]">
                 <th className="text-left py-2 px-3">Customer</th>
                 <th className="text-left py-2 px-3">Email</th>
+                <th className="text-center py-2 px-3">Tier</th>
                 <th className="text-right py-2 px-3">Points</th>
                 <th className="text-right py-2 px-3">Value</th>
               </tr>
@@ -244,13 +337,23 @@ export default function AdminLoyaltyPage() {
                 <tr key={c.email} className="border-b border-white/5 hover:bg-white/[0.02]" data-testid={`loyalty-row-${c.email}`}>
                   <td className="py-2.5 px-3 text-white">{c.firstName} {c.lastName}</td>
                   <td className="py-2.5 px-3 text-[#A1A1AA]">{c.email}</td>
+                  <td className="py-2.5 px-3 text-center">
+                    {c.tier && (
+                      <span
+                        className="px-2 py-0.5 text-[10px] font-bold uppercase"
+                        style={{ color: c.tier.color, backgroundColor: `${c.tier.color}20` }}
+                      >
+                        {c.tier.name}
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2.5 px-3 text-right font-semibold text-[#FF9500]">{(c.loyaltyPoints || 0).toLocaleString()}</td>
                   <td className="py-2.5 px-3 text-right text-[#A1A1AA]">${((c.loyaltyPoints || 0) / (settings.redemptionRate || 100)).toFixed(2)}</td>
                 </tr>
               ))}
               {filteredCustomers.length === 0 && (
                 <tr>
-                  <td colSpan="4" className="py-8 text-center text-[#52525B]">No customers found</td>
+                  <td colSpan="5" className="py-8 text-center text-[#52525B]">No customers found</td>
                 </tr>
               )}
             </tbody>

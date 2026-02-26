@@ -175,11 +175,22 @@ export const AccountPage = () => {
         {/* Loyalty */}
         {tab === 'loyalty' && (
           <div data-testid="loyalty-section">
-            {/* Points Balance Card */}
+            {/* Tier & Points Balance Card */}
             <div className="bg-gradient-to-br from-[#FF3B30]/10 to-[#FF9500]/10 border border-[#FF3B30]/20 p-6 mb-6">
-              <div className="flex items-center gap-3 mb-3">
-                <Award className="w-6 h-6 text-[#FF9500]" />
-                <h2 className="text-lg font-bold text-white">Loyalty Points</h2>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <Award className="w-6 h-6 text-[#FF9500]" />
+                  <h2 className="text-lg font-bold text-white">Loyalty Points</h2>
+                </div>
+                {loyalty.tier && (
+                  <span
+                    className="px-3 py-1 text-xs font-bold uppercase tracking-wider border"
+                    style={{ color: loyalty.tier.color, borderColor: loyalty.tier.color, backgroundColor: `${loyalty.tier.color}15` }}
+                    data-testid="loyalty-tier-badge"
+                  >
+                    {loyalty.tier.name} {loyalty.tier.multiplier > 1 ? `(${loyalty.tier.multiplier}x)` : ''}
+                  </span>
+                )}
               </div>
               <p className="text-4xl font-bold text-[#FF9500] mb-1" data-testid="loyalty-balance">
                 {(loyalty.points || 0).toLocaleString()}
@@ -189,10 +200,50 @@ export const AccountPage = () => {
                   ? `Worth $${((loyalty.points || 0) / loyalty.settings.redemptionRate).toFixed(2)} in discounts`
                   : 'Points balance'}
               </p>
+              {loyalty.nextTier && (
+                <div className="mt-3">
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <span className="text-[#A1A1AA]">
+                      {loyalty.nextTier.minPoints - (loyalty.lifetimePoints || 0)} pts to <span style={{ color: loyalty.nextTier.color }} className="font-bold">{loyalty.nextTier.name}</span>
+                    </span>
+                    <span className="text-[#52525B]">{loyalty.lifetimePoints || 0}/{loyalty.nextTier.minPoints}</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, ((loyalty.lifetimePoints || 0) / loyalty.nextTier.minPoints) * 100)}%`,
+                        backgroundColor: loyalty.nextTier.color,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
               {loyalty.settings?.enabled === false && (
                 <p className="text-xs text-[#FF9500] mt-2">Loyalty program is currently paused</p>
               )}
             </div>
+
+            {/* Tiers Overview */}
+            {loyalty.tiers && loyalty.tiers.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                {loyalty.tiers.map(t => {
+                  const isActive = loyalty.tier?.name === t.name;
+                  return (
+                    <div
+                      key={t.name}
+                      className={`p-3 border text-center ${isActive ? 'border-opacity-60' : 'border-white/5 opacity-50'}`}
+                      style={isActive ? { borderColor: t.color, backgroundColor: `${t.color}10` } : {}}
+                      data-testid={`tier-card-${t.name.toLowerCase()}`}
+                    >
+                      <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: t.color }}>{t.name}</p>
+                      <p className="text-lg font-bold text-white">{t.multiplier}x</p>
+                      <p className="text-[10px] text-[#52525B]">{t.minPoints}+ pts</p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             {/* How It Works */}
             <div className="bg-[#0A0A0A] border border-white/10 p-5 mb-6">

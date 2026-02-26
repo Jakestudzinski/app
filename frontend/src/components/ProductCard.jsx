@@ -6,18 +6,25 @@ import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
-export const ProductCard = ({ product, index, onViewDetails, outOfStock = false }) => {
+export const ProductCard = ({ product, index, onViewDetails, outOfStock = false, priceOverride }) => {
   const [addedToCart, setAddedToCart] = useState(false);
   const { addToCart } = useCart();
   
   const isIndividual = product.purchaseType === 'individual';
   const isBulkOnly = product.purchaseType === 'bulk-only';
+  const onSale = priceOverride?.onSale || false;
+
+  const displaySingle = priceOverride?.singlePrice ?? product.singlePrice;
+  const displayBulk = priceOverride?.bulkPrice ?? product.bulkPrice;
+  const singleDown = priceOverride?.singlePrice != null && priceOverride.singlePrice < product.singlePrice;
+  const bulkDown = priceOverride?.bulkPrice != null && priceOverride.bulkPrice < product.bulkPrice;
+  const singlePct = singleDown ? Math.round((1 - displaySingle / product.singlePrice) * 100) : 0;
+  const bulkPct = bulkDown ? Math.round((1 - displayBulk / product.bulkPrice) * 100) : 0;
+  const showPct = onSale && (singleDown || bulkDown);
 
   const getDisplayPrice = () => {
-    if (isBulkOnly) {
-      return `$${product.bulkPrice}/10`;
-    }
-    return `$${product.singlePrice}`;
+    if (isBulkOnly) return `$${displayBulk}/10`;
+    return `$${displaySingle}`;
   };
 
   const handleQuickAdd = (e) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -75,7 +75,7 @@ export const CheckoutPage = () => {
   const [loyaltyError, setLoyaltyError] = useState('');
 
   // Fetch loyalty points if logged in
-  useState(() => {
+  useEffect(() => {
     if (!token) return;
     const headers = { Authorization: `Bearer ${token}` };
     fetch(`${BACKEND_URL}/api/auth/loyalty`, { headers })
@@ -87,7 +87,7 @@ export const CheckoutPage = () => {
         }
       })
       .catch(() => {});
-  });
+  }, [token]);
 
   // Save abandoned cart when email is entered
   const saveAbandonedCart = async () => {

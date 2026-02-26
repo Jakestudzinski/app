@@ -696,8 +696,14 @@ export const CheckoutPage = () => {
                   </div>
                   {promoResult && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-[#34C759]">Discount</span>
+                      <span className="text-[#34C759]">Promo Discount</span>
                       <span className="text-[#34C759]">-${promoResult.discount.toFixed(2)}</span>
+                    </div>
+                  )}
+                  {loyaltyDiscount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-[#FF9500]">Loyalty Discount</span>
+                      <span className="text-[#FF9500]">-${loyaltyDiscount.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-lg font-bold pt-3 border-t border-white/10">

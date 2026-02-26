@@ -250,26 +250,50 @@ export const CheckoutPage = () => {
             </div>
             
             <h1 className="text-3xl font-bold text-white mb-2">Order Received!</h1>
-            <p className="text-[#A1A1AA] mb-6">
-              Your order #{orderId} has been saved. Complete payment on our secure checkout.
+            <p className="text-[#A1A1AA] mb-2">
+              Your order <span className="text-white font-semibold">#{orderId}</span> has been saved.
             </p>
             
-            <div className="bg-[#1C1C1E] p-6 mb-6">
-              <p className="text-white font-semibold mb-2">Order Total</p>
-              <p className="text-3xl font-bold text-[#FF3B30]">${getTotal().toFixed(2)}</p>
-            </div>
-            
-            <Button
-              onClick={redirectToWooCommerce}
-              className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 font-bold text-base btn-glow mb-4"
-            >
-              COMPLETE PAYMENT ON REDPEP.SHOP
-              <ExternalLink className="w-5 h-5 ml-2" />
-            </Button>
-            
-            <p className="text-xs text-[#52525B]">
-              You will be redirected to our secure WooCommerce checkout to complete payment.
-            </p>
+            {paymentUrl ? (
+              <>
+                <div className="bg-[#1C1C1E] p-4 mb-6 flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#FF3B30]" />
+                  <p className="text-sm text-[#A1A1AA]">Redirecting you to secure payment...</p>
+                </div>
+                
+                <Button
+                  onClick={() => { window.location.href = paymentUrl; }}
+                  className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 font-bold text-base btn-glow mb-4"
+                  data-testid="pay-now-btn"
+                >
+                  PAY NOW — SECURE CHECKOUT
+                  <ExternalLink className="w-5 h-5 ml-2" />
+                </Button>
+                
+                <p className="text-xs text-[#52525B]">
+                  If you are not redirected automatically, click the button above.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="bg-[#1C1C1E] p-6 mb-6">
+                  <p className="text-white font-semibold mb-2">Order Total</p>
+                  <p className="text-3xl font-bold text-[#FF3B30]">${getFinalTotal().toFixed(2)}</p>
+                </div>
+                
+                <Button
+                  onClick={() => window.open(WOOCOMMERCE_URL, '_blank')}
+                  className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 font-bold text-base btn-glow mb-4"
+                >
+                  COMPLETE PAYMENT ON REDPEP.SHOP
+                  <ExternalLink className="w-5 h-5 ml-2" />
+                </Button>
+                
+                <p className="text-xs text-[#52525B]">
+                  You will be redirected to our secure checkout to complete payment.
+                </p>
+              </>
+            )}
             
             <Button
               onClick={() => navigate('/shop')}

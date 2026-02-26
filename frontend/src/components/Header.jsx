@@ -19,6 +19,7 @@ export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { getItemCount, setIsCartOpen } = useCart();
+  const { isLoggedIn, customer } = useCustomerAuth();
   const itemCount = getItemCount();
 
   return (

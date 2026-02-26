@@ -239,6 +239,7 @@ export const ShopPage = () => {
           onClose={handleCloseModal}
           relatedProducts={getRelatedProducts(selectedProduct)}
           onViewRelated={handleViewRelated}
+          outOfStock={selectedProduct ? stockStatus[selectedProduct.id] === false : false}
         />
 
         {/* Recently Viewed */}

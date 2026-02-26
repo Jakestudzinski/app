@@ -1571,18 +1571,17 @@ async def admin_get_contest_winners(username: str = Depends(verify_token)):
 @api_router.post("/admin/referral-contest/generate-winner-code")
 async def admin_generate_winner_code(body: GenerateWinnerCodeRequest, username: str = Depends(verify_token)):
     """Generate a one-time free-vial code for the contest winner."""
-    # Create a promo code: 100% off single vial (shipping only)
+    # Create a promo code: $200 store credit
     code = f"WINNER-{uuid.uuid4().hex[:6].upper()}"
     promo = {
         "id": str(uuid.uuid4()),
         "code": code,
-        "discountType": "percentage",
-        "discountValue": 100,
+        "discountType": "fixed",
+        "discountValue": 200,
         "minOrder": 0,
         "maxUses": 1,
         "usedCount": 0,
         "isActive": True,
-        "singleVialOnly": True,
         "expiresAt": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
         "createdBy": f"contest_winner_{username}",
         "createdAt": datetime.now(timezone.utc).isoformat(),

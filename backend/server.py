@@ -1394,7 +1394,7 @@ async def submit_social_referral_claim(
 
 @api_router.get("/auth/social-referral-status")
 async def get_social_referral_status(email: str = Depends(verify_customer_token)):
-    """Get customer's social referral claim history."""
+    """Get customer's social referral claim history and contest percentile."""
     claims = await db.social_referral_claims.find(
         {"email": email}, {"_id": 0}
     ).sort("createdAt", -1).to_list(20)
@@ -1403,7 +1403,39 @@ async def get_social_referral_status(email: str = Depends(verify_customer_token)
         c.get("createdAt", "") >= ninety_days_ago and c.get("status") != "rejected" for c in claims
     )
     cycle = get_current_contest_cycle()
-    return {"claims": claims, "canClaim": can_claim, "currentCycle": cycle}
+
+    # Calculate percentile ranking among all approved claims this cycle
+    percentile = None
+    rank = None
+    total_participants = 0
+    my_buys = 0
+    all_approved = await db.social_referral_claims.find(
+        {"contestCycleId": cycle["cycleId"], "status": "approved"},
+        {"_id": 0, "email": 1, "referredBuys": 1}
+    ).sort("referredBuys", -1).to_list(500)
+    total_participants = len(all_approved)
+    if total_participants > 0:
+        for i, entry in enumerate(all_approved):
+            if entry.get("email") == email:
+                rank = i + 1
+                my_buys = entry.get("referredBuys", 0)
+                break
+        if rank is not None:
+            percentile = round(((total_participants - rank) / total_participants) * 100)
+        else:
+            percentile = 0
+
+    return {
+        "claims": claims,
+        "canClaim": can_claim,
+        "currentCycle": cycle,
+        "contest": {
+            "rank": rank,
+            "totalParticipants": total_participants,
+            "percentile": percentile,
+            "myBuys": my_buys,
+        },
+    }
 
 
 # --- Admin Referral Analytics & Contest ---

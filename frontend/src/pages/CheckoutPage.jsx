@@ -616,10 +616,7 @@ export const CheckoutPage = () => {
                       PROCESSING...
                     </>
                   ) : (
-                    <>
-                      PLACE ORDER
-                      <ExternalLink className="w-5 h-5 ml-2" />
-                    </>
+                    'PLACE ORDER & PAY'
                   )}
                 </Button>
                 

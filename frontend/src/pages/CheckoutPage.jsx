@@ -65,6 +65,23 @@ export const CheckoutPage = () => {
   const [promoError, setPromoError] = useState('');
   const [promoLoading, setPromoLoading] = useState(false);
 
+  // Save abandoned cart when email is entered
+  const saveAbandonedCart = async () => {
+    const email = formData.email.trim();
+    if (!email || items.length === 0) return;
+    try {
+      await fetch(`${BACKEND_URL}/api/cart/abandon`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          items: items.map(i => ({ name: i.name, dosage: i.dosage, price: i.price, quantity: i.quantity })),
+          subtotal: getSubtotal(),
+        }),
+      });
+    } catch { /* silent */ }
+  };
+
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {

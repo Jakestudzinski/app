@@ -1499,7 +1499,6 @@ async def admin_generate_winner_code(body: GenerateWinnerCodeRequest, username: 
     await db.promo_codes.insert_one(promo)
 
     # Record winner
-    cycle = get_current_contest_cycle()
     winner = {
         "id": str(uuid.uuid4()),
         "email": body.email,

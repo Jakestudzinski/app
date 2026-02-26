@@ -37,6 +37,7 @@ import AdminEmailBlastPage from "./pages/admin/AdminEmailBlastPage";
 import AdminPromoCodesPage from "./pages/admin/AdminPromoCodesPage";
 import AdminAbandonedCartsPage from "./pages/admin/AdminAbandonedCartsPage";
 import AdminReferralsPage from "./pages/admin/AdminReferralsPage";
+import AdminReviewsPage from "./pages/admin/AdminReviewsPage";
 
 function AdminGuard() {
   const { isAuthenticated, loading } = useAdminAuth();

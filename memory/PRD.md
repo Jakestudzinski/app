@@ -7,103 +7,69 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 1. **Research Professionals** - Scientists, lab technicians, and researchers seeking high-purity peptides
 2. **Industry Professionals** - Pharmaceutical and biotech professionals requiring research compounds
 3. **Academic Researchers** - University researchers needing verified research materials
-4. **Admin (Site Owner)** - Manages orders, tracks shipments, views subscribers, responds to inquiries
-
-## Core Requirements
-- 21+ age verification gate with terms agreement
-- Dark theme with red/orange fiery accents
-- Professional, scientific aesthetic
-- Research-only disclaimers throughout
-- COA (Certificates of Analysis) page with masked client names
-- Mobile responsive design
-- Pages: Home, Shop, COA, About, Contact, Terms
-- Full shopping cart & checkout (payment via external WooCommerce)
-- Newsletter signup (stored in MongoDB)
-- Individual product images cropped from composite vial grid
-- Support email: support@redpep.shop
-- Admin panel with order management, subscriber list, contact messages
-- Auto order confirmation and tracking emails via Hostinger SMTP
+4. **Admin (Site Owner)** - Manages orders, tracks shipments, views subscribers, sends promotions
 
 ## What's Been Implemented
 
-### Phase 1 - Core Site (January 2026)
+### Phase 1 - Core Site
 - Age verification modal with 21+ requirement and terms checkbox
-- Dark theme design with red/orange accents
-- Sticky glass-effect header with navigation
-- Research disclaimer banner
-- Home page with hero section, features, featured products, stats, FAQ
-- Shop page with search, category filter, sorting, grid/list view
-- COA page with searchable certificates table + viewer modal
-- About page with mission, values, quality promise
-- Contact page with form and contact info
-- Terms & Conditions page
-- Footer with disclaimers and links
-- Mobile responsive design
-- Framer Motion animations
+- Dark theme design with red/orange accents, Framer Motion animations
+- All pages: Home, Shop, COA, About, Contact, Terms
+- Footer with disclaimers and links, mobile responsive
 
-### Phase 2 - Products & Commerce (February 2026)
-- 30 real products (10 individual + 20 bulk-only)
-- Product detail popup modal with Related Products section
-- Individual and bulk pricing
-- Full shopping cart with CartContext (localStorage persistence)
-- Cart slideout, cart page, checkout page
-- Order creation API (saved to MongoDB)
-- Redirect to WooCommerce for payment
-- Newsletter signup (frontend + backend API)
-- 18 verified COAs with masked client names
-- Recently Viewed products section on Shop page
-
-### Phase 3 - Polish & Fixes (February 2026)
-- Individual product images via CSS sprite sheet technique
-- COA client names pre-masked in data
-- Support email corrected to support@redpep.shop across all pages
-- Fixed age verification dropdown z-index
+### Phase 2 - Products & Commerce
+- 30 real products (10 individual + 20 bulk-only), product detail modal
+- Full shopping cart (CartContext + localStorage), checkout flow
+- Order creation API, WooCommerce redirect for payment
+- Newsletter signup, 18 verified COAs with masked client names
 - Recently Viewed + Related Products features
 
-### Phase 4 - Admin Panel & Email (February 2026)
-- Browser tab title: "Red Pepper Labs | Research Peptides" with logo favicon
+### Phase 3 - Polish & Fixes
+- Individual product images via CSS sprite sheet technique
+- Support email corrected to support@redpep.shop
+- Fixed age verification dropdown z-index
+
+### Phase 4 - Admin Panel & Email
+- Browser tab: "Red Pepper Labs | Research Peptides" with logo favicon
 - Hostinger SMTP email integration (support@redpep.shop)
-- Auto order confirmation emails with full order details
-- Contact form sends real emails to support@redpep.shop
-- Admin panel at /admin with JWT authentication (admin/Peptiderichgang)
-- Admin dashboard with stats (orders, revenue, subscribers, messages)
-- Admin orders page: view all orders, expand details, change status/payment status, add tracking numbers (sends shipping email), resend confirmation emails, add notes
-- Admin subscribers page: view all newsletter subscribers, search, CSV export
-- Admin messages page: view all contact form submissions
+- Auto order confirmation emails, tracking emails, contact form emails
+- Admin panel at /admin with JWT auth (admin/Peptiderichgang)
+- Admin dashboard, orders, subscribers, messages pages
+
+### Phase 5 - Advanced Features (February 2026)
+- **Email Blast System**: Admin can compose and send promotional emails to all active subscribers with HTML body, preview, save/load templates, and send history
+- **Order Search & Date Filters**: Admin orders page has search by order ID/name/email, status filter, date range filters (from/to), clear filters button
+- **Analytics Dashboard**: Top selling products with bar charts, daily order trends with revenue, order status breakdown widget
+- **Promo Code System**: Admin CRUD for promo codes (percentage/fixed discount, min order, max uses, usage tracking). Checkout page has promo code input with Apply and discount display
+- **Customer Order Tracking**: Public /track-order page where customers enter order ID + email to see status, tracking info, and items
+- **Email Templates Manager**: Save reusable email blast templates, load from saved templates, delete templates
 
 ## Technical Stack
 - Frontend: React 19, Tailwind CSS, Shadcn/UI, Framer Motion, React Router
 - Backend: FastAPI (Python), PyJWT for admin auth
-- Database: MongoDB (orders, newsletter_subscribers, contact_messages)
+- Database: MongoDB (orders, newsletter_subscribers, contact_messages, promo_codes, email_templates, email_blasts)
 - Email: Hostinger SMTP (smtplib, SSL port 465)
-- State: React Context (cart, admin auth), localStorage (age verification, cart persistence, admin token)
-- Payment: External WooCommerce redirect (redpep.shop)
-- Images: CSS sprite sheet technique for product vials
+- State: React Context (cart, admin auth), localStorage
 
 ## API Endpoints
 ### Public
-- POST /api/newsletter/subscribe - Newsletter signup
-- POST /api/contact - Contact form submission (sends email)
-- POST /api/orders - Create order (sends confirmation email)
-- GET /api/orders/{order_id} - Get order by ID
+- POST /api/newsletter/subscribe
+- POST /api/contact (sends email)
+- POST /api/orders (sends confirmation email, supports promo codes)
+- GET /api/orders/{order_id}
+- POST /api/orders/lookup (order ID + email)
+- POST /api/promo-codes/validate
 
 ### Admin (JWT protected)
-- POST /api/admin/login - Admin authentication
-- GET /api/admin/verify - Verify token
-- GET /api/admin/stats - Dashboard statistics
-- GET /api/admin/orders - List all orders
-- GET /api/admin/orders/{order_id} - Get specific order
-- PATCH /api/admin/orders/{order_id}/status - Update order/payment status
-- POST /api/admin/orders/{order_id}/tracking - Add tracking number (sends email)
-- POST /api/admin/orders/{order_id}/resend-confirmation - Resend order email
-- POST /api/admin/orders/{order_id}/notes - Add admin note
-- GET /api/admin/subscribers - List newsletter subscribers
-- GET /api/admin/messages - List contact messages
-
-## DB Schema
-- **orders**: orderId, customer, shippingAddress, items, subtotal, shippingCost, total, status, paymentStatus, trackingNumber, carrier, notes[], createdAt
-- **newsletter_subscribers**: email, subscribed_at, source, is_active
-- **contact_messages**: name, email, inquiryType, subject, message, createdAt, status
+- POST /api/admin/login | GET /api/admin/verify
+- GET /api/admin/stats | GET /api/admin/analytics
+- GET /api/admin/orders (search, status, dateFrom, dateTo params)
+- GET/PATCH/POST /api/admin/orders/{id} (status, tracking, notes, resend)
+- GET /api/admin/subscribers
+- GET /api/admin/messages
+- POST /api/admin/email-blast | GET /api/admin/email-blasts
+- GET/POST/DELETE /api/admin/email-templates
+- GET/POST/DELETE /api/admin/promo-codes
 
 ## Prioritized Backlog
 
@@ -116,4 +82,3 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - Customer testimonials section
 - Affiliate/referral program
 - Loyalty points system
-- Email blast to all subscribers from admin panel

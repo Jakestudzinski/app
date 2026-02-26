@@ -30,7 +30,7 @@ import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminSubscribersPage from "./pages/admin/AdminSubscribersPage";
 import AdminMessagesPage from "./pages/admin/AdminMessagesPage";
 
-function AdminRoutes() {
+function AdminGuard() {
   const { isAuthenticated, loading } = useAdminAuth();
 
   if (loading) {
@@ -45,16 +45,7 @@ function AdminRoutes() {
     return <AdminLoginPage />;
   }
 
-  return (
-    <Routes>
-      <Route element={<AdminLayout />}>
-        <Route index element={<AdminDashboard />} />
-        <Route path="orders" element={<AdminOrdersPage />} />
-        <Route path="subscribers" element={<AdminSubscribersPage />} />
-        <Route path="messages" element={<AdminMessagesPage />} />
-      </Route>
-    </Routes>
-  );
+  return <AdminLayout />;
 }
 
 function PublicSite() {
@@ -115,7 +106,14 @@ function AppRouter() {
   if (isAdmin) {
     return (
       <AdminAuthProvider>
-        <AdminRoutes />
+        <Routes>
+          <Route path="/admin/*" element={<AdminGuard />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="orders" element={<AdminOrdersPage />} />
+            <Route path="subscribers" element={<AdminSubscribersPage />} />
+            <Route path="messages" element={<AdminMessagesPage />} />
+          </Route>
+        </Routes>
       </AdminAuthProvider>
     );
   }

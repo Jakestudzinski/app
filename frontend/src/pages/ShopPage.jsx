@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, SlidersHorizontal, Grid3X3, LayoutList } from 'lucide-react';
+import { Search, Grid3X3, LayoutList, Filter } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import {
@@ -11,104 +11,55 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { ProductCard } from '../components/ProductCard';
+import { ProductDetailModal } from '../components/ProductDetailModal';
+import { getAllProducts, getCategories } from '../data/products';
 
-// Sample products - will be replaced with real data
-const allProducts = [
-  {
-    id: 1,
-    name: 'BPC-157',
-    category: 'Peptide',
-    description: 'Body Protection Compound-157, a synthetic peptide studied for tissue repair research.',
-    price: 45,
-    form: 'Lyophilized',
-    cas: '137525-51-0'
-  },
-  {
-    id: 2,
-    name: 'TB-500',
-    category: 'Peptide',
-    description: 'Thymosin Beta-4 fragment, researched for wound healing and tissue regeneration studies.',
-    price: 55,
-    form: 'Lyophilized',
-    cas: '77591-33-4'
-  },
-  {
-    id: 3,
-    name: 'GHK-Cu',
-    category: 'Copper Peptide',
-    description: 'Copper tripeptide complex studied for skin health and collagen synthesis research.',
-    price: 35,
-    form: 'Lyophilized',
-    cas: '49557-75-7'
-  },
-  {
-    id: 4,
-    name: 'Semaglutide',
-    category: 'Peptide',
-    description: 'GLP-1 receptor agonist peptide for metabolic and diabetes research applications.',
-    price: 120,
-    form: 'Lyophilized',
-    cas: '910463-68-2'
-  },
-  {
-    id: 5,
-    name: 'PT-141',
-    category: 'Peptide',
-    description: 'Bremelanotide peptide studied for melanocortin receptor research.',
-    price: 65,
-    form: 'Lyophilized',
-    cas: '32780-32-8'
-  },
-  {
-    id: 6,
-    name: 'Tirzepatide',
-    category: 'Peptide',
-    description: 'Dual GIP/GLP-1 receptor agonist for metabolic research applications.',
-    price: 150,
-    form: 'Lyophilized',
-    cas: '2023788-19-2'
-  },
-  {
-    id: 7,
-    name: 'CJC-1295',
-    category: 'Peptide',
-    description: 'Growth hormone releasing hormone analog for GHRH receptor research.',
-    price: 75,
-    form: 'Lyophilized',
-    cas: '863288-34-0'
-  },
-  {
-    id: 8,
-    name: 'Ipamorelin',
-    category: 'Peptide',
-    description: 'Selective growth hormone secretagogue peptide for ghrelin receptor studies.',
-    price: 50,
-    form: 'Lyophilized',
-    cas: '170851-70-4'
-  },
-];
-
-const categories = ['All', 'Peptide', 'Copper Peptide', 'Blend'];
+const allProducts = getAllProducts();
+const categories = getCategories();
 
 export const ShopPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [purchaseFilter, setPurchaseFilter] = useState('all');
   const [sortBy, setSortBy] = useState('name');
   const [viewMode, setViewMode] = useState('grid');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const filteredProducts = allProducts
     .filter(product => {
       const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            product.description.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
-      return matchesSearch && matchesCategory;
+      const matchesPurchaseType = purchaseFilter === 'all' || 
+        (purchaseFilter === 'individual' && product.purchaseType === 'individual') ||
+        (purchaseFilter === 'bulk' && product.purchaseType === 'bulk-only');
+      return matchesSearch && matchesCategory && matchesPurchaseType;
     })
     .sort((a, b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name);
-      if (sortBy === 'price-low') return a.price - b.price;
-      if (sortBy === 'price-high') return b.price - a.price;
+      if (sortBy === 'price-low') {
+        const priceA = a.singlePrice || a.bulkPrice / 10;
+        const priceB = b.singlePrice || b.bulkPrice / 10;
+        return priceA - priceB;
+      }
+      if (sortBy === 'price-high') {
+        const priceA = a.singlePrice || a.bulkPrice / 10;
+        const priceB = b.singlePrice || b.bulkPrice / 10;
+        return priceB - priceA;
+      }
       return 0;
     });
+
+  const handleViewDetails = (product) => {
+    setSelectedProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedProduct(null);
+  };
 
   return (
     <div className="min-h-screen py-12" data-testid="shop-page">
@@ -138,7 +89,7 @@ export const ShopPage = () => {
           transition={{ delay: 0.1 }}
           className="bg-[#0A0A0A] border border-white/10 p-4 md:p-6 mb-8"
         >
-          <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex flex-col lg:flex-row gap-4">
             {/* Search */}
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#52525B]" />
@@ -155,7 +106,7 @@ export const ShopPage = () => {
             {/* Category filter */}
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger 
-                className="w-full md:w-48 bg-[#1C1C1E] border-white/10 h-12 rounded-none"
+                className="w-full lg:w-44 bg-[#1C1C1E] border-white/10 h-12 rounded-none"
                 data-testid="category-filter"
               >
                 <SelectValue placeholder="Category" />
@@ -169,10 +120,25 @@ export const ShopPage = () => {
               </SelectContent>
             </Select>
 
+            {/* Purchase type filter */}
+            <Select value={purchaseFilter} onValueChange={setPurchaseFilter}>
+              <SelectTrigger 
+                className="w-full lg:w-44 bg-[#1C1C1E] border-white/10 h-12 rounded-none"
+                data-testid="purchase-filter"
+              >
+                <SelectValue placeholder="Purchase Type" />
+              </SelectTrigger>
+              <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
+                <SelectItem value="all" className="hover:bg-[#FF3B30]/10">All Products</SelectItem>
+                <SelectItem value="individual" className="hover:bg-[#FF3B30]/10">Individual + Bulk</SelectItem>
+                <SelectItem value="bulk" className="hover:bg-[#FF3B30]/10">Bulk Only</SelectItem>
+              </SelectContent>
+            </Select>
+
             {/* Sort */}
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger 
-                className="w-full md:w-48 bg-[#1C1C1E] border-white/10 h-12 rounded-none"
+                className="w-full lg:w-44 bg-[#1C1C1E] border-white/10 h-12 rounded-none"
                 data-testid="sort-filter"
               >
                 <SelectValue placeholder="Sort by" />
@@ -215,11 +181,16 @@ export const ShopPage = () => {
         {filteredProducts.length > 0 ? (
           <div className={`grid gap-6 ${
             viewMode === 'grid' 
-              ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' 
+              ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
               : 'grid-cols-1'
           }`}>
             {filteredProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
+              <ProductCard 
+                key={product.id} 
+                product={product} 
+                index={index} 
+                onViewDetails={handleViewDetails}
+              />
             ))}
           </div>
         ) : (
@@ -227,6 +198,13 @@ export const ShopPage = () => {
             <p className="text-[#A1A1AA]">No products found matching your criteria.</p>
           </div>
         )}
+
+        {/* Product Detail Modal */}
+        <ProductDetailModal 
+          product={selectedProduct}
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+        />
 
         {/* Research disclaimer */}
         <motion.div

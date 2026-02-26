@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { 
   FlaskConical, 
   Shield, 
@@ -12,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { ProductCard } from '../components/ProductCard';
+import { ProductDetailModal } from '../components/ProductDetailModal';
+import { individualProducts } from '../data/products';
 import {
   Accordion,
   AccordionContent,
@@ -19,45 +22,11 @@ import {
   AccordionTrigger,
 } from '../components/ui/accordion';
 
-// Sample products for featured section
-const featuredProducts = [
-  {
-    id: 1,
-    name: 'BPC-157',
-    category: 'Peptide',
-    description: 'Body Protection Compound-157, a synthetic peptide studied for tissue repair research.',
-    price: 45,
-    form: 'Lyophilized',
-    cas: '137525-51-0'
-  },
-  {
-    id: 2,
-    name: 'TB-500',
-    category: 'Peptide',
-    description: 'Thymosin Beta-4 fragment, researched for wound healing and tissue regeneration studies.',
-    price: 55,
-    form: 'Lyophilized',
-    cas: '77591-33-4'
-  },
-  {
-    id: 3,
-    name: 'GHK-Cu',
-    category: 'Copper Peptide',
-    description: 'Copper tripeptide complex studied for skin health and collagen synthesis research.',
-    price: 35,
-    form: 'Lyophilized',
-    cas: '49557-75-7'
-  },
-  {
-    id: 4,
-    name: 'Semaglutide',
-    category: 'Peptide',
-    description: 'GLP-1 receptor agonist peptide for metabolic and diabetes research applications.',
-    price: 120,
-    form: 'Lyophilized',
-    cas: '910463-68-2'
-  },
-];
+// Featured products - first 4 from individual products
+const featuredProducts = individualProducts.slice(0, 4).map(p => ({
+  ...p,
+  purchaseType: 'individual'
+}));
 
 const features = [
   {
@@ -96,12 +65,25 @@ const faqs = [
     answer: 'Orders are processed within 1-2 business days and shipped from the USA. You can expect delivery within 3-5 business days from receiving your tracking information.'
   },
   {
-    question: 'How do I verify product authenticity?',
-    answer: 'Every product comes with batch-specific COA documentation. You can view and download certificates from our COA page or request specific batch documentation through our contact form.'
+    question: 'How do I order bulk quantities?',
+    answer: 'Bulk orders are available in multiples of 10 units (10, 20, 30, 40, or 50). Select bulk pricing from the product detail modal. Some products are available for bulk orders only.'
   },
 ];
 
 export const HomePage = () => {
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleViewDetails = (product) => {
+    setSelectedProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedProduct(null);
+  };
+
   return (
     <div className="min-h-screen" data-testid="home-page">
       {/* Hero Section */}
@@ -259,7 +241,12 @@ export const HomePage = () => {
           {/* Products grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
+              <ProductCard 
+                key={product.id} 
+                product={product} 
+                index={index} 
+                onViewDetails={handleViewDetails}
+              />
             ))}
           </div>
 
@@ -284,6 +271,13 @@ export const HomePage = () => {
         </div>
       </section>
 
+      {/* Product Detail Modal */}
+      <ProductDetailModal 
+        product={selectedProduct}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+      />
+
       {/* Stats Section */}
       <section className="py-20 bg-[#0A0A0A] border-y border-white/5">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
@@ -291,7 +285,7 @@ export const HomePage = () => {
             {[
               { value: '99%+', label: 'Purity Guaranteed' },
               { value: '3-5', label: 'Day Shipping' },
-              { value: '100%', label: 'COA Available' },
+              { value: '30+', label: 'Research Compounds' },
               { value: '24/7', label: 'Support' },
             ].map((stat, index) => (
               <motion.div
@@ -364,9 +358,9 @@ export const HomePage = () => {
             >
               <div className="aspect-square bg-[#0A0A0A] border border-white/10 p-8 flex items-center justify-center">
                 <img 
-                  src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/ytcg0dou_RPL%20Banner.jpg"
+                  src="https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/jg724kpd_all%20vials.jpg"
                   alt="Red Pepper Labs Products"
-                  className="w-full h-full object-cover opacity-80"
+                  className="w-full h-full object-cover"
                 />
               </div>
               {/* Floating stats */}

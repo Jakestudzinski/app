@@ -287,6 +287,46 @@ export const Header = () => {
                   <span className="text-[#FFD700] font-semibold">{claimStatus.currentCycle.daysRemaining} days left</span>
                 </div>
               )}
+
+              {/* Percentile Ranking */}
+              {isLoggedIn && claimStatus.contest && (
+                <div className="mt-3 pt-3 border-t border-[#FFD700]/10" data-testid="percentile-section">
+                  {claimStatus.contest.rank ? (
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-xs text-[#A1A1AA]">
+                          Your rank: <span className="text-white font-bold">#{claimStatus.contest.rank}</span> of {claimStatus.contest.totalParticipants}
+                        </span>
+                        <span className="text-xs font-bold" style={{ color: claimStatus.contest.percentile >= 75 ? '#34C759' : claimStatus.contest.percentile >= 50 ? '#FFD700' : '#FF9500' }} data-testid="percentile-value">
+                          Top {100 - claimStatus.contest.percentile}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full transition-all duration-500"
+                          style={{
+                            width: `${claimStatus.contest.percentile}%`,
+                            backgroundColor: claimStatus.contest.percentile >= 75 ? '#34C759' : claimStatus.contest.percentile >= 50 ? '#FFD700' : '#FF9500',
+                          }}
+                        />
+                      </div>
+                      <p className="text-[10px] text-[#52525B] mt-1">
+                        {claimStatus.contest.myBuys} referred buy{claimStatus.contest.myBuys !== 1 ? 's' : ''} this cycle
+                        {claimStatus.contest.rank > 1 && ' — Keep sharing to climb the leaderboard!'}
+                        {claimStatus.contest.rank === 1 && ' — You\'re in the lead!'}
+                      </p>
+                    </div>
+                  ) : claimStatus.contest.totalParticipants > 0 ? (
+                    <p className="text-[10px] text-[#FF9500]">
+                      {claimStatus.contest.totalParticipants} participant{claimStatus.contest.totalParticipants !== 1 ? 's' : ''} in this cycle. Start sharing to gain ground!
+                    </p>
+                  ) : (
+                    <p className="text-[10px] text-[#A1A1AA]">
+                      Be the first to enter this cycle! Submit a post to start competing.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Your Code & Claim Form */}

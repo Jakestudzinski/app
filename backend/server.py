@@ -375,7 +375,6 @@ async def create_order(request: dict):
 
         # Track referral purchase if referral code was used
         ref_code = request.get("referralCode")
-        customer_email = request.get("customer", {}).get("email", "")
         if ref_code:
             await track_referral_purchase(db, ref_code, customer_email, order_id)
 

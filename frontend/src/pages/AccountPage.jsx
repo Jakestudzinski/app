@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, MapPin, User, LogOut, Plus, Trash2, ChevronDown, ChevronUp, Truck } from 'lucide-react';
+import { Package, MapPin, User, LogOut, Plus, Trash2, ChevronDown, ChevronUp, Truck, Star, Send } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
+import { Textarea } from '../components/ui/textarea';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Grid3X3, LayoutList, Filter } from 'lucide-react';
 import { Input } from '../components/ui/input';
@@ -16,6 +16,7 @@ import { getAllProducts, getCategories } from '../data/products';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import ProductImage from '../components/ProductImage';
 
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const allProducts = getAllProducts();
 const categories = getCategories();
 
@@ -27,7 +28,15 @@ export const ShopPage = () => {
   const [viewMode, setViewMode] = useState('grid');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [stockStatus, setStockStatus] = useState({});
   const { viewedIds, addViewed } = useRecentlyViewed();
+
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/stock`)
+      .then(r => r.json())
+      .then(d => setStockStatus(d || {}))
+      .catch(() => {});
+  }, []);
 
   // Get recently viewed product objects (exclude currently selected)
   const recentlyViewedProducts = viewedIds

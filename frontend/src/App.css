@@ -19,60 +19,142 @@
 .fiery-text {
   display: inline-block;
   background: linear-gradient(
-    90deg,
-    #FF3B30 0%,
-    #FF9500 25%,
-    #FFCC00 50%,
-    #FF9500 75%,
-    #FF3B30 100%
+    180deg,
+    #FFFFFF 0%,
+    #FFEE00 15%,
+    #FFCC00 30%,
+    #FF9500 55%,
+    #FF3B30 80%,
+    #CC1100 100%
   );
-  background-size: 200% 100%;
+  background-size: 100% 200%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: fiery-glow 2s ease-in-out infinite;
-  text-shadow: none;
+  animation: flame-text-shift 1.5s ease-in-out infinite alternate;
   position: relative;
-  filter: brightness(1.2);
+  filter: brightness(1.3);
 }
 
-.fiery-text::after {
+/* Hot glow underneath text */
+.fiery-text::before {
   content: 'RESEARCH';
   position: absolute;
   left: 0;
   top: 0;
   background: linear-gradient(
-    90deg,
-    #FF3B30 0%,
-    #FF9500 25%,
-    #FFCC00 50%,
-    #FF9500 75%,
+    180deg,
+    #FFFFFF 0%,
+    #FFEE00 20%,
+    #FF9500 50%,
     #FF3B30 100%
   );
-  background-size: 200% 100%;
+  background-size: 100% 200%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: fiery-glow 2s ease-in-out infinite;
-  filter: blur(8px) brightness(1.5);
-  opacity: 0.6;
+  animation: flame-text-shift 1.5s ease-in-out infinite alternate;
+  filter: blur(12px) brightness(2);
+  opacity: 0.7;
   z-index: -1;
 }
 
-@keyframes fiery-glow {
+/* Flickering ember glow */
+.fiery-text::after {
+  content: '';
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: -4px;
+  height: 20px;
+  background: radial-gradient(ellipse at center, rgba(255, 149, 0, 0.6) 0%, rgba(255, 59, 48, 0.3) 40%, transparent 70%);
+  filter: blur(6px);
+  animation: ember-flicker 0.8s ease-in-out infinite alternate;
+  z-index: -1;
+}
+
+@keyframes flame-text-shift {
   0% {
-    background-position: 0% 50%;
-    filter: brightness(1.1);
-  }
-  50% {
-    background-position: 100% 50%;
-    filter: brightness(1.5);
+    background-position: 0% 0%;
+    filter: brightness(1.2);
   }
   100% {
-    background-position: 0% 50%;
-    filter: brightness(1.1);
+    background-position: 0% 60%;
+    filter: brightness(1.5);
   }
 }
+
+@keyframes ember-flicker {
+  0% { opacity: 0.4; transform: scaleX(0.95); }
+  100% { opacity: 0.8; transform: scaleX(1.05); }
+}
+
+/* Flame particles container */
+.flame-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.flame-particles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  bottom: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+.flame-particle {
+  position: absolute;
+  bottom: 60%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: rise-flame 1.8s ease-out infinite;
+}
+
+.flame-particle:nth-child(1) { left: 8%; animation-delay: 0s; background: #FFCC00; }
+.flame-particle:nth-child(2) { left: 18%; animation-delay: 0.3s; background: #FF9500; width: 3px; height: 3px; }
+.flame-particle:nth-child(3) { left: 28%; animation-delay: 0.7s; background: #FFEE00; width: 5px; height: 5px; }
+.flame-particle:nth-child(4) { left: 38%; animation-delay: 0.15s; background: #FF3B30; }
+.flame-particle:nth-child(5) { left: 48%; animation-delay: 0.5s; background: #FFCC00; width: 3px; height: 3px; }
+.flame-particle:nth-child(6) { left: 58%; animation-delay: 0.9s; background: #FF9500; width: 5px; height: 5px; }
+.flame-particle:nth-child(7) { left: 68%; animation-delay: 0.25s; background: #FFEE00; }
+.flame-particle:nth-child(8) { left: 78%; animation-delay: 0.6s; background: #FF3B30; width: 3px; height: 3px; }
+.flame-particle:nth-child(9) { left: 88%; animation-delay: 0.4s; background: #FFCC00; width: 5px; height: 5px; }
+.flame-particle:nth-child(10) { left: 95%; animation-delay: 0.8s; background: #FF9500; }
+.flame-particle:nth-child(11) { left: 5%; animation-delay: 1.1s; background: #FFEE00; width: 3px; height: 3px; }
+.flame-particle:nth-child(12) { left: 33%; animation-delay: 1.3s; background: #FF9500; width: 4px; height: 4px; }
+.flame-particle:nth-child(13) { left: 53%; animation-delay: 0.1s; background: #FFCC00; width: 2px; height: 2px; }
+.flame-particle:nth-child(14) { left: 73%; animation-delay: 1.0s; background: #FF3B30; width: 3px; height: 3px; }
+.flame-particle:nth-child(15) { left: 43%; animation-delay: 0.65s; background: #FFEE00; width: 2px; height: 2px; }
+
+@keyframes rise-flame {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.6;
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50px) translateX(var(--drift, 3px)) scale(0.2);
+    filter: blur(3px);
+  }
+}
+
+.flame-particle:nth-child(odd) { --drift: -5px; }
+.flame-particle:nth-child(even) { --drift: 6px; }
+.flame-particle:nth-child(3n) { --drift: -3px; }
 
 /* Feature icon container */
 .feature-icon {

@@ -109,23 +109,56 @@ export default function AdminOrdersPage() {
 
   return (
     <div data-testid="admin-orders-page">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-white">Orders</h1>
-        <div className="flex gap-3 items-center">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-40 bg-[#1C1C1E] border-white/10 rounded-none h-9" data-testid="order-status-filter">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
-              {['all', 'pending', 'processing', 'shipped', 'completed', 'cancelled'].map(s => (
-                <SelectItem key={s} value={s} className="capitalize">{s === 'all' ? 'All Orders' : s}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button variant="ghost" size="sm" onClick={fetchOrders} className="text-[#A1A1AA]" data-testid="refresh-orders-btn">
-            <RefreshCw className="w-4 h-4" />
-          </Button>
+        <Button variant="ghost" size="sm" onClick={fetchOrders} className="text-[#A1A1AA]" data-testid="refresh-orders-btn">
+          <RefreshCw className="w-4 h-4" />
+        </Button>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-3 mb-6 items-center">
+        <div className="relative flex-1 max-w-xs">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#52525B]" />
+          <Input
+            placeholder="Search orders, name, email..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && fetchOrders()}
+            className="bg-[#1C1C1E] border-white/10 rounded-none h-9 pl-9 text-white text-sm"
+            data-testid="order-search-input"
+          />
         </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-36 bg-[#1C1C1E] border-white/10 rounded-none h-9" data-testid="order-status-filter">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
+            {['all', 'pending', 'processing', 'shipped', 'completed', 'cancelled'].map(s => (
+              <SelectItem key={s} value={s} className="capitalize">{s === 'all' ? 'All Status' : s}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Input
+          type="date"
+          value={dateFrom}
+          onChange={e => setDateFrom(e.target.value)}
+          className="bg-[#1C1C1E] border-white/10 rounded-none h-9 text-white text-sm w-36"
+          data-testid="date-from-input"
+        />
+        <span className="text-[#52525B] text-sm">to</span>
+        <Input
+          type="date"
+          value={dateTo}
+          onChange={e => setDateTo(e.target.value)}
+          className="bg-[#1C1C1E] border-white/10 rounded-none h-9 text-white text-sm w-36"
+          data-testid="date-to-input"
+        />
+        {(searchQuery || dateFrom || dateTo || statusFilter !== 'all') && (
+          <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setDateFrom(''); setDateTo(''); setStatusFilter('all'); }} className="text-[#FF3B30] text-xs">
+            Clear
+          </Button>
+        )}
       </div>
 
       {loading ? (

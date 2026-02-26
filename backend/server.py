@@ -175,15 +175,44 @@ async def submit_contact_form(request: ContactFormRequest):
 async def create_order(request: dict):
     try:
         order_id = f"RPL-{uuid.uuid4().hex[:8].upper()}"
+        discount = 0
+        promo_code = request.get("promoCode")
+
+        if promo_code:
+            promo = await db.promo_codes.find_one({"code": promo_code.upper(), "isActive": True}, {"_id": 0})
+            if promo:
+                # Check expiry
+                if promo.get("expiresAt") and promo["expiresAt"] < datetime.now(timezone.utc).isoformat():
+                    pass
+                # Check max uses
+                elif promo.get("maxUses", 0) > 0 and promo.get("usedCount", 0) >= promo["maxUses"]:
+                    pass
+                else:
+                    subtotal = request.get("subtotal", 0)
+                    if subtotal >= promo.get("minOrder", 0):
+                        if promo["discountType"] == "percentage":
+                            discount = subtotal * (promo["discountValue"] / 100)
+                        else:
+                            discount = min(promo["discountValue"], subtotal)
+                        await db.promo_codes.update_one(
+                            {"code": promo_code.upper()},
+                            {"$inc": {"usedCount": 1}}
+                        )
+
+        subtotal = request.get("subtotal", 0)
+        total = subtotal + 15 - discount
+
         order_doc = {
             "id": str(uuid.uuid4()),
             "orderId": order_id,
             "customer": request.get("customer"),
             "shippingAddress": request.get("shipping"),
             "items": request.get("items"),
-            "subtotal": request.get("subtotal"),
+            "subtotal": subtotal,
             "shippingCost": 15,
-            "total": request.get("total"),
+            "discount": round(discount, 2),
+            "promoCode": promo_code.upper() if promo_code and discount > 0 else None,
+            "total": round(total, 2),
             "status": "pending",
             "paymentStatus": "unpaid",
             "trackingNumber": None,
@@ -197,7 +226,7 @@ async def create_order(request: dict):
         loop = asyncio.get_event_loop()
         loop.run_in_executor(None, send_order_confirmation, order_doc)
 
-        return {"success": True, "orderId": order_id, "message": "Order created successfully"}
+        return {"success": True, "orderId": order_id, "discount": round(discount, 2), "total": round(total, 2), "message": "Order created successfully"}
     except Exception as e:
         logger.error(f"Error creating order: {e}")
         raise HTTPException(status_code=500, detail="Failed to create order")

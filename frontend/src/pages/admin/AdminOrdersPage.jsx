@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useSearchParams } from 'react-router-dom';
-import { Package, Truck, Mail, RefreshCw, ChevronDown, ChevronUp, X, Send, StickyNote } from 'lucide-react';
+import { Package, Truck, Mail, RefreshCw, ChevronDown, ChevronUp, X, Send, StickyNote, Search } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
@@ -30,6 +30,9 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [expandedOrder, setExpandedOrder] = useState(null);
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [trackingInput, setTrackingInput] = useState({});
   const [noteInput, setNoteInput] = useState('');
   const [actionLoading, setActionLoading] = useState('');
@@ -37,14 +40,19 @@ export default function AdminOrdersPage() {
 
   const fetchOrders = () => {
     setLoading(true);
-    fetch(`${API}/api/admin/orders`, { headers: { Authorization: `Bearer ${token}` } })
+    const params = new URLSearchParams();
+    if (searchQuery) params.set('search', searchQuery);
+    if (statusFilter && statusFilter !== 'all') params.set('status', statusFilter);
+    if (dateFrom) params.set('dateFrom', dateFrom);
+    if (dateTo) params.set('dateTo', dateTo);
+    fetch(`${API}/api/admin/orders?${params}`, { headers: { Authorization: `Bearer ${token}` } })
       .then(r => r.json())
       .then(d => setOrders(d.orders || []))
       .catch(console.error)
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { fetchOrders(); }, [token]);
+  useEffect(() => { fetchOrders(); }, [token, statusFilter, dateFrom, dateTo]);
 
   const filtered = statusFilter === 'all' ? orders : orders.filter(o => o.status === statusFilter);
 

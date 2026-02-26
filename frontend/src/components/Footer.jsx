@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FlaskConical, Mail, MapPin, FileText, Shield, Phone } from 'lucide-react';
+import { NewsletterSignup } from './NewsletterSignup';
 
 export const Footer = () => {
   return (
@@ -98,7 +99,7 @@ export const Footer = () => {
             <h4 className="text-sm font-semibold text-white uppercase tracking-widest mb-6">
               Contact
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-3 mb-6">
               <li className="flex items-center gap-3 text-sm text-[#A1A1AA]">
                 <Mail className="w-4 h-4 text-[#FF3B30]" />
                 support@redpep.shop
@@ -108,6 +109,9 @@ export const Footer = () => {
                 Florida, USA
               </li>
             </ul>
+            
+            {/* Newsletter in footer */}
+            <NewsletterSignup variant="compact" />
           </div>
         </div>
 

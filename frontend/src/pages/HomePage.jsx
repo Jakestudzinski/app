@@ -128,8 +128,8 @@ export const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="text-5xl md:text-7xl font-bold text-white leading-none mb-6 tracking-tight"
             >
-              PRECISION IN{' '}
-              <span className="text-[#FF3B30]">RESEARCH.</span>
+              RESEARCH THAT{' '}
+              <span className="text-[#FF3B30]">GIVES BACK.</span>
             </motion.h1>
 
             {/* Subtitle */}
@@ -139,8 +139,9 @@ export const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg md:text-xl text-[#A1A1AA] mb-8 max-w-2xl leading-relaxed"
             >
-              Red Pepper Labs provides the scientific community with ultra-pure peptides 
-              and research compounds, setting the standard for integrity and reliability.
+              No other research supplier gives back to the community like we do — discount 
+              codes, referral rewards, and a free vial contest every 90 days. Because we believe 
+              research should be affordable for everyone.
             </motion.p>
 
             {/* CTA Buttons */}

@@ -87,7 +87,7 @@ export const ReferralLeaderboard = () => {
           <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">TOP REFERRERS</h2>
           {data.cycle && (
             <p className="text-xs text-[#52525B]">
-              {data.cycle.daysRemaining} days left in cycle | Winner gets a free vial
+              {data.cycle.daysRemaining} days left in cycle | Winner gets $200 store credit
             </p>
           )}
         </motion.div>
@@ -136,7 +136,7 @@ export const ReferralLeaderboard = () => {
         >
           <p className="text-sm font-bold text-white mb-1 text-center">Want to compete? Share and start earning referrals.</p>
           <p className="text-xs text-[#52525B] mb-4 text-center">
-            Post about us, tag us, and climb the leaderboard. Top referrer wins a free vial every 90 days.
+            Post about us, tag us, and climb the leaderboard. Top referrer wins $200 store credit every 90 days.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button

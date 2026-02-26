@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ShoppingCart, Share2, User, Copy, Check } from 'lucide-react';
+import { Menu, X, ShoppingCart, Share2, User, Copy, Check, Trophy, Send } from 'lucide-react';
 import { Button } from './ui/button';
+import { Input } from './ui/input';
 import { Dialog, DialogContent } from './ui/dialog';
 import { useCart } from '../context/CartContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';

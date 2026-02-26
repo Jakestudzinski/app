@@ -1,0 +1,204 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AlertTriangle, ChevronDown, ShieldCheck } from 'lucide-react';
+import { Checkbox } from './ui/checkbox';
+import { Button } from './ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
+
+const TERMS_TEXT = `By placing an order on Red Pepper Labs you agree to the following terms.
+
+RESEARCH USE ONLY
+All products sold by Red Pepper Labs are intended strictly for in-vitro research and laboratory use only. They are not intended for human or animal consumption, therapeutic use, or any clinical application. You must be a qualified researcher or industry professional to purchase.
+
+ELIGIBILITY
+You must be 21 years or older to place an order. By completing a purchase you confirm you are a legal adult and that purchasing research compounds is lawful in your jurisdiction.
+
+ORDERS & PRICING
+Prices are listed in USD. Bulk pricing applies automatically at 10 or more units of the same product. We reserve the right to cancel or refuse any order at our discretion.
+
+ACCURACY OF INFORMATION
+We make every effort to ensure product descriptions, concentrations, and batch data are accurate. However, we do not warrant that content is error-free. Always verify specifications against your own analytical standards.
+
+LIMITATION OF LIABILITY
+Red Pepper Labs is not liable for any direct, indirect, incidental, or consequential damages arising from the use or misuse of products. All risk of use lies solely with the purchaser.
+
+GOVERNING LAW
+These terms are governed by the laws of the State of Florida, USA. Any disputes shall be resolved in the courts of Florida, USA.
+
+CHANGES TO TERMS
+We may update these terms at any time. Continued use of the site constitutes acceptance of the updated terms.`;
+
+export const AgeVerificationModal = ({ onVerified }) => {
+  const [age, setAge] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleEnter = () => {
+    if (!age) {
+      setError('Please select your age');
+      return;
+    }
+    if (parseInt(age) < 21) {
+      setError('You must be 21 or older to enter this site');
+      return;
+    }
+    if (!agreedToTerms) {
+      setError('You must agree to the terms and conditions');
+      return;
+    }
+    
+    localStorage.setItem('redpep_age_verified', 'true');
+    onVerified();
+  };
+
+  const handleExit = () => {
+    window.location.href = 'https://google.com';
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[100] flex items-center justify-center age-modal-backdrop"
+        data-testid="age-verification-modal"
+      >
+        {/* Background pattern */}
+        <div className="absolute inset-0 grid-pattern opacity-30" />
+        
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full max-w-2xl mx-4 bg-[#0A0A0A] border border-white/10 p-8 md:p-10"
+        >
+          {/* Top accent line */}
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FF3B30] to-[#FF9500]" />
+          
+          {/* Logo */}
+          <div className="flex justify-center mb-6">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg" 
+              alt="Red Pepper Labs" 
+              className="h-24 w-24 object-contain"
+            />
+          </div>
+
+          {/* Warning badge */}
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <ShieldCheck className="w-5 h-5 text-[#FF3B30]" />
+            <span className="text-sm font-semibold tracking-widest uppercase text-[#A1A1AA]">
+              Age Verification Required
+            </span>
+          </div>
+
+          {/* Title */}
+          <h2 className="text-2xl md:text-3xl font-bold text-center text-white mb-2">
+            You must be 21+ to enter
+          </h2>
+          <p className="text-[#A1A1AA] text-center mb-6">
+            All products are for research purposes only
+          </p>
+
+          {/* Terms scroll box */}
+          <div className="bg-[#050505] border border-white/5 p-4 mb-6 max-h-48 overflow-y-auto">
+            <pre className="text-xs text-[#A1A1AA] whitespace-pre-wrap font-sans leading-relaxed">
+              {TERMS_TEXT}
+            </pre>
+          </div>
+
+          {/* Age selector */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-[#A1A1AA] mb-2">
+              Select your age
+            </label>
+            <Select value={age} onValueChange={setAge}>
+              <SelectTrigger 
+                className="w-full bg-[#1C1C1E] border-white/10 h-12 rounded-none"
+                data-testid="age-select-trigger"
+              >
+                <SelectValue placeholder="Select age" />
+              </SelectTrigger>
+              <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
+                {[...Array(83)].map((_, i) => (
+                  <SelectItem 
+                    key={i + 18} 
+                    value={String(i + 18)}
+                    className="hover:bg-[#FF3B30]/10"
+                  >
+                    {i + 18} years old
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Checkbox */}
+          <div className="flex items-start gap-3 mb-6">
+            <Checkbox
+              id="terms"
+              checked={agreedToTerms}
+              onCheckedChange={setAgreedToTerms}
+              className="mt-0.5 border-white/20 data-[state=checked]:bg-[#FF3B30] data-[state=checked]:border-[#FF3B30] rounded-none"
+              data-testid="terms-checkbox"
+            />
+            <label 
+              htmlFor="terms" 
+              className="text-sm text-[#A1A1AA] cursor-pointer leading-relaxed"
+            >
+              I confirm that I am 21 years of age or older, I am a qualified researcher, 
+              and I agree to the Terms & Conditions. I understand all products are for 
+              research use only and not for human consumption.
+            </label>
+          </div>
+
+          {/* Error message */}
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-2 text-[#FF3B30] text-sm mb-4 p-3 bg-[#FF3B30]/10 border border-[#FF3B30]/20"
+            >
+              <AlertTriangle className="w-4 h-4" />
+              {error}
+            </motion.div>
+          )}
+
+          {/* Buttons */}
+          <div className="flex gap-4">
+            <Button
+              onClick={handleExit}
+              variant="outline"
+              className="flex-1 h-12 rounded-none border-white/20 hover:border-white/40 hover:bg-white/5"
+              data-testid="exit-btn"
+            >
+              EXIT
+            </Button>
+            <Button
+              onClick={handleEnter}
+              className="flex-1 h-12 rounded-none bg-[#FF3B30] hover:bg-[#D62F24] text-white font-bold tracking-wide btn-glow"
+              data-testid="enter-site-btn"
+            >
+              I AM 21+ — ENTER
+            </Button>
+          </div>
+
+          {/* Bottom disclaimer */}
+          <p className="text-xs text-[#52525B] text-center mt-6">
+            By entering, you agree to our Terms of Service and Privacy Policy. 
+            All products are for research use only.
+          </p>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
+export default AgeVerificationModal;

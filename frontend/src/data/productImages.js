@@ -29,6 +29,11 @@ const dedicatedImages = {
   'klow80-80mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/g4ya0wbt_image%20%2824%29.jpg',
   'ipamorelin-5mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/kbysizst_image%20%2825%29.jpg',
   'igf-1mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/lgf54mue_image%20%2826%29.jpg',
+  'semax-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/5ujbxd32_image%20%2827%29.jpg',
+  'selank-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/diuffcnf_image%20%2828%29.jpg',
+  'pt141-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/spwzoesw_image%20%2829%29.jpg',
+  'pinealon-10mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/ikc0mli0_image%20%2830%29.jpg',
+  'motsc-10mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/lqiksh6t_image%20%2831%29.jpg',
 };
 
 // Grid positions (percentage-based for background-position)

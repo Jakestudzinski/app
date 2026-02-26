@@ -54,7 +54,6 @@ export default function AdminOrdersPage() {
 
   useEffect(() => { fetchOrders(); }, [token, statusFilter, dateFrom, dateTo]);
 
-  const filtered = statusFilter === 'all' ? orders : orders.filter(o => o.status === statusFilter);
 
   const updateStatus = async (orderId, status, paymentStatus) => {
     setActionLoading(orderId);

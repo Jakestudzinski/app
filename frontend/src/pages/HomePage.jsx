@@ -14,6 +14,7 @@ import {
 import { Button } from '../components/ui/button';
 import { ProductCard } from '../components/ProductCard';
 import { ProductDetailModal } from '../components/ProductDetailModal';
+import { NewsletterSignup } from '../components/NewsletterSignup';
 import { individualProducts } from '../data/products';
 import {
   Accordion,
@@ -401,6 +402,13 @@ export const HomePage = () => {
               </AccordionItem>
             ))}
           </Accordion>
+        </div>
+      </section>
+
+      {/* Newsletter Section */}
+      <section className="py-16 md:py-20">
+        <div className="max-w-4xl mx-auto px-4 md:px-8">
+          <NewsletterSignup />
         </div>
       </section>
 

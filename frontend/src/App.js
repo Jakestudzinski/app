@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, useLocation, Outlet } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 
 // Context
 import { CartProvider } from "./context/CartContext";
 import { AdminAuthProvider, useAdminAuth } from "./context/AdminAuthContext";
+import { CustomerAuthProvider } from "./context/CustomerAuthContext";
 
 // Components
 import { AgeVerificationModal } from "./components/AgeVerificationModal";
@@ -22,6 +23,8 @@ import { TermsPage } from "./pages/TermsPage";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { OrderTrackingPage } from "./pages/OrderTrackingPage";
+import { AuthPage } from "./pages/AuthPage";
+import { AccountPage } from "./pages/AccountPage";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -33,20 +36,12 @@ import AdminMessagesPage from "./pages/admin/AdminMessagesPage";
 import AdminEmailBlastPage from "./pages/admin/AdminEmailBlastPage";
 import AdminPromoCodesPage from "./pages/admin/AdminPromoCodesPage";
 import AdminAbandonedCartsPage from "./pages/admin/AdminAbandonedCartsPage";
+import AdminReferralsPage from "./pages/admin/AdminReferralsPage";
 
 function AdminGuard() {
   const { isAuthenticated, loading } = useAdminAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-        <div className="loading-spinner" />
-      </div>
-    );
-  }
-
+  if (loading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center"><div className="loading-spinner" /></div>;
   if (!isAuthenticated) return <AdminLoginPage />;
-
   return <Outlet />;
 }
 
@@ -55,18 +50,17 @@ function PublicWrapper() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Save referral code from URL
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) localStorage.setItem('redpep_referral_code', ref);
+
     const verified = localStorage.getItem('redpep_age_verified');
     if (verified === 'true') setIsVerified(true);
     setIsLoading(false);
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-        <div className="loading-spinner" />
-      </div>
-    );
-  }
+  if (isLoading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center"><div className="loading-spinner" /></div>;
 
   if (!isVerified) {
     return (
@@ -77,16 +71,18 @@ function PublicWrapper() {
   }
 
   return (
-    <CartProvider>
-      <div className="App min-h-screen bg-[#050505] noise-overlay">
-        <Header />
-        <CartSlideout />
-        <main>
-          <Outlet />
-        </main>
-        <Footer />
-      </div>
-    </CartProvider>
+    <CustomerAuthProvider>
+      <CartProvider>
+        <div className="App min-h-screen bg-[#050505] noise-overlay">
+          <Header />
+          <CartSlideout />
+          <main>
+            <Outlet />
+          </main>
+          <Footer />
+        </div>
+      </CartProvider>
+    </CustomerAuthProvider>
   );
 }
 
@@ -103,6 +99,7 @@ function App() {
             <Route path="subscribers" element={<AdminSubscribersPage />} />
             <Route path="email-blast" element={<AdminEmailBlastPage />} />
             <Route path="promo-codes" element={<AdminPromoCodesPage />} />
+            <Route path="referrals" element={<AdminReferralsPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
           </Route>
         </Route>
@@ -118,6 +115,8 @@ function App() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/track-order" element={<OrderTrackingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/account" element={<AccountPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

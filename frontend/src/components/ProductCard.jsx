@@ -4,6 +4,7 @@ import { FlaskConical, FileCheck, Beaker, ShoppingCart, Check } from 'lucide-rea
 import { Button } from './ui/button';
 import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
+import ProductImage from './ProductImage';
 
 export const ProductCard = ({ product, index, onViewDetails }) => {
   const [addedToCart, setAddedToCart] = useState(false);

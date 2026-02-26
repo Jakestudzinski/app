@@ -16,7 +16,7 @@ const contactInfo = [
   {
     icon: Mail,
     title: 'Email',
-    value: 'support@redpepperlabs.com',
+    value: 'support@redpep.shop',
     description: 'We respond within 24 hours'
   },
   {

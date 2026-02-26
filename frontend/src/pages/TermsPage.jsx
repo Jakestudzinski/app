@@ -113,7 +113,7 @@ export const TermsPage = () => {
             If you have any questions or concerns about these terms, please contact us.
           </p>
           <p className="text-white font-semibold">
-            support@redpepperlabs.com
+            support@redpep.shop
           </p>
         </motion.div>
 

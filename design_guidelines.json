@@ -1,0 +1,133 @@
+{
+  "brand_identity": {
+    "name": "Red Pepper Labs",
+    "description": "Professional and trustworthy peptide supplier for research purposes.",
+    "tone": "Scientific, Professional, Bold, High-Tech, Trustworthy",
+    "theme": "dark",
+    "archetype": "The Performance Pro (Elite Science)",
+    "keywords": ["Research", "Peptides", "Laboratory", "Science", "Precision"]
+  },
+  "colors": {
+    "background": {
+      "default": "#050505",
+      "paper": "#0A0A0A",
+      "subtle": "#121212"
+    },
+    "primary": {
+      "main": "#FF3B30",
+      "light": "#FF6B60",
+      "dark": "#D62F24",
+      "contrastText": "#FFFFFF"
+    },
+    "secondary": {
+      "main": "#1C1C1E",
+      "light": "#2C2C2E",
+      "dark": "#000000",
+      "contrastText": "#FFFFFF"
+    },
+    "accent": {
+      "main": "#FF9500",
+      "glow": "rgba(255, 59, 48, 0.5)"
+    },
+    "text": {
+      "primary": "#EDEDED",
+      "secondary": "#A1A1AA",
+      "muted": "#52525B",
+      "inverse": "#000000"
+    },
+    "status": {
+      "success": "#34C759",
+      "warning": "#FF9F0A",
+      "error": "#FF453A",
+      "info": "#30D158"
+    },
+    "gradients": {
+      "magma": "linear-gradient(135deg, #FF3B30 0%, #FF9500 100%)",
+      "dark_lab": "radial-gradient(circle at center, #1C1C1E 0%, #050505 100%)"
+    }
+  },
+  "typography": {
+    "font_family": {
+      "headings": "\"Chivo\", sans-serif",
+      "body": "\"Manrope\", sans-serif",
+      "mono": "\"JetBrains Mono\", monospace"
+    },
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-bold tracking-tight leading-none",
+      "h2": "text-4xl md:text-5xl font-bold tracking-tight",
+      "h3": "text-3xl md:text-4xl font-semibold tracking-tight",
+      "h4": "text-2xl md:text-3xl font-semibold",
+      "body_lg": "text-lg md:text-xl leading-relaxed",
+      "body_base": "text-base leading-relaxed text-muted-foreground",
+      "caption": "text-sm text-muted-foreground uppercase tracking-widest"
+    }
+  },
+  "layout": {
+    "container": "max-w-7xl mx-auto px-6 md:px-12",
+    "spacing": {
+      "section": "py-24 md:py-32",
+      "component": "p-6 md:p-8"
+    },
+    "grid": {
+      "bento": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+      "products": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
+    },
+    "border_radius": {
+      "default": "rounded-none",
+      "card": "rounded-sm",
+      "button": "rounded-none"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-white hover:bg-primary/90 rounded-none px-8 py-4 font-bold tracking-wide transition-all duration-300 hover:shadow-[0_0_20px_rgba(255,59,48,0.4)]",
+      "secondary": "bg-transparent border border-white/20 text-white hover:border-primary hover:text-primary rounded-none px-8 py-4 font-semibold transition-all duration-300",
+      "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-none"
+    },
+    "cards": {
+      "default": "bg-card border border-white/10 p-6 hover:border-primary/50 transition-colors duration-300 group relative overflow-hidden",
+      "product": "bg-[#0F0F0F] border border-white/5 p-0 hover:border-primary/50 transition-all duration-300 group"
+    },
+    "inputs": {
+      "default": "bg-secondary/50 border-white/10 focus:border-primary focus:ring-1 focus:ring-primary/50 rounded-none h-12"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-xl bg-black/60 border-b border-white/10",
+    "neon_glow": "shadow-[0_0_15px_rgba(255,59,48,0.3)]",
+    "grid_background": "bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]",
+    "noise_overlay": "opacity-20 pointer-events-none fixed inset-0 z-50 mix-blend-overlay bg-[url('https://grainy-gradients.vercel.app/noise.svg')]"
+  },
+  "image_urls": {
+    "branding": {
+      "logo": "https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg",
+      "banner": "https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/ytcg0dou_RPL%20Banner.jpg"
+    },
+    "content": {
+      "hero_bg": "https://images.pexels.com/photos/8544954/pexels-photo-8544954.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "research_abstract": "https://images.unsplash.com/photo-1765868241773-dfeae648b991?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwxfHxtb2xlY3VsYXIlMjBzdHJ1Y3R1cmUlMjAzZCUyMGRhcmslMjByZWR8ZW58MHx8fHwxNzcyMDc1OTYzfDA&ixlib=rb-4.1.0&q=85",
+      "lab_equipment": "https://images.pexels.com/photos/8544943/pexels-photo-8544943.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "virus_model": "https://images.pexels.com/photos/26545224/pexels-photo-26545224.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+    }
+  },
+  "instructions_to_main_agent": [
+    "INSTALL_DEPENDENCIES: npm install lucide-react framer-motion clsx tailwind-merge @radix-ui/react-checkbox @radix-ui/react-dialog @radix-ui/react-slot @radix-ui/react-label @radix-ui/react-select class-variance-authority",
+    "STEP 1: Implement the Age Verification Modal first. It must block the entire site until accepted.",
+    "STEP 2: Build the Layout with a 'Sticky Glass' header and a 'Mega Footer'.",
+    "STEP 3: Develop the Home Page using the provided banner and 'Bento' grid for features.",
+    "STEP 4: Create the Product Grid with 'Research Use Only' badges prominently displayed on every card.",
+    "STEP 5: Add the 'Certificates of Authenticity' (COA) section using a tabular or list layout.",
+    "CRITICAL: Ensure 'Research Purposes Only' disclaimer is visible in the footer and strictly enforced in the UI copy.",
+    "CRITICAL: Use the provided Logo and Banner images exactly as specified.",
+    "CRITICAL: Do not use rounded corners. Keep everything sharp (rounded-none or rounded-sm) for a 'Lab/Industrial' feel.",
+    "ANIMATION: Use framer-motion for subtle entrance animations (fade-up) on scroll."
+  ],
+  "universal_guidelines": [
+    "Do not use generic 'Inter' font for headings. Use 'Chivo'.",
+    "Dark mode only. No light mode toggle.",
+    "Use distinct, high-contrast borders (border-white/10) to define areas in the dark.",
+    "Avoid gradients on text. Keep text crisp white or grey.",
+    "Input fields must have a background (e.g., bg-white/5), not just a border.",
+    "Buttons should have a 'glow' effect on hover to match the 'Red Pepper' theme."
+  ]
+}

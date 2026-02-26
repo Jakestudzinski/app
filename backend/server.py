@@ -297,7 +297,17 @@ async def subscribe_newsletter(request: NewsletterSubscribeRequest):
 
 
 @api_router.post("/contact")
-async def submit_contact_form(request: ContactFormRequest):
+async def submit_contact_form(request: ContactFormRequest, req: Request):
+    # Get client IP
+    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown")
+    if client_ip and "," in client_ip:
+        client_ip = client_ip.split(",")[0].strip()
+
+    # Check if IP is banned
+    banned = await db.banned_ips.find_one({"ip_address": client_ip})
+    if banned:
+        raise HTTPException(status_code=403, detail="Your IP has been blocked from sending messages.")
+
     # Save to DB
     doc = {
         "id": str(uuid.uuid4()),
@@ -306,6 +316,7 @@ async def submit_contact_form(request: ContactFormRequest):
         "inquiryType": request.inquiryType,
         "subject": request.subject,
         "message": request.message,
+        "ip_address": client_ip,
         "createdAt": datetime.now(timezone.utc).isoformat(),
         "status": "new",
     }

@@ -244,6 +244,7 @@ async def create_order(request: dict):
             "shippingCost": 15,
             "discount": round(discount, 2),
             "promoCode": promo_code.upper() if promo_code and discount > 0 else None,
+            "referralUsed": request.get("referralCode"),
             "total": round(total, 2),
             "status": "pending",
             "paymentStatus": "unpaid",
@@ -258,7 +259,27 @@ async def create_order(request: dict):
         loop = asyncio.get_event_loop()
         loop.run_in_executor(None, send_order_confirmation, order_doc)
 
-        return {"success": True, "orderId": order_id, "discount": round(discount, 2), "total": round(total, 2), "message": "Order created successfully"}
+        # Track referral purchase if referral code was used
+        ref_code = request.get("referralCode")
+        customer_email = request.get("customer", {}).get("email", "")
+        if ref_code:
+            await track_referral_purchase(db, ref_code, customer_email, order_id)
+
+        # Generate referral link for this customer
+        referral = await create_referral(db, customer_email, order_id)
+        referral_code = referral.get("referralCode") if referral else None
+        if referral_code:
+            site_url = os.environ.get("REACT_APP_BACKEND_URL", "https://redpep.shop")
+            loop.run_in_executor(None, send_referral_email, customer_email, referral_code, site_url)
+
+        return {
+            "success": True,
+            "orderId": order_id,
+            "discount": round(discount, 2),
+            "total": round(total, 2),
+            "referralCode": referral_code,
+            "message": "Order created successfully",
+        }
     except Exception as e:
         logger.error(f"Error creating order: {e}")
         raise HTTPException(status_code=500, detail="Failed to create order")

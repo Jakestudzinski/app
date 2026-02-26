@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers } from 'lucide-react';
 
 export default function AdminDashboard() {
   const { token } = useAdminAuth();
@@ -31,6 +31,26 @@ export default function AdminDashboard() {
     { label: 'Abandoned Carts', value: stats.abandonedCarts, icon: ShoppingCart, color: '#FF9500', link: '/admin/abandoned-carts' },
   ] : [];
 
+  const TopProductsList = ({ products, emptyText }) => {
+    if (!products || products.length === 0) return <p className="text-sm text-[#52525B]">{emptyText}</p>;
+    const maxQty = products[0].totalQty;
+    return (
+      <div className="space-y-3">
+        {products.slice(0, 5).map((p) => (
+          <div key={p.name}>
+            <div className="flex justify-between text-sm mb-1">
+              <span className="text-white truncate mr-4">{p.name}</span>
+              <span className="text-[#A1A1AA] whitespace-nowrap">{p.totalQty} sold · ${p.totalRevenue.toFixed(0)}</span>
+            </div>
+            <div className="h-1.5 bg-[#1C1C1E]">
+              <div className="h-full bg-gradient-to-r from-[#FF3B30] to-[#FF9500]" style={{ width: `${(p.totalQty / maxQty) * 100}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <div data-testid="admin-dashboard">
       <h1 className="text-2xl font-bold text-white mb-6">Dashboard</h1>
@@ -58,32 +78,22 @@ export default function AdminDashboard() {
           {/* Analytics section */}
           {analytics && (
             <div className="grid md:grid-cols-2 gap-6">
-              {/* Top products */}
-              <div className="bg-[#0A0A0A] border border-white/10 p-5" data-testid="top-products-widget">
+              {/* Top Single Vials */}
+              <div className="bg-[#0A0A0A] border border-white/10 p-5" data-testid="top-single-products-widget">
                 <div className="flex items-center gap-2 mb-4">
                   <BarChart3 className="w-4 h-4 text-[#FF3B30]" />
-                  <h3 className="text-sm font-bold text-white uppercase">Top Selling Products</h3>
+                  <h3 className="text-sm font-bold text-white uppercase">Top Single Vials</h3>
                 </div>
-                {analytics.topProducts.length === 0 ? (
-                  <p className="text-sm text-[#52525B]">No data yet</p>
-                ) : (
-                  <div className="space-y-3">
-                    {analytics.topProducts.slice(0, 5).map((p, i) => {
-                      const maxQty = analytics.topProducts[0].totalQty;
-                      return (
-                        <div key={p.name}>
-                          <div className="flex justify-between text-sm mb-1">
-                            <span className="text-white truncate mr-4">{p.name}</span>
-                            <span className="text-[#A1A1AA] whitespace-nowrap">{p.totalQty} sold · ${p.totalRevenue.toFixed(0)}</span>
-                          </div>
-                          <div className="h-1.5 bg-[#1C1C1E]">
-                            <div className="h-full bg-gradient-to-r from-[#FF3B30] to-[#FF9500]" style={{ width: `${(p.totalQty / maxQty) * 100}%` }} />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                <TopProductsList products={analytics.topSingleProducts} emptyText="No single vial sales yet" />
+              </div>
+
+              {/* Top Bulk Products */}
+              <div className="bg-[#0A0A0A] border border-white/10 p-5" data-testid="top-bulk-products-widget">
+                <div className="flex items-center gap-2 mb-4">
+                  <Layers className="w-4 h-4 text-[#AF52DE]" />
+                  <h3 className="text-sm font-bold text-white uppercase">Top Bulk Orders</h3>
+                </div>
+                <TopProductsList products={analytics.topBulkProducts} emptyText="No bulk sales yet" />
               </div>
 
               {/* Order trends */}
@@ -110,7 +120,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* Status breakdown */}
-              <div className="bg-[#0A0A0A] border border-white/10 p-5 md:col-span-2" data-testid="status-breakdown-widget">
+              <div className="bg-[#0A0A0A] border border-white/10 p-5" data-testid="status-breakdown-widget">
                 <h3 className="text-sm font-bold text-white uppercase mb-4">Order Status Breakdown</h3>
                 <div className="flex gap-4 flex-wrap">
                   {Object.entries(analytics.statusBreakdown).map(([status, count]) => (

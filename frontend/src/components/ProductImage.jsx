@@ -3,7 +3,7 @@ import { getProductImage } from '../data/productImages';
 export const ProductImage = ({ productId, alt, className = '' }) => {
   const { url, position } = getProductImage(productId);
   
-  // If no position, show full image
+  // If no position, show full image (dedicated image)
   if (!position) {
     return (
       <img 
@@ -14,19 +14,19 @@ export const ProductImage = ({ productId, alt, className = '' }) => {
     );
   }
   
-  // Use object-position to crop to specific vial
+  // Use background-image sprite technique for grid crops
   return (
-    <div className={`w-full h-full overflow-hidden ${className}`}>
-      <img 
-        src={url} 
-        alt={alt}
-        className="w-[600%] h-[500%] object-cover"
-        style={{
-          objectPosition: `${position.x}% ${position.y}%`,
-          transform: 'scale(1)',
-        }}
-      />
-    </div>
+    <div 
+      className={`w-full h-full ${className}`}
+      role="img"
+      aria-label={alt}
+      style={{
+        backgroundImage: `url(${url})`,
+        backgroundSize: '600% 500%',
+        backgroundPosition: `${position.x}% ${position.y}%`,
+        backgroundRepeat: 'no-repeat',
+      }}
+    />
   );
 };
 

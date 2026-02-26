@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, MapPin, User, LogOut, Plus, Trash2, ChevronDown, ChevronUp, Truck, Star, Send } from 'lucide-react';
+import { Package, MapPin, User, LogOut, Plus, Trash2, ChevronDown, ChevronUp, Truck, Star, Send, Award, Gift } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
@@ -31,6 +31,7 @@ export const AccountPage = () => {
   const [myReviews, setMyReviews] = useState([]);
   const [reviewForm, setReviewForm] = useState({ rating: 5, text: '' });
   const [reviewMsg, setReviewMsg] = useState('');
+  const [loyalty, setLoyalty] = useState({ points: 0, transactions: [], settings: {} });
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   useEffect(() => {
@@ -45,6 +46,10 @@ export const AccountPage = () => {
     fetch(`${BACKEND_URL}/api/auth/reviews`, { headers })
       .then(r => r.json())
       .then(d => setMyReviews(d.reviews || []));
+    fetch(`${BACKEND_URL}/api/auth/loyalty`, { headers })
+      .then(r => r.json())
+      .then(d => setLoyalty(d))
+      .catch(() => {});
   }, [token]);
 
   const updateProfile = async () => {
@@ -86,6 +91,7 @@ export const AccountPage = () => {
 
   const tabs = [
     { id: 'orders', label: 'Orders', icon: Package },
+    { id: 'loyalty', label: 'Loyalty', icon: Award },
     { id: 'reviews', label: 'Reviews', icon: Star },
     { id: 'addresses', label: 'Addresses', icon: MapPin },
     { id: 'profile', label: 'Profile', icon: User },

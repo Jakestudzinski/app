@@ -17,6 +17,7 @@ import {
 } from './ui/dialog';
 import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
+import ProductImage from './ProductImage';
 
 export const ProductDetailModal = ({ product, isOpen, onClose }) => {
   const [purchaseMode, setPurchaseMode] = useState('single');
@@ -57,7 +58,7 @@ export const ProductDetailModal = ({ product, isOpen, onClose }) => {
     
     addToCart({
       ...product,
-      image: getProductImage(product.id)
+      image: getProductImage(product.id).url
     }, 1, isBulk, qty);
     
     setAddedToCart(true);
@@ -106,10 +107,9 @@ export const ProductDetailModal = ({ product, isOpen, onClose }) => {
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             {/* Image */}
             <div className="bg-[#050505] border border-white/5 aspect-square flex items-center justify-center relative overflow-hidden">
-              <img 
-                src={getProductImage(product.id)} 
+              <ProductImage 
+                productId={product.id} 
                 alt={product.name}
-                className="w-full h-full object-cover"
               />
               <div className="absolute bottom-3 left-3 right-3 bg-black/60 p-2">
                 <p className="text-[10px] text-[#A1A1AA] text-center">

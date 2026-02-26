@@ -39,6 +39,7 @@ import AdminAbandonedCartsPage from "./pages/admin/AdminAbandonedCartsPage";
 import AdminReferralsPage from "./pages/admin/AdminReferralsPage";
 import AdminReviewsPage from "./pages/admin/AdminReviewsPage";
 import AdminInventoryPage from "./pages/admin/AdminInventoryPage";
+import AdminLoyaltyPage from "./pages/admin/AdminLoyaltyPage";
 
 function AdminGuard() {
   const { isAuthenticated, loading } = useAdminAuth();
@@ -104,6 +105,7 @@ function App() {
             <Route path="referrals" element={<AdminReferralsPage />} />
             <Route path="reviews" element={<AdminReviewsPage />} />
             <Route path="inventory" element={<AdminInventoryPage />} />
+            <Route path="loyalty" element={<AdminLoyaltyPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
           </Route>
         </Route>

@@ -155,7 +155,8 @@ export const CheckoutPage = () => {
         })),
         subtotal: getSubtotal(),
         shipping: getShipping(),
-        total: getTotal()
+        total: getFinalTotal(),
+        promoCode: promoResult ? promoResult.code : null,
       };
       
       const response = await fetch(`${BACKEND_URL}/api/orders`, {

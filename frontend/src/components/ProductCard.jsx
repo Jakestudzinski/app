@@ -65,7 +65,7 @@ export const ProductCard = ({ product, index, onViewDetails }) => {
             99%+ PURE
           </span>
           {isBulkOnly && (
-            <span className="bg-[#FF9500]/20 border border-[#FF9500]/30 px-2 py-1 text-[10px] font-semibold text-[#FF9500]">
+            <span className="bg-[#FF6B00] px-2 py-1 text-[10px] font-bold text-white tracking-wider">
               BULK ONLY
             </span>
           )}

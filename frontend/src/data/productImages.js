@@ -88,9 +88,6 @@ export const getProductImage = (productId) => {
   if (productId === 'bac-water') {
     return { url: BAC_WATER_IMG, position: null };
   }
-  if (productId === 'pinealon-10mg') {
-    return { url: PINEALON_IMG, position: null };
-  }
 
   const position = gridPositions[productId];
   if (position) {

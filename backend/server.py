@@ -130,6 +130,7 @@ class LoyaltySettingsRequest(BaseModel):
     redemptionRate: float = 100.0
     minRedemption: int = 100
     enabled: bool = True
+    tiers: Optional[List[dict]] = None
 
 class LoyaltyAdjustRequest(BaseModel):
     email: str

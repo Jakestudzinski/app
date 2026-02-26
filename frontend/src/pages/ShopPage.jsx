@@ -111,7 +111,16 @@ export const ShopPage = () => {
             Product Catalog
           </p>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            <span className="fiery-text">RESEARCH</span> PEPTIDES
+            <span className="flame-wrap">
+              <span className="fiery-text">RESEARCH</span>
+              <span className="flame-particles" aria-hidden="true">
+                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+              </span>
+            </span> PEPTIDES
           </h1>
           <p className="text-[#A1A1AA] max-w-2xl">
             Browse our selection of ultra-pure research compounds. All products are intended 

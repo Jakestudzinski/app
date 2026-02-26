@@ -1089,6 +1089,128 @@ async def wc_webhook(request: Request):
     return {"success": True}
 
 
+# --- Loyalty Points System ---
+
+async def get_loyalty_settings():
+    settings = await db.app_settings.find_one({"key": "loyalty_config"}, {"_id": 0})
+    if not settings:
+        return {"pointsPerDollar": 1.0, "redemptionRate": 100.0, "minRedemption": 100, "enabled": True}
+    return settings.get("config", {"pointsPerDollar": 1.0, "redemptionRate": 100.0, "minRedemption": 100, "enabled": True})
+
+
+async def award_loyalty_points(email: str, order_id: str, order_total: float):
+    config = await get_loyalty_settings()
+    if not config.get("enabled", True):
+        return 0
+    points = int(order_total * config.get("pointsPerDollar", 1.0))
+    if points <= 0:
+        return 0
+    tx = {
+        "id": str(uuid.uuid4()),
+        "email": email,
+        "type": "earn",
+        "points": points,
+        "orderId": order_id,
+        "note": f"Earned from order {order_id}",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.loyalty_transactions.insert_one(tx)
+    await db.customers.update_one({"email": email}, {"$inc": {"loyaltyPoints": points}})
+    return points
+
+
+@api_router.get("/auth/loyalty")
+async def get_customer_loyalty(email: str = Depends(verify_customer_token)):
+    customer = await db.customers.find_one({"email": email}, {"_id": 0, "passwordHash": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    config = await get_loyalty_settings()
+    transactions = await db.loyalty_transactions.find(
+        {"email": email}, {"_id": 0}
+    ).sort("createdAt", -1).to_list(100)
+    return {
+        "points": customer.get("loyaltyPoints", 0),
+        "transactions": transactions,
+        "settings": {
+            "pointsPerDollar": config.get("pointsPerDollar", 1.0),
+            "redemptionRate": config.get("redemptionRate", 100.0),
+            "minRedemption": config.get("minRedemption", 100),
+            "enabled": config.get("enabled", True),
+        }
+    }
+
+
+@api_router.post("/loyalty/redeem")
+async def redeem_loyalty_points(body: LoyaltyRedeemRequest, email: str = Depends(verify_customer_token)):
+    config = await get_loyalty_settings()
+    if not config.get("enabled", True):
+        raise HTTPException(status_code=400, detail="Loyalty program is not active")
+    customer = await db.customers.find_one({"email": email}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    current_points = customer.get("loyaltyPoints", 0)
+    if body.points > current_points:
+        raise HTTPException(status_code=400, detail="Insufficient points")
+    min_redeem = config.get("minRedemption", 100)
+    if body.points < min_redeem:
+        raise HTTPException(status_code=400, detail=f"Minimum {min_redeem} points required to redeem")
+    rate = config.get("redemptionRate", 100.0)
+    discount = round(body.points / rate, 2)
+    return {"discount": discount, "pointsUsed": body.points}
+
+
+# --- Admin Loyalty ---
+
+@api_router.get("/admin/loyalty/settings")
+async def admin_get_loyalty_settings(username: str = Depends(verify_token)):
+    config = await get_loyalty_settings()
+    return config
+
+
+@api_router.post("/admin/loyalty/settings")
+async def admin_update_loyalty_settings(body: LoyaltySettingsRequest, username: str = Depends(verify_token)):
+    config = {
+        "pointsPerDollar": body.pointsPerDollar,
+        "redemptionRate": body.redemptionRate,
+        "minRedemption": body.minRedemption,
+        "enabled": body.enabled,
+    }
+    await db.app_settings.update_one(
+        {"key": "loyalty_config"},
+        {"$set": {"config": config, "updatedAt": datetime.now(timezone.utc).isoformat(), "updatedBy": username}},
+        upsert=True,
+    )
+    return {"success": True, "config": config}
+
+
+@api_router.get("/admin/loyalty/customers")
+async def admin_get_loyalty_customers(username: str = Depends(verify_token)):
+    customers = await db.customers.find(
+        {}, {"_id": 0, "passwordHash": 0}
+    ).sort("loyaltyPoints", -1).to_list(500)
+    return {"customers": customers}
+
+
+@api_router.post("/admin/loyalty/adjust")
+async def admin_adjust_loyalty(body: LoyaltyAdjustRequest, username: str = Depends(verify_token)):
+    customer = await db.customers.find_one({"email": body.email.lower()}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    tx = {
+        "id": str(uuid.uuid4()),
+        "email": body.email.lower(),
+        "type": "adjust",
+        "points": body.points,
+        "orderId": None,
+        "note": body.note or f"Adjusted by admin ({username})",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.loyalty_transactions.insert_one(tx)
+    await db.customers.update_one({"email": body.email.lower()}, {"$inc": {"loyaltyPoints": body.points}})
+    updated = await db.customers.find_one({"email": body.email.lower()}, {"_id": 0, "passwordHash": 0})
+    return {"success": True, "newBalance": updated.get("loyaltyPoints", 0)}
+
+
 # Include router
 app.include_router(api_router)
 

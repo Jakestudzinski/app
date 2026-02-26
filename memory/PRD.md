@@ -53,6 +53,9 @@ Build a peptide research website called "Red Pepper Labs" modeled after helivexl
 - Individual product images via CSS sprite sheet technique (background-position cropping from composite vial grid)
 - COA client names pre-masked in data (L**********e, b***k, J**********n)
 - Support email corrected to support@redpep.shop across all pages (Terms, Contact, COA, Footer)
+- Fixed age verification dropdown z-index (was hidden behind modal overlay)
+- Added Related Products section in product detail modal (4 same-category products, clickable to switch)
+- Added Recently Viewed section on Shop page (tracks viewed products in localStorage, persists across sessions)
 
 ## Product Catalog (30 Products)
 ### Individual + Bulk (10 products)

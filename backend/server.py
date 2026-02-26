@@ -1769,7 +1769,7 @@ def _send_social_referral_approved_email(email: str, code: str, platform: str):
     return _send_email(email, "Your 33% Referral Code is Ready!", html)
 
 
-def _send_contest_winner_email(email: str, code: str):
+def _send_contest_winner_email(email: str, points: int):
     html = f"""
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
         <div style="background:linear-gradient(to right,#FFD700,#FF9500);padding:4px 0;"></div>
@@ -1778,23 +1778,23 @@ def _send_contest_winner_email(email: str, code: str):
                  alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
             <h1 style="color:#FFD700;font-size:24px;margin:0 0 8px;">You Won the Referral Contest!</h1>
             <p style="color:#A1A1AA;font-size:14px;line-height:1.6;margin:0 0 24px;">
-                Congratulations! You generated the most referral purchases this cycle and earned a
-                <strong style="color:#34C759;">$200 store credit</strong>.
+                Congratulations! You generated the most referral purchases this cycle and earned
+                <strong style="color:#34C759;">{points:,} reward points ($200 value)</strong>.
             </p>
             <div style="background:#111;border:2px solid #FFD700;padding:24px;margin-bottom:24px;text-align:center;">
-                <p style="color:#FFD700;font-size:10px;letter-spacing:2px;margin:0 0 8px;">YOUR WINNER CODE</p>
-                <p style="color:#34C759;font-size:32px;font-weight:bold;margin:0;letter-spacing:3px;">{code}</p>
-                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">$200 store credit | Valid 30 days | One-time use</p>
+                <p style="color:#FFD700;font-size:10px;letter-spacing:2px;margin:0 0 8px;">REWARD POINTS ADDED</p>
+                <p style="color:#34C759;font-size:32px;font-weight:bold;margin:0;letter-spacing:3px;">{points:,} pts</p>
+                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">$200 in reward points | Added to your account</p>
             </div>
             <p style="color:#A1A1AA;font-size:13px;line-height:1.6;margin:0 0 24px;">
-                Use this code at checkout to get any vial for free. Keep sharing to stay on top next cycle!
+                Your points have been added to your account. Use them at checkout to save on your next order. Keep sharing to stay on top next cycle!
             </p>
             <p style="color:#52525B;font-size:11px;text-align:center;">
                 Red Pepper Labs | support@redpep.shop
             </p>
         </div>
     </div>"""
-    return _send_email(email, "You Won a Free Vial! - Red Pepper Labs Referral Contest", html)
+    return _send_email(email, "You Won $200 in Reward Points! - Red Pepper Labs Referral Contest", html)
 
 
 # Include router

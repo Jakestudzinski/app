@@ -52,6 +52,55 @@ class NewsletterResponse(BaseModel):
     success: bool
     message: str
 
+# Order Models
+class OrderCustomer(BaseModel):
+    email: str
+    firstName: str
+    lastName: str
+    phone: str
+
+class OrderShipping(BaseModel):
+    address: str
+    apartment: Optional[str] = None
+    city: str
+    state: str
+    zipCode: str
+
+class OrderItem(BaseModel):
+    productId: str
+    name: str
+    dosage: str
+    price: float
+    quantity: int
+    isBulk: bool = False
+    bulkQty: int = 1
+
+class CreateOrderRequest(BaseModel):
+    customer: OrderCustomer
+    shipping: OrderShipping
+    items: List[OrderItem]
+    subtotal: float
+    shipping: float = Field(alias='shipping_cost')
+    total: float
+    
+    class Config:
+        populate_by_name = True
+
+class Order(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    orderId: str = Field(default_factory=lambda: f"RPL-{uuid.uuid4().hex[:8].upper()}")
+    customer: dict
+    shippingAddress: dict
+    items: list
+    subtotal: float
+    shippingCost: float
+    total: float
+    status: str = "pending"
+    createdAt: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    paymentStatus: str = "unpaid"
+
 class StatusCheckCreate(BaseModel):
     client_name: str
 

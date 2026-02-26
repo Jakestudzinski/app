@@ -172,7 +172,7 @@ export const CheckoutPage = () => {
           bulkQty: item.bulkQty
         })),
         subtotal: getSubtotal(),
-        shipping: getShipping(),
+        shippingCost: getShipping(),
         total: getFinalTotal(),
         promoCode: promoResult ? promoResult.code : null,
       };

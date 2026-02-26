@@ -99,6 +99,7 @@ function App() {
           <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="orders" element={<AdminOrdersPage />} />
+            <Route path="abandoned-carts" element={<AdminAbandonedCartsPage />} />
             <Route path="subscribers" element={<AdminSubscribersPage />} />
             <Route path="email-blast" element={<AdminEmailBlastPage />} />
             <Route path="promo-codes" element={<AdminPromoCodesPage />} />

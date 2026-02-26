@@ -159,12 +159,27 @@ async def root():
 
 @api_router.get("/debug/wc-config")
 async def debug_wc_config():
+    db_config = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
     return {
-        "wc_url_set": bool(os.environ.get("WC_STORE_URL")),
-        "wc_url_value": os.environ.get("WC_STORE_URL", "NOT_SET")[:30],
-        "wc_key_set": bool(os.environ.get("WC_CONSUMER_KEY")),
-        "wc_secret_set": bool(os.environ.get("WC_CONSUMER_SECRET")),
+        "env_url": os.environ.get("WC_STORE_URL", "NOT_SET")[:30],
+        "env_key_set": bool(os.environ.get("WC_CONSUMER_KEY")),
+        "db_config_set": bool(db_config),
     }
+
+
+@api_router.post("/admin/wc-config")
+async def admin_set_wc_config(body: dict, username: str = Depends(verify_token)):
+    config = {
+        "url": body.get("url", ""),
+        "key": body.get("key", ""),
+        "secret": body.get("secret", ""),
+    }
+    await db.app_settings.update_one(
+        {"key": "wc_config"},
+        {"$set": {"config": config, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True}
 
 
 @api_router.post("/newsletter/subscribe", response_model=NewsletterResponse)

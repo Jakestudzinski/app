@@ -34,6 +34,9 @@ const dedicatedImages = {
   'pt141-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/spwzoesw_image%20%2829%29.jpg',
   'pinealon-10mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/ikc0mli0_image%20%2830%29.jpg',
   'motsc-10mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/lqiksh6t_image%20%2831%29.jpg',
+  'tb500-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/1a4on0m3_image%20%2834%29.jpg',
+  'ss31-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/zlcnzvch_image%20%2833%29.jpg',
+  'sermorelin-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/ho4zt7f7_image%20%2832%29.jpg',
 };
 
 // Grid positions (percentage-based for background-position)

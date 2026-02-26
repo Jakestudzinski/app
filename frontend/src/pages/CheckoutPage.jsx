@@ -226,6 +226,7 @@ export const CheckoutPage = () => {
         shippingCost: getShipping(),
         total: getFinalTotal(),
         promoCode: promoResult ? promoResult.code : null,
+        loyaltyPointsUsed: loyaltyDiscount > 0 ? loyaltyRedeem : 0,
       };
       
       const response = await fetch(`${BACKEND_URL}/api/orders`, {

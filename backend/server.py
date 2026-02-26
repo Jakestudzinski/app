@@ -137,6 +137,15 @@ class LoyaltyAdjustRequest(BaseModel):
     points: int
     note: str = ""
 
+class SocialReferralClaimRequest(BaseModel):
+    platform: str  # "tiktok" or "twitter"
+    postUrl: str
+    referralCode: Optional[str] = None
+
+class GenerateWinnerCodeRequest(BaseModel):
+    email: str
+    contestCycleId: str
+
 # --- Auth helpers ---
 
 def create_token(username: str) -> str:

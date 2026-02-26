@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ShoppingCart, FlaskConical, User } from 'lucide-react';
+import { Menu, X, ShoppingCart, Share2, User, Copy, Check } from 'lucide-react';
 import { Button } from './ui/button';
+import { Dialog, DialogContent } from './ui/dialog';
 import { useCart } from '../context/CartContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const navLinks = [
   { name: 'Home', path: '/' },

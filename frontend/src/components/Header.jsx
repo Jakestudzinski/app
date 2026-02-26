@@ -334,15 +334,21 @@ export const Header = () => {
               <div className="space-y-3">
                 {referralCode && (
                   <div className="bg-[#1C1C1E] border border-[#FF3B30]/30 p-3" data-testid="referral-code-section">
-                    <p className="text-[10px] text-[#A1A1AA] mb-1.5">Your Referral Code</p>
-                    <div className="flex items-center gap-2">
-                      <code className="flex-1 bg-[#0A0A0A] border border-white/10 px-3 py-2 text-base font-mono font-bold text-[#FF9500] tracking-widest" data-testid="referral-code-display">
-                        {referralCode}
+                    <p className="text-[10px] text-[#A1A1AA] mb-1.5">Your Referral Link</p>
+                    <div className="flex items-center gap-2 mb-2">
+                      <code className="flex-1 bg-[#0A0A0A] border border-white/10 px-3 py-2 text-sm font-mono font-bold text-[#FF9500] truncate" data-testid="referral-link-display">
+                        {window.location.origin}/r/{referralCode}
                       </code>
-                      <Button onClick={copyCode} variant="outline" className="border-white/10 text-white rounded-none h-9 px-2.5" data-testid="copy-code-btn">
+                      <Button
+                        onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/r/${referralCode}`); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                        variant="outline"
+                        className="border-white/10 text-white rounded-none h-9 px-2.5"
+                        data-testid="copy-link-btn"
+                      >
                         {copied ? <Check className="w-4 h-4 text-[#34C759]" /> : <Copy className="w-4 h-4" />}
                       </Button>
                     </div>
+                    <p className="text-[10px] text-[#52525B]">Code: <span className="text-[#A1A1AA] font-mono">{referralCode}</span> — share the link or code</p>
                   </div>
                 )}
 

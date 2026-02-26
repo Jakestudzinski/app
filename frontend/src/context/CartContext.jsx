@@ -15,6 +15,7 @@ const SHIPPING_RATE = 15; // Flat rate shipping
 export const CartProvider = ({ children }) => {
   const [items, setItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // Load cart from localStorage on mount
   useEffect(() => {
@@ -26,12 +27,15 @@ export const CartProvider = ({ children }) => {
         console.error('Error loading cart:', e);
       }
     }
+    setIsLoaded(true);
   }, []);
 
-  // Save cart to localStorage whenever it changes
+  // Save cart to localStorage whenever it changes (but only after initial load)
   useEffect(() => {
-    localStorage.setItem('redpep_cart', JSON.stringify(items));
-  }, [items]);
+    if (isLoaded) {
+      localStorage.setItem('redpep_cart', JSON.stringify(items));
+    }
+  }, [items, isLoaded]);
 
   const addToCart = (product, quantity = 1, isBulk = false, bulkQty = 10) => {
     setItems(prevItems => {

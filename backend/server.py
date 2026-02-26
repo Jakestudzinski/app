@@ -741,15 +741,27 @@ async def admin_get_stats(username: str = Depends(verify_token)):
 
 @api_router.get("/admin/analytics")
 async def admin_get_analytics(username: str = Depends(verify_token)):
-    # Top selling products
-    pipeline = [
+    # Top selling single vials (isBulk = false or not set)
+    single_pipeline = [
         {"$unwind": "$items"},
+        {"$match": {"$or": [{"items.isBulk": False}, {"items.isBulk": {"$exists": False}}]}},
         {"$group": {"_id": "$items.name", "totalQty": {"$sum": "$items.quantity"}, "totalRevenue": {"$sum": "$items.price"}}},
         {"$sort": {"totalQty": -1}},
-        {"$limit": 10},
+        {"$limit": 5},
     ]
-    top_products = await db.orders.aggregate(pipeline).to_list(10)
-    top_products = [{"name": p["_id"], "totalQty": p["totalQty"], "totalRevenue": p["totalRevenue"]} for p in top_products]
+    top_single = await db.orders.aggregate(single_pipeline).to_list(5)
+    top_single = [{"name": p["_id"], "totalQty": p["totalQty"], "totalRevenue": p["totalRevenue"]} for p in top_single]
+
+    # Top selling bulk products
+    bulk_pipeline = [
+        {"$unwind": "$items"},
+        {"$match": {"items.isBulk": True}},
+        {"$group": {"_id": "$items.name", "totalQty": {"$sum": "$items.quantity"}, "totalRevenue": {"$sum": "$items.price"}}},
+        {"$sort": {"totalQty": -1}},
+        {"$limit": 5},
+    ]
+    top_bulk = await db.orders.aggregate(bulk_pipeline).to_list(5)
+    top_bulk = [{"name": p["_id"], "totalQty": p["totalQty"], "totalRevenue": p["totalRevenue"]} for p in top_bulk]
 
     # Orders by day (last 30 days)
     thirty_days_ago = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
@@ -773,7 +785,8 @@ async def admin_get_analytics(username: str = Depends(verify_token)):
     status_counts = {s["_id"]: s["count"] for s in status_counts}
 
     return {
-        "topProducts": top_products,
+        "topSingleProducts": top_single,
+        "topBulkProducts": top_bulk,
         "dailyStats": daily_stats,
         "statusBreakdown": status_counts,
     }

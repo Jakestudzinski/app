@@ -29,6 +29,8 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminSubscribersPage from "./pages/admin/AdminSubscribersPage";
 import AdminMessagesPage from "./pages/admin/AdminMessagesPage";
+import AdminEmailBlastPage from "./pages/admin/AdminEmailBlastPage";
+import AdminPromoCodesPage from "./pages/admin/AdminPromoCodesPage";
 
 function AdminGuard() {
   const { isAuthenticated, loading } = useAdminAuth();

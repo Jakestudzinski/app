@@ -26,7 +26,7 @@ def create_wc_order(order_doc):
     wc_secret = os.environ.get("WC_CONSUMER_SECRET")
 
     if not wc_url or not wc_key or not wc_secret:
-        logger.warning("WooCommerce credentials not configured")
+        logger.warning(f"WooCommerce credentials not configured: url={bool(wc_url)}, key={bool(wc_key)}, secret={bool(wc_secret)}")
         return None
 
     customer = order_doc.get("customer", {})

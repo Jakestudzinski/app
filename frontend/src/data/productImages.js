@@ -37,6 +37,8 @@ const dedicatedImages = {
   'tb500-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/1a4on0m3_image%20%2834%29.jpg',
   'ss31-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/zlcnzvch_image%20%2833%29.jpg',
   'sermorelin-10mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/ho4zt7f7_image%20%2832%29.jpg',
+  'tesa-10mg': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/6huzz8sq_image%20%2837%29.jpg',
+  'nad-500mg-bulk': 'https://customer-assets.emergentagent.com/job_b150544a-01a3-40a5-8b02-f7834ba44fb1/artifacts/t6mzzn3c_image%20%2836%29.jpg',
 };
 
 // Grid positions (percentage-based for background-position)

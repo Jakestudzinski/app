@@ -222,6 +222,7 @@ export const ShopPage = () => {
                 product={product} 
                 index={index} 
                 onViewDetails={handleViewDetails}
+                outOfStock={stockStatus[product.id] === false}
               />
             ))}
           </div>

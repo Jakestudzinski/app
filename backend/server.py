@@ -1,14 +1,15 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import re
 
 
 ROOT_DIR = Path(__file__).parent
@@ -33,6 +34,23 @@ class StatusCheck(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Newsletter Models
+class NewsletterSubscription(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    subscribed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    source: str = "website"
+    is_active: bool = True
+
+class NewsletterSubscribeRequest(BaseModel):
+    email: str
+
+class NewsletterResponse(BaseModel):
+    success: bool
+    message: str
 
 class StatusCheckCreate(BaseModel):
     client_name: str
@@ -65,6 +83,44 @@ async def get_status_checks():
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     
     return status_checks
+
+# Newsletter endpoints
+@api_router.post("/newsletter/subscribe", response_model=NewsletterResponse)
+async def subscribe_newsletter(request: NewsletterSubscribeRequest):
+    # Validate email format
+    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    if not re.match(email_pattern, request.email):
+        raise HTTPException(status_code=400, detail="Invalid email address")
+    
+    email_lower = request.email.lower().strip()
+    
+    # Check if email already exists
+    existing = await db.newsletter_subscribers.find_one({"email": email_lower}, {"_id": 0})
+    if existing:
+        if existing.get("is_active"):
+            return NewsletterResponse(success=True, message="You're already subscribed! Check your email for exclusive deals.")
+        else:
+            # Reactivate subscription
+            await db.newsletter_subscribers.update_one(
+                {"email": email_lower},
+                {"$set": {"is_active": True, "subscribed_at": datetime.now(timezone.utc).isoformat()}}
+            )
+            return NewsletterResponse(success=True, message="Welcome back! Your subscription has been reactivated.")
+    
+    # Create new subscription
+    subscription = NewsletterSubscription(email=email_lower)
+    doc = subscription.model_dump()
+    doc['subscribed_at'] = doc['subscribed_at'].isoformat()
+    
+    await db.newsletter_subscribers.insert_one(doc)
+    
+    return NewsletterResponse(success=True, message="Welcome! You'll receive exclusive deals and promotions.")
+
+@api_router.get("/newsletter/subscribers")
+async def get_newsletter_subscribers():
+    """Admin endpoint to view subscribers"""
+    subscribers = await db.newsletter_subscribers.find({"is_active": True}, {"_id": 0}).to_list(10000)
+    return {"count": len(subscribers), "subscribers": subscribers}
 
 # Include the router in the main app
 app.include_router(api_router)

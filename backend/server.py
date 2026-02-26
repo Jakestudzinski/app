@@ -846,6 +846,93 @@ async def customer_delete_address(address_id: str, email: str = Depends(verify_c
     return {"success": True}
 
 
+# --- Reviews ---
+
+@api_router.post("/reviews")
+async def submit_review(body: ReviewSubmitRequest, email: str = Depends(verify_customer_token)):
+    if body.rating < 1 or body.rating > 5:
+        raise HTTPException(status_code=400, detail="Rating must be 1-5")
+    if not body.text or len(body.text.strip()) < 3:
+        raise HTTPException(status_code=400, detail="Review text is required")
+    customer = await db.customers.find_one({"email": email}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    doc = {
+        "id": str(uuid.uuid4()),
+        "email": email,
+        "firstName": customer.get("firstName", ""),
+        "lastName": customer.get("lastName", ""),
+        "rating": body.rating,
+        "text": body.text.strip(),
+        "productName": body.productName,
+        "status": "active",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.reviews.insert_one(doc)
+    return {"success": True, "id": doc["id"]}
+
+
+@api_router.get("/reviews")
+async def get_public_reviews():
+    settings = await db.app_settings.find_one({"key": "reviews_display"}, {"_id": 0})
+    if settings and not settings.get("enabled", True):
+        return {"reviews": [], "averageRating": 0, "totalCount": 0}
+    reviews = await db.reviews.find(
+        {"status": "active", "rating": {"$gte": 3}},
+        {"_id": 0, "email": 0}
+    ).sort("createdAt", -1).to_list(50)
+    all_active = await db.reviews.find({"status": "active", "rating": {"$gte": 3}}, {"rating": 1, "_id": 0}).to_list(1000)
+    ratings = [r["rating"] for r in all_active]
+    avg = round(sum(ratings) / len(ratings), 1) if ratings else 0
+    return {"reviews": reviews, "averageRating": avg, "totalCount": len(ratings)}
+
+
+@api_router.get("/auth/reviews")
+async def get_customer_reviews(email: str = Depends(verify_customer_token)):
+    reviews = await db.reviews.find({"email": email}, {"_id": 0}).sort("createdAt", -1).to_list(50)
+    return {"reviews": reviews}
+
+
+@api_router.get("/admin/reviews")
+async def admin_get_reviews(username: str = Depends(verify_token)):
+    reviews = await db.reviews.find({}, {"_id": 0}).sort("createdAt", -1).to_list(500)
+    settings = await db.app_settings.find_one({"key": "reviews_display"}, {"_id": 0})
+    display_enabled = settings.get("enabled", True) if settings else True
+    all_active = [r for r in reviews if r.get("status") == "active" and r.get("rating", 0) >= 3]
+    ratings = [r["rating"] for r in all_active]
+    avg = round(sum(ratings) / len(ratings), 1) if ratings else 0
+    return {"reviews": reviews, "displayEnabled": display_enabled, "averageRating": avg}
+
+
+@api_router.patch("/admin/reviews/{review_id}/toggle")
+async def admin_toggle_review(review_id: str, username: str = Depends(verify_token)):
+    review = await db.reviews.find_one({"id": review_id}, {"_id": 0})
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    new_status = "paused" if review["status"] == "active" else "active"
+    await db.reviews.update_one({"id": review_id}, {"$set": {"status": new_status}})
+    return {"success": True, "status": new_status}
+
+
+@api_router.delete("/admin/reviews/{review_id}")
+async def admin_delete_review(review_id: str, username: str = Depends(verify_token)):
+    result = await db.reviews.delete_one({"id": review_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Review not found")
+    return {"success": True}
+
+
+@api_router.post("/admin/reviews/toggle-display")
+async def admin_toggle_reviews_display(body: dict, username: str = Depends(verify_token)):
+    enabled = body.get("enabled", True)
+    await db.app_settings.update_one(
+        {"key": "reviews_display"},
+        {"$set": {"enabled": enabled, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True, "enabled": enabled}
+
+
 # --- Referral Program ---
 
 @api_router.get("/referral-program/status")

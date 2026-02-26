@@ -303,6 +303,7 @@ async def create_order(request: dict):
 
         subtotal = request.get("subtotal", 0)
         total = subtotal + 15 - discount
+        customer_email = request.get("customer", {}).get("email", "").lower().strip()
 
         # Handle loyalty points redemption
         loyalty_discount = 0

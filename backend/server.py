@@ -343,6 +343,8 @@ async def create_order(request: dict):
             "discount": round(discount, 2),
             "promoCode": promo_code.upper() if promo_code and discount > 0 else None,
             "referralUsed": request.get("referralCode"),
+            "loyaltyPointsUsed": loyalty_points_used if loyalty_discount > 0 else 0,
+            "loyaltyDiscount": loyalty_discount,
             "total": round(total, 2),
             "status": "pending",
             "paymentStatus": "unpaid",

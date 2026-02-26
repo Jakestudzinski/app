@@ -623,6 +623,12 @@ async def admin_get_stats(username: str = Depends(verify_token)):
     revenue_result = await db.orders.aggregate(pipeline).to_list(1)
     total_revenue = revenue_result[0]["total"] if revenue_result else 0
 
+    # Loyalty stats
+    total_loyalty_customers = await db.customers.count_documents({"loyaltyPoints": {"$gt": 0}})
+    loyalty_pipeline = [{"$match": {"loyaltyPoints": {"$gt": 0}}}, {"$group": {"_id": None, "total": {"$sum": "$loyaltyPoints"}}}]
+    loyalty_result = await db.customers.aggregate(loyalty_pipeline).to_list(1)
+    total_loyalty_points = loyalty_result[0]["total"] if loyalty_result else 0
+
     return {
         "totalOrders": total_orders,
         "pendingOrders": pending_orders,
@@ -632,6 +638,8 @@ async def admin_get_stats(username: str = Depends(verify_token)):
         "newMessages": total_messages,
         "abandonedCarts": abandoned_carts,
         "totalRevenue": total_revenue,
+        "loyaltyCustomers": total_loyalty_customers,
+        "totalLoyaltyPoints": total_loyalty_points,
     }
 
 

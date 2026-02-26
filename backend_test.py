@@ -170,23 +170,30 @@ def main():
     print("=" * 50)
     
     # Setup
-    tester = SimpleAPITester()
+    tester = PeptideAPITester()
 
-    # Run basic template API tests
+    # Run basic connectivity tests
     if not tester.test_root_endpoint():
         print("❌ Root endpoint failed, this is critical for basic functionality")
         print(f"\n📊 Tests passed: {tester.tests_passed}/{tester.tests_run}")
         return 1
 
-    if not tester.test_status_endpoints():
-        print("❌ Status endpoints failed - template APIs not working")
+    # Test template functionality
+    tester.test_status_endpoints()
+    tester.test_newsletter_subscription()
+    
+    # Test SHOPPING CART CORE functionality
+    print(f"\n🛒 Testing Shopping Cart & Orders API...")
+    tester.test_create_order()
+    tester.test_get_orders()
+    tester.test_get_specific_order()
         
     # Print results
     print("\n" + "=" * 50)
-    print(f"📊 Backend Template Tests: {tester.tests_passed}/{tester.tests_run} passed")
+    print(f"📊 Backend Shopping Cart Tests: {tester.tests_passed}/{tester.tests_run} passed")
     
     if tester.tests_passed == tester.tests_run:
-        print("✅ All backend template APIs working correctly")
+        print("✅ All backend APIs working correctly")
         return 0
     else:
         print(f"⚠️  {tester.tests_run - tester.tests_passed} backend tests failed")

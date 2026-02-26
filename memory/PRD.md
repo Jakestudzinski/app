@@ -1,51 +1,53 @@
 # Red Pepper Labs - PRD
 
 ## Original Problem Statement
-Build a peptide research website called "Red Pepper Labs" modeled after helivexlabs.com. Professional and trustworthy site for research peptide supplies. Must include 21+ age verification with terms agreement before entering. Uses WooCommerce for payment processing.
+Build a peptide research website called "Red Pepper Labs" modeled after helivexlabs.com. Professional and trustworthy site for research peptide supplies with WooCommerce payment processing.
 
 ## What's Been Implemented
 
-### Phase 1-6 (Previous Sessions)
-- Full site: Home, Shop, COA, About, Contact, Terms with age verification
-- 30 products with cart, checkout, newsletter, COAs
-- Admin panel (dashboard, orders, subscribers, messages, email blast, promo codes, abandoned carts)
+### Phase 1-9 (Previous Sessions)
+- Full site: Home, Shop, COA, About, Contact, Terms with 21+ age verification
+- 30 products with images, cart, checkout (seamless WooCommerce redirect), newsletter
+- Admin panel: dashboard, orders, subscribers, messages, email blast, promo codes, abandoned carts
+- Customer accounts with JWT auth, referral system, review system, inventory management
 - SMTP email integration, order tracking, analytics
 
-### Phase 7 - Customer Accounts & Referral System
-- Customer JWT auth (register/login/profile/addresses/orders)
-- WooCommerce referral system (automated, toggleable)
-- Admin referral management
+### Phase 10-11 - Loyalty & UI (February 2026)
+- Loyalty points system with tiered levels (Bronze/Silver/Gold/Platinum)
+- COA client name masking fix
+- Removed "Research Only" badge, added fiery flame animation on "RESEARCH" heading
 
-### Phase 8 - Reviews & Welcome Back
-- Welcome back banner, customer review system, admin review management
-
-### Phase 9 - Product Images & Checkout (February 2026)
-- All 30 products have dedicated individual photos
-- Seamless WooCommerce checkout via REST API at checkout.redpep.shop
-
-### Phase 10 - Loyalty Points System & COA Fix (February 2026)
-- COA Page: Added "Client" column showing pre-masked client names
-- Loyalty Points System with backend, customer account, checkout redemption, admin management
-
-### Phase 11 - Tiered Loyalty & UI Cleanup (February 2026)
-- Removed "Research Only" badge from all product cards and detail modal
-- Fiery flame animation on "RESEARCH" in "RESEARCH PEPTIDES" heading
-- Tiered Loyalty Levels: Bronze (0pts, 1x) -> Silver (500pts, 1.25x) -> Gold (2000pts, 1.5x) -> Platinum (5000pts, 2x)
-
-### Phase 12 - Referral Program Modal (February 2026)
-- Replaced "Shop Now" button with "Referrals" button in header (desktop + mobile)
-- Full referral modal explaining the program:
-  - 4-step process: Get code -> Post on TikTok/Twitter -> Send proof -> Receive 33% off
-  - Social handles: @redpepshop (TikTok), @redpeplabs (Twitter/X)
-  - Shows unique referral code for logged-in users with copy button
-  - Sign-in prompt for non-logged-in users
-  - Rules & Terms: 33% off single vial, cannot combine with other promos, post must be public 7+ days
-- New API endpoint: GET /api/auth/referral-code
+### Phase 12-13 - Referral System Overhaul (February 2026)
+- **Social Media Referral Claims**: Customers submit TikTok/Twitter posts for 33% off single vial
+- **90-Day Cooldown**: Enforced by email AND IP logging — one claim per 90 days
+- **90-Day Referral Contest** (starts 03/01/2026):
+  - Running tally of who generates the most buys from social referrals
+  - Leaderboard in admin panel sorted by referred purchases
+  - Winner gets a free vial of choice (shipping only)
+  - Tally clears every 90 days, yearly winner log preserved
+- **Admin One-Click Winner Code**: Generates WINNER-xxxxx code (100% off, single vial, 1 use)
+- **Admin Claim Management**: Approve/Reject claims, add referred buys, view analytics
+- **Referral Analytics Dashboard**: Total claims, pending, approved, platform breakdown, cycle stats
+- **Updated Referral Modal**: 3-step process, contest explanation, claim submission form, rules
 
 ## Technical Stack
 - Frontend: React 19, Tailwind CSS, Shadcn/UI, Framer Motion, React Router
 - Backend: FastAPI, PyJWT, MongoDB, SMTP (Hostinger)
 - WooCommerce: REST API at checkout.redpep.shop
+
+## Key API Endpoints
+### Social Referral (NEW)
+- POST /api/auth/social-referral-claim (IP + 90-day enforcement)
+- GET /api/auth/social-referral-status
+- GET /api/admin/referral-analytics
+- GET /api/admin/referral-contest (leaderboard)
+- GET /api/admin/referral-contest/winners
+- POST /api/admin/referral-contest/generate-winner-code
+- POST /api/admin/social-referral-claims/{id}/approve|reject|add-buy
+
+## Key DB Collections (NEW)
+- **social_referral_claims**: `{ id, email, ip, platform, postUrl, status, contestCycleId, referredBuys, promoCode, createdAt }`
+- **contest_winners**: `{ id, email, contestCycleId, promoCode, awardedBy, awardedAt, year }`
 
 ## Prioritized Backlog
 ### P1

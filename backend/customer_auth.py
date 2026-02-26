@@ -5,7 +5,9 @@ import uuid
 from datetime import datetime, timezone, timedelta
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
-JWT_SECRET = os.environ.get("JWT_SECRET")
+
+def _get_secret():
+    return os.environ.get("JWT_SECRET")
 
 
 def hash_password(password: str) -> str:

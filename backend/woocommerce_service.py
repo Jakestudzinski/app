@@ -44,14 +44,17 @@ def create_wc_order(order_doc):
     }
 
     line_items = []
+    fee_lines = []
     for item in order_doc.get("items", []):
         qty = item.get("quantity", 1)
-        if item.get("isBulk") and item.get("bulkQty"):
-            qty = item["bulkQty"]
-        line_items.append({
-            "name": f"{item.get('name', '')} {item.get('dosage', '')}".strip(),
-            "quantity": qty,
-            "total": str(round(item.get("price", 0) * item.get("quantity", 1), 2)),
+        item_name = f"{item.get('name', '')} {item.get('dosage', '')}".strip()
+        if qty > 1:
+            item_name = f"{item_name} x{qty}"
+        item_total = round(item.get("price", 0) * item.get("quantity", 1), 2)
+        fee_lines.append({
+            "name": item_name,
+            "total": str(item_total),
+            "tax_status": "none",
         })
 
     # Add shipping as a fee or use shipping lines
@@ -61,7 +64,7 @@ def create_wc_order(order_doc):
         "set_paid": False,
         "billing": billing,
         "shipping": shipping_addr,
-        "line_items": line_items,
+        "fee_lines": fee_lines,
         "shipping_lines": [
             {
                 "method_id": "flat_rate",

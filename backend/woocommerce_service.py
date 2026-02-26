@@ -6,6 +6,19 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+WC_PRODUCT_MAP = {
+    "glp3-10mg": 14, "glp3-20mg": 16, "bpc157-10mg": 18, "motsc-10mg": 20,
+    "tesa-10mg": 22, "5am1q-50mg": 24, "pinealon-10mg": 26, "bpc-tb-combo": 28,
+    "ghkcu-100mg": 30, "bac-water": 32, "glp1-10mg-bulk": 34, "glp2-20mg-bulk": 36,
+    "tb500-10mg-bulk": 38, "igf-1mg-bulk": 40, "cagrilintide-10mg-bulk": 42,
+    "nad-500mg-bulk": 44, "glow70-70mg-bulk": 46, "klow80-80mg-bulk": 48,
+    "aod9604-5mg-bulk": 50, "ipamorelin-5mg-bulk": 52, "ss31-10mg-bulk": 54,
+    "dsip-10mg-bulk": 56, "kpv-10mg-bulk": 58, "epit-10mg-bulk": 60,
+    "pt141-10mg-bulk": 62, "semax-10mg-bulk": 64, "selank-10mg-bulk": 66,
+    "mt2-10mg-bulk": 68, "glutathione-750mcg-bulk": 70, "sermorelin-10mg-bulk": 72,
+}
+
+
 def create_wc_order(order_doc):
     """Create an order on WooCommerce and return the payment URL."""
     wc_url = os.environ.get("WC_STORE_URL")

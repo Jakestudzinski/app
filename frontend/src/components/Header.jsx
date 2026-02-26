@@ -123,15 +123,14 @@ export const Header = () => {
                 )}
               </button>
 
-              <Link to="/shop">
-                <Button 
-                  className="hidden sm:flex items-center gap-2 bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none px-6 h-10 font-semibold tracking-wide btn-glow"
-                  data-testid="shop-btn"
-                >
-                  <FlaskConical className="w-4 h-4" />
-                  Shop Now
-                </Button>
-              </Link>
+              <Button
+                onClick={openReferralModal}
+                className="hidden sm:flex items-center gap-2 bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none px-6 h-10 font-semibold tracking-wide btn-glow"
+                data-testid="referrals-btn"
+              >
+                <Share2 className="w-4 h-4" />
+                Referrals
+              </Button>
 
               {/* Mobile menu button */}
               <button

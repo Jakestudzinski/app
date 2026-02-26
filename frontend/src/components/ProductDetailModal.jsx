@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle } from 'lucide-react';
+import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   Select,
@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog';
+import { getWooCommerceUrl, WOOCOMMERCE_URL } from '../data/products';
 
 export const ProductDetailModal = ({ product, isOpen, onClose }) => {
   const [purchaseMode, setPurchaseMode] = useState('single');
@@ -25,6 +26,7 @@ export const ProductDetailModal = ({ product, isOpen, onClose }) => {
   const isIndividual = product.purchaseType === 'individual';
   const isBulkOnly = product.purchaseType === 'bulk-only';
   const hasBulkPricing = product.bulkPrice !== null;
+  const woocommerceUrl = getWooCommerceUrl(product);
 
   // Calculate price based on selection
   const getDisplayPrice = () => {
@@ -44,6 +46,14 @@ export const ProductDetailModal = ({ product, isOpen, onClose }) => {
       return `${bulkQuantity} units`;
     }
     return '1 unit';
+  };
+
+  const handleBuyNow = () => {
+    if (woocommerceUrl) {
+      window.open(woocommerceUrl, '_blank');
+    } else {
+      window.open(WOOCOMMERCE_URL, '_blank');
+    }
   };
 
   return (
@@ -197,9 +207,20 @@ export const ProductDetailModal = ({ product, isOpen, onClose }) => {
               </div>
             </div>
 
+            {/* Buy Now Button */}
+            <Button
+              onClick={handleBuyNow}
+              className="w-full mt-4 bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 text-base font-bold tracking-wide btn-glow"
+              data-testid="buy-now-btn"
+            >
+              <ShoppingCart className="w-5 h-5 mr-2" />
+              BUY NOW
+              <ExternalLink className="w-4 h-4 ml-2" />
+            </Button>
+
             {/* Note about ordering */}
             <p className="text-xs text-[#52525B] text-center mt-4">
-              Orders are processed through our secure checkout. Contact support@redpep.shop for bulk inquiries.
+              You will be redirected to our secure checkout at redpep.shop
             </p>
           </div>
 

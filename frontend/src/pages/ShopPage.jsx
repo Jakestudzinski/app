@@ -227,6 +227,8 @@ export const ShopPage = () => {
           product={selectedProduct}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
+          relatedProducts={getRelatedProducts(selectedProduct)}
+          onViewRelated={handleViewRelated}
         />
 
         {/* Research disclaimer */}

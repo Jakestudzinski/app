@@ -272,7 +272,9 @@ async def create_order(request: dict):
         await db.orders.insert_one(order_doc)
 
         # Create WooCommerce order and get payment URL
-        wc_result = await asyncio.get_event_loop().run_in_executor(None, create_wc_order, order_doc)
+        wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
+        wc_db_config = wc_settings.get("config") if wc_settings else None
+        wc_result = await asyncio.get_event_loop().run_in_executor(None, create_wc_order, order_doc, wc_db_config)
         payment_url = None
         if wc_result:
             payment_url = wc_result.get("payment_url")

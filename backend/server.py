@@ -914,6 +914,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.on_event("startup")
+async def startup_tasks():
+    # Process pending referral rewards on startup
+    try:
+        issued = await check_and_issue_rewards(db)
+        if issued:
+            logger.info(f"Issued {issued} referral rewards on startup")
+    except Exception as e:
+        logger.error(f"Error processing referral rewards: {e}")
+
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()

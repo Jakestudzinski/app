@@ -14,6 +14,16 @@ import re
 import jwt
 import asyncio
 from email_service import send_order_confirmation, send_tracking_email, send_contact_email, send_blast_email, send_abandoned_cart_email
+from customer_auth import (
+    register_customer, login_customer, get_customer_profile,
+    update_customer_profile, get_customer_orders,
+    add_customer_address, delete_customer_address, decode_customer_token,
+)
+from referral_service import (
+    create_referral, track_referral_purchase, process_wc_webhook,
+    check_and_issue_rewards, send_referral_email,
+    send_referral_program_notification, verify_wc_webhook_signature,
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')

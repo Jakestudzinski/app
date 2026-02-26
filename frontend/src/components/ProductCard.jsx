@@ -146,25 +146,34 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false 
           >
             Details
           </Button>
-          <Button 
-            onClick={handleQuickAdd}
-            disabled={addedToCart}
-            className={`flex-1 rounded-none h-10 text-sm font-semibold transition-all ${
-              addedToCart 
-                ? 'bg-[#34C759] hover:bg-[#34C759] text-white' 
-                : 'bg-[#FF3B30] hover:bg-[#D62F24] text-white'
-            }`}
-            data-testid={`add-cart-${product.id}`}
-          >
-            {addedToCart ? (
-              <Check className="w-4 h-4" />
-            ) : (
-              <>
-                <ShoppingCart className="w-4 h-4 mr-1" />
-                Add
-              </>
-            )}
-          </Button>
+          {outOfStock ? (
+            <Button 
+              disabled
+              className="flex-1 rounded-none h-10 text-sm font-semibold bg-[#333] text-[#666] cursor-not-allowed"
+            >
+              Unavailable
+            </Button>
+          ) : (
+            <Button 
+              onClick={handleQuickAdd}
+              disabled={addedToCart}
+              className={`flex-1 rounded-none h-10 text-sm font-semibold transition-all ${
+                addedToCart 
+                  ? 'bg-[#34C759] hover:bg-[#34C759] text-white' 
+                  : 'bg-[#FF3B30] hover:bg-[#D62F24] text-white'
+              }`}
+              data-testid={`add-cart-${product.id}`}
+            >
+              {addedToCart ? (
+                <Check className="w-4 h-4" />
+              ) : (
+                <>
+                  <ShoppingCart className="w-4 h-4 mr-1" />
+                  Add
+                </>
+              )}
+            </Button>
+          )}
         </div>
 
         {/* COA indicator */}

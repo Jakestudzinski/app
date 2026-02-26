@@ -1,0 +1,172 @@
+<analysis>**original_problem_statement**: The user wants to build a professional and trustworthy peptide website named Red Pepper Labs, modeled after .
+
+**PRODUCT REQUIREMENTS:**
+1.  **Age/Use Verification**: A modal on entry for age (21+) and research-only purpose agreement.
+2.  **Branding**: Use a specific logo and banner with a fiery theme.
+3.  **Core Pages**: Home, Shop, About, Certificate of Authenticity (COA), Contact, and Terms.
+4.  **Products**: Display products with individual/bulk pricing and details in a modal. Each product must have a unique, cropped image.
+5.  **COA Page**: Mask client names, display COA images, and provide a support email for missing COAs.
+6.  **Shopping Cart & Checkout**: Full on-site cart and checkout for shipping info, with a flat 5 shipping rate. Payment is redirected to an external WooCommerce store.
+7.  **Newsletter**: A signup form to collect and store emails.
+8.  **Admin Panel**: A secure admin area () for:
+    *   Viewing dashboards with sales analytics (top products, revenue).
+    *   Managing orders (view details, update status, add tracking numbers).
+    *   Viewing lists of newsletter subscribers and contact form messages.
+    *   Sending email blasts to subscribers.
+    *   Managing promo codes and email templates.
+    *   Viewing abandoned carts.
+9.  **Automated Emails**: System should automatically send emails for order confirmation, shipping updates, contact form replies, and abandoned cart reminders.
+10. **Customer Accounts**: Users should be able to register, log in, and manage their accounts.
+11. **WooCommerce Referral System**:
+    *   An automated referral program that can be toggled on/off.
+    *   Post-purchase, customers receive a unique referral link via email to share on social media.
+    *   If a referral leads to a new purchase, the original customer (referrer) receives a 33% discount code for a single vial after a 7-day verification delay.
+    *   The system must be 100% automated using WooCommerce webhooks.
+
+**User's preferred language**: English
+
+**what currently exists?**
+A full-stack React/FastAPI application is in place. The frontend includes all core pages, a complete shopping cart and checkout flow, product detail modals, and advanced features like Recently Viewed and Related Products. The backend features a comprehensive, JWT-protected admin panel with dashboards, analytics, order management, promo code creation, and an email blast system. The application is integrated with an SMTP provider for automated emails (order confirmations, tracking, abandoned carts). The foundation for the customer account and WooCommerce referral system has been laid on the backend, but it's incomplete and has a known bug.
+
+**Last working item**:
+The agent was in the middle of a large, multi-feature implementation: building a customer account system and integrating a complex WooCommerce-based referral program.
+
+-   **Last item agent was working**: Debugging the newly created customer authentication endpoint. The agent discovered that the customer login was failing because the  was being read as  in the  module. This happens because the module is imported before  is called in , so the environment variable isn't available at import time.
+-   **Status**: IN PROGRESS
+-   **Agent Testing Done**: N
+-   **Which testing method agent to use?**: testing_agent_v3_fork. This is a large and complex feature touching auth, backend services, and multiple frontend pages. A comprehensive test is required after the implementation is complete.
+-   **User Testing Done**: N
+
+**All Pending/In progress Issue list**:
+-   **Issue 1: (P0)** Customer login is broken due to a JWT secret loading error.
+
+**Issues Detail**:
+-   **Issue 1: Customer login is broken**
+    -   **Attempted fixes**: The agent correctly identified the root cause:  in  is read at module import time, before  has a chance to load the  file.
+    -   **Next debug checklist**:
+        1.  Open .
+        2.  Modify the file to read  from  *inside* the functions that need it (, ), rather than at the top level of the module. This will delay reading the variable until after it has been loaded by the main server application.
+        3.  Restart the backend service.
+        4.  Retry the  command to test the  endpoint to confirm the fix.
+    -   **Why fix this issue and what will be achieved with the fix?** This is a critical blocker. The entire customer account system and the subsequent referral program cannot function without a working login.
+    -   **Status**: IN PROGRESS
+    -   **Is recurring issue?** N
+    -   **Should Test frontend/backend/both after fix?** Backend
+    -   **Blocked on other issue**: None. This is the primary blocker.
+
+**In progress Task List**:
+-   **Task 1: (P0) Complete Customer Accounts and WooCommerce Referral System**
+    -   **Where to resume**: After fixing the JWT bug (Issue 1), the agent needs to build the frontend for the customer-facing and admin-facing features.
+        1.  Create new frontend pages: , , .
+        2.  Create the admin referral management page: .
+        3.  Update  to include the new public and admin routes.
+        4.  Update  to display Login/Register/Account links conditionally.
+        5.  Update  to add a link to the new Referral System page in the sidebar.
+        6.  Update  to add the toggle setting for the referral system and the ability to notify the mailing list.
+    -   **What will be achieved with this?** This will deliver the full customer account system and the automated WooCommerce referral program as requested by the user.
+    -   **Status**: IN PROGRESS
+    -   **Should Test frontend/backend/both after fix?** Both
+    -   **Blocked on something**: Issue 1: Customer login is broken.
+
+**Upcoming and Future Tasks**
+-   None. The current task is very large. After completion, the agent should seek user confirmation and ask for the next set of priorities.
+
+**Completed work in this session**
+-   **Initial Bug Fixes**:
+    -   Implemented individual product images using a CSS background-sprite technique.
+    -   Verified COA client name masking was working correctly.
+    -   Corrected the support email address () across the application.
+-   **Feature Enhancements**:
+    -   Added Recently Viewed and Related Products sections to the shop.
+    -   Fixed the z-index issue on the age verification dropdown.
+-   **Admin Panel & Email Automation**:
+    -   Built a complete, secure admin panel with JWT authentication.
+    -   Implemented a full suite of automated emails (order confirmation, tracking, contact form) using an SMTP service.
+    -   Added advanced admin features: sales analytics, email blast tool, promo code management, and abandoned cart recovery with automated reminders.
+-   **User-Facing Features**:
+    -   Updated the browser tab title and favicon.
+    -   Added a public Track Order page.
+    -   Integrated promo code functionality into the checkout page.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+-   **Frontend**: React, Tailwind CSS, Shadcn UI, React Router
+-   **Backend**: FastAPI (Python), PyJWT for authentication
+-   **Database**: MongoDB
+-   **Authentication**: Separate JWT-based systems for Admin and Customers.
+-   **Email**: SMTP integration for transactional emails and marketing blasts.
+-   **Background Jobs**:  used for periodic tasks (e.g., referral reward processing, abandoned cart reminders).
+-   **3rd Party Integration**: WooCommerce REST API for webhook processing and coupon creation.
+
+**key DB schema**
+-   **newsletter_subscribers**: 
+-   **orders**: 
+-   **contact_messages**: 
+-   **promo_codes**: 
+-   **abandoned_carts**: 
+-   **users**:  (for customers)
+-   **referrals**: 
+-   **rewards**: 
+
+**changes in tech stack**
+-   Added  Python library for API interaction.
+-   Added  for running background tasks.
+
+**All files of reference**
+-   **/app/backend/server.py**: Heavily modified to include new endpoints for customer auth, referrals, webhooks, and background task scheduling.
+-   **/app/backend/customer_auth.py**: Newly created file for customer registration/login logic. **Contains the blocking bug.**
+-   **/app/backend/referral_service.py**: Newly created file to manage referral logic.
+-   **/app/backend/woocommerce_service.py**: Newly created file for WooCommerce API interactions.
+-   **/app/backend/.env**: Updated with  and WooCommerce API keys. **A restart is required after changes.**
+-   Files to be created/modified on the frontend:
+    -   , , , 
+    -   , , 
+
+**Critical Info for New Agent**
+-   You are resuming a large, multi-part feature implementation. The highest priority is to fix the customer login bug in .
+-   The bug is due to the  being read at import time before it's loaded from . Move the  call inside the functions that use the secret.
+-   After fixing the backend auth, proceed to build the entire frontend for customer accounts and the admin referral management page. The backend structure is mostly in place but has not been fully tested.
+-   The referral system's logic is complex: it involves creating referrals on order, listening for WooCommerce webhooks for new customer purchases, and running a scheduled job to issue rewards after a 7-day delay.
+-   The user has provided WooCommerce API keys, which are in .
+
+**documents and test reports created in this job**
+-   
+-   Multiple test reports in  from previous features.
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **User (LATEST):** Requested customer accounts and a complex, automated WooCommerce referral system.
+2.  **User:** Provided WooCommerce API keys and asked for the referral feature to be toggleable.
+3.  **User:** Requested an abandoned cart recovery feature.
+4.  **User:** Requested an email blast feature.
+5.  **User:** Requested several admin panel enhancements (analytics, promo codes, etc.) and a public order tracking page.
+6.  **User:** Provided admin credentials and SMTP details.
+7.  **User:** Confirmed Hostinger for email and provided an incorrect support email, later corrected.
+8.  **User:** Asked for the browser tab title/icon to be fixed, contact form to send emails, and a full admin panel to be built.
+9.  **User:** Requested Recently Viewed and Related Products features and reported the age dropdown bug.
+10. **User:** Reported three initial bugs: non-individual product images, incorrect COA masking, and wrong support email.
+
+**Project Health Check:**
+-   **Broken**:
+    -   Customer login/registration is non-functional due to the backend  loading bug.
+    -   The customer account and referral system features are incomplete.
+-   **Mocked**:
+    -   The final payment step remains a redirect to an external WooCommerce site. This is the intended behavior.
+
+**3rd Party Integrations**
+-   **WooCommerce**: Used for payment redirect and now being integrated via REST API for an automated referral program.  and  keys are provided.
+-   **SMTP (Hostinger)**: Used for all outgoing application emails. Credentials are in .
+
+**Testing status**
+-   **Testing agent used after significant changes**: YES. The agent has consistently used  after every major feature implementation, ensuring high-quality, regression-tested code.
+-   **Troubleshoot agent used after agent stuck in loop**: NO
+-   **Test files created**: None. Testing has been done via the testing agent.
+-   **Known regressions**: None.
+
+**Credentials to test flow:**
+-   **Admin**:  / 
+-   **WooCommerce API**: Keys are in .
+
+**What agent forgot to execute**
+-   The agent was in the middle of implementing the customer account and referral system. It correctly identified a bug preventing customer login but had not yet applied the fix. The entire frontend for this large feature set remains to be built.</analysis>

@@ -1167,7 +1167,13 @@ async def award_loyalty_points(email: str, order_id: str, order_total: float):
     config = await get_loyalty_settings()
     if not config.get("enabled", True):
         return 0
-    points = int(order_total * config.get("pointsPerDollar", 1.0))
+    # Get customer's lifetime earned points to determine tier
+    customer = await db.customers.find_one({"email": email}, {"_id": 0})
+    lifetime = customer.get("lifetimePoints", customer.get("loyaltyPoints", 0)) if customer else 0
+    tier = get_customer_tier(lifetime, config.get("tiers", DEFAULT_TIERS))
+    multiplier = tier.get("multiplier", 1.0)
+    base_points = int(order_total * config.get("pointsPerDollar", 1.0))
+    points = int(base_points * multiplier)
     if points <= 0:
         return 0
     tx = {
@@ -1176,11 +1182,11 @@ async def award_loyalty_points(email: str, order_id: str, order_total: float):
         "type": "earn",
         "points": points,
         "orderId": order_id,
-        "note": f"Earned from order {order_id}",
+        "note": f"Earned from order {order_id} ({tier['name']} {multiplier}x)",
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }
     await db.loyalty_transactions.insert_one(tx)
-    await db.customers.update_one({"email": email}, {"$inc": {"loyaltyPoints": points}})
+    await db.customers.update_one({"email": email}, {"$inc": {"loyaltyPoints": points, "lifetimePoints": points}})
     return points
 
 

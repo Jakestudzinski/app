@@ -113,7 +113,7 @@ export const AboutPage = () => {
                 uncompromising standards.
               </p>
               <p className="text-[#A1A1AA] mb-8 leading-relaxed">
-                Every product we offer undergoes rigorous third-party testing to ensure 
+                Every product we offer undergoes rigorous testing to ensure 
                 99%+ purity. We provide complete transparency through batch-specific 
                 Certificates of Analysis, giving researchers the confidence they need 
                 to pursue groundbreaking work.

@@ -1500,7 +1500,15 @@ async def admin_adjust_loyalty(body: LoyaltyAdjustRequest, username: str = Depen
     await db.loyalty_transactions.insert_one(tx)
     await db.customers.update_one({"email": body.email.lower()}, {"$inc": {"loyaltyPoints": body.points}})
     updated = await db.customers.find_one({"email": body.email.lower()}, {"_id": 0, "passwordHash": 0})
-    return {"success": True, "newBalance": updated.get("loyaltyPoints", 0)}
+    new_balance = updated.get("loyaltyPoints", 0)
+
+    # Send email notification
+    action = "added to" if body.points > 0 else "deducted from"
+    abs_points = abs(body.points)
+    note = body.note or f"Adjusted by admin"
+    _send_loyalty_adjustment_email(body.email.lower(), abs_points, action, new_balance, note)
+
+    return {"success": True, "newBalance": new_balance}
 
 
 @api_router.get("/referral-leaderboard")

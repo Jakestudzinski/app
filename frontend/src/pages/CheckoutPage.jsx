@@ -691,9 +691,18 @@ export const CheckoutPage = () => {
                     <span className="text-white">${getSubtotal().toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-[#A1A1AA]">Shipping (Flat Rate)</span>
-                    <span className="text-white">${SHIPPING_RATE.toFixed(2)}</span>
+                    <span className="text-[#A1A1AA]">Shipping</span>
+                    {getShipping() === 0 ? (
+                      <span className="text-[#34C759] font-semibold">FREE</span>
+                    ) : (
+                      <span className="text-white">${getShipping().toFixed(2)}</span>
+                    )}
                   </div>
+                  {getSubtotal() < FREE_SHIPPING_THRESHOLD && (
+                    <p className="text-xs text-[#FF9500] mt-1" data-testid="free-shipping-hint">
+                      Add ${(FREE_SHIPPING_THRESHOLD - getSubtotal()).toFixed(0)} more for free shipping!
+                    </p>
+                  )}
                   {promoResult && (
                     <div className="flex justify-between text-sm">
                       <span className="text-[#34C759]">Promo Discount</span>

@@ -138,6 +138,10 @@ export const ShopPage = () => {
             Browse our selection of ultra-pure research compounds. All products are intended 
             strictly for in-vitro laboratory research only.
           </p>
+          <div className="mt-4 inline-flex items-center gap-2 bg-[#34C759]/10 border border-[#34C759]/30 px-4 py-2" data-testid="free-shipping-banner">
+            <Truck className="w-4 h-4 text-[#34C759]" />
+            <span className="text-sm font-bold text-[#34C759]">FREE SHIPPING on orders over $200</span>
+          </div>
         </motion.div>
 
         {/* Filters bar */}

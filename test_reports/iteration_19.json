@@ -1,0 +1,183 @@
+{
+  "summary": "Iteration 19: Verified all features - 1) Shop page shows no bulk badges/filter (individual-only), 2) Product cards display single 'Price' label with dollar amount only, 3) Product detail modal has no bulk toggle buttons or quantity selector - shows single unit price, 4) POST /api/orders correctly creates orders and returns paymentUrl (shippingAddress key fix confirmed), 5) All 8 COA image mappings verified correct (swapped images), 6) Epitalon 50mg (id 17) successfully removed from COA data, 7) Client names correctly masked in COA table. All 14 backend tests passed.",
+
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+
+  "passed_tests": [
+    {
+      "feature": "Shop Page - Individual Only Products",
+      "tests": [
+        "No 'BULK ONLY' badges visible on shop page",
+        "No bulk/individual filter dropdown exists",
+        "No 'From $' or 'Bulk Price' labels - only single prices shown",
+        "30 'Price' labels displayed on product cards"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Product Detail Modal - Individual Only",
+      "tests": [
+        "No 'Single Unit / Bulk Order' toggle buttons",
+        "No bulk quantity selector in modal",
+        "'Purchase' section shows single unit price only",
+        "'1 unit' price display confirmed"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Products.js - getAllProducts() Individual Only",
+      "tests": [
+        "All 30 products have purchaseType='individual'",
+        "Former bulk-only products now have singlePrice calculated",
+        "Sample: GLP-1 10mg bulk now has singlePrice: 30"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "POST /api/orders - Payment URL",
+      "tests": [
+        "Order creation returns 200 status",
+        "Response includes success=true and orderId starting with 'RPL-'",
+        "Response includes paymentUrl key (WC integration)",
+        "shippingAddress correctly saved in database"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "COA Image Swaps - All 8 Verified",
+      "tests": [
+        "id 5 (MOTS-C 10mg) -> coa5.jfif ✓",
+        "id 6 (Melanotan 2 10mg) -> coa4.jfif ✓",
+        "id 8 (Semaglutide 10mg) -> coa2.jfif ✓",
+        "id 9 (GLP-3 Retatrutide 20mg) -> coa1.jfif ✓",
+        "id 10 (Tesamorelin 10mg) -> coa10.jfif ✓",
+        "id 14 (GLP-3 10mg) -> coa6.jfif ✓",
+        "id 3 (GHK-Cu 100mg) -> coa18.jfif ✓",
+        "id 4 (BPC-157 10mg) -> coa19.jfif ✓"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Epitalon 50mg Removed",
+      "tests": [
+        "No coa-row-17 data-testid found on COA page",
+        "No 'Epitalon 50mg' text found on COA page",
+        "id 17 not present in coa.js data array"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "COA Client Name Masking",
+      "tests": [
+        "MOTS-C 10mg client masked as 'b***k'",
+        "Melanotan 2 10mg client masked as 'b***k'",
+        "GHK-Cu 100mg client masked as 'L****e'",
+        "maskName() function correctly masks first+asterisks+last"
+      ],
+      "result": "PASS"
+    },
+    {
+      "feature": "Backend API Tests (14 passed)",
+      "tests": [
+        "GET /api/ root endpoint",
+        "GET /api/stock returns product stock status",
+        "GET /api/pricing returns pricing overrides",
+        "POST /api/orders creates order with paymentUrl",
+        "GET /api/orders/{id} retrieves created order",
+        "POST /api/orders handles invalid promo gracefully",
+        "POST /api/orders/lookup returns 404 for non-existent",
+        "POST /api/admin/login with valid credentials",
+        "POST /api/admin/login rejects invalid credentials",
+        "GET /api/admin/verify validates token",
+        "POST /api/promo-codes/validate rejects invalid codes",
+        "POST /api/newsletter/subscribe accepts valid emails",
+        "POST /api/newsletter/subscribe rejects invalid emails",
+        "POST /api/contact submits form successfully"
+      ],
+      "result": "PASS"
+    }
+  ],
+
+  "test_report_links": [
+    "/app/backend/tests/test_iter19_features.py",
+    "/app/test_reports/pytest/pytest_results_iter19.xml"
+  ],
+
+  "action_items": [],
+
+  "critical_code_review_comments": [
+    "server.py line 398: shippingAddress key fix - now uses request.get('shippingAddress') || request.get('shipping') for backward compatibility",
+    "products.js getAllProducts(): Former bulk-only products converted to individual with singlePrice = bulkPrice/bulkQty",
+    "coa.js: All 8 image URL swaps correctly implemented",
+    "coa.js: Epitalon 50mg (id 17) completely removed",
+    "ProductCard.jsx: Simplified to show single 'Price' label only",
+    "ProductDetailModal.jsx: Removed bulk toggle buttons and bulk quantity selector",
+    "ShopPage.jsx: Removed bulk/individual filter dropdown"
+  ],
+
+  "updated_files": [
+    "/app/backend/tests/test_iter19_features.py"
+  ],
+
+  "success_rate": {
+    "backend": "100% (14/14 tests passed)",
+    "frontend": "100% (all features verified via Playwright)"
+  },
+
+  "test_credentials": {
+    "admin_login": "admin / Peptiderichgang",
+    "age_bypass": "localStorage.setItem('redpep_age_verified', 'true')"
+  },
+
+  "seed_data_creation": "Created test orders with TEST_ prefix for order creation verification",
+
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "list": []
+  },
+
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+
+  "context_for_next_testing_agent": "Iteration 19 verified: 1) Shop page is individual-only with no bulk badges or filters; 2) ProductCard shows single 'Price' label; 3) ProductDetailModal has 'Purchase' section with '1 unit' price only; 4) POST /api/orders returns paymentUrl from WooCommerce integration; 5) COA data corrected - 8 image URL swaps (ids 3,4,5,6,8,9,10,14) and Epitalon 50mg (id 17) removed; 6) Client names masked in COA table using maskName() function. All changes confirmed working in production URL.",
+
+  "verified_api_responses": {
+    "order_creation": {
+      "endpoint": "POST /api/orders",
+      "response_fields": ["success", "orderId", "paymentUrl", "discount", "total"],
+      "example": {"success": true, "orderId": "RPL-XXXXXXXX", "paymentUrl": "https://..."}
+    },
+    "order_retrieval": {
+      "endpoint": "GET /api/orders/{orderId}",
+      "response_fields": ["orderId", "customer", "shippingAddress", "items", "total", "status"]
+    }
+  },
+
+  "coa_image_mapping_verified": {
+    "id_5_MOTSC_10mg": "coa5.jfif",
+    "id_6_Melanotan2_10mg": "coa4.jfif",
+    "id_8_Semaglutide_10mg": "coa2.jfif",
+    "id_9_GLP3_Retatrutide_20mg": "coa1.jfif",
+    "id_10_Tesamorelin_10mg": "coa10.jfif",
+    "id_14_GLP3_10mg": "coa6.jfif",
+    "id_3_GHKCu_100mg": "coa18.jfif",
+    "id_4_BPC157_10mg": "coa19.jfif"
+  },
+
+  "screenshots_taken": [
+    ".screenshots/iter19_shop_page.png - Shop page showing individual prices only",
+    ".screenshots/iter19_product_modal.png - Product modal with single unit purchase",
+    ".screenshots/iter19_coa_page.png - COA page with masked client names",
+    ".screenshots/iter19_coa_modal.png - MOTS-C COA certificate (coa5)",
+    ".screenshots/iter19_coa_page_scrolled.png - COA table showing multiple entries"
+  ]
+}

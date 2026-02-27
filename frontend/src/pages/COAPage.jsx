@@ -153,7 +153,7 @@ export const COAPage = () => {
                       {coa.product}
                     </TableCell>
                     <TableCell className="text-[#A1A1AA] text-sm" data-testid={`coa-client-${coa.id}`}>
-                      {coa.clientName || 'N/A'}
+                      {maskName(coa.clientName) || 'N/A'}
                     </TableCell>
                     <TableCell className="text-[#A1A1AA] font-mono text-sm">
                       {coa.batchNumber}

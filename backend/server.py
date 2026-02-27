@@ -1891,6 +1891,34 @@ def _send_contest_winner_email(email: str, points: int):
     return _send_email(email, "You Won $200 in Reward Points! - Red Pepper Labs Referral Contest", html)
 
 
+def _send_loyalty_adjustment_email(email: str, points: int, action: str, new_balance: int, note: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF9500,#FFD700);padding:4px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
+            <h1 style="color:#FF9500;font-size:22px;margin:0 0 8px;">Loyalty Points Update</h1>
+            <p style="color:#A1A1AA;font-size:14px;margin:0 0 20px;">
+                <strong style="color:#fff;">{points:,} points</strong> have been {action} your account.
+            </p>
+            <div style="background:#111;border:1px solid #FF9500;padding:20px;margin-bottom:20px;text-align:center;">
+                <p style="color:#FF9500;font-size:10px;letter-spacing:2px;margin:0 0 6px;">YOUR NEW BALANCE</p>
+                <p style="color:#FFD700;font-size:36px;font-weight:bold;margin:0;">{new_balance:,} pts</p>
+            </div>
+            {f'<p style="color:#52525B;font-size:12px;margin:0 0 16px;">Reason: {note}</p>' if note else ''}
+            <p style="color:#A1A1AA;font-size:13px;">
+                Redeem your points at checkout to save on your next order!
+            </p>
+            <p style="color:#52525B;font-size:11px;text-align:center;margin-top:24px;">
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, _send_email, email, "Loyalty Points Update - Red Pepper Labs", html)
+
+
 # Include router
 app.include_router(api_router)
 

@@ -244,6 +244,7 @@ async def admin_update_pricing(product_id: str, body: dict, username: str = Depe
         "singlePrice": body.get("singlePrice"),
         "bulkPrice": body.get("bulkPrice"),
         "onSale": body.get("onSale", False),
+        "displayName": body.get("displayName"),
         "updatedAt": datetime.now(timezone.utc).isoformat(),
         "updatedBy": username,
     }
@@ -258,12 +259,13 @@ async def admin_update_pricing(product_id: str, body: dict, username: str = Depe
 @api_router.post("/admin/stock/{product_id}")
 async def admin_toggle_stock(product_id: str, body: dict, username: str = Depends(verify_token)):
     in_stock = body.get("inStock", True)
+    low_stock = body.get("lowStock", False)
     await db.product_stock.update_one(
         {"productId": product_id},
-        {"$set": {"inStock": in_stock, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        {"$set": {"inStock": in_stock, "lowStock": low_stock, "updatedAt": datetime.now(timezone.utc).isoformat()}},
         upsert=True,
     )
-    return {"success": True, "productId": product_id, "inStock": in_stock}
+    return {"success": True, "productId": product_id, "inStock": in_stock, "lowStock": low_stock}
 
 
 @api_router.post("/newsletter/subscribe", response_model=NewsletterResponse)

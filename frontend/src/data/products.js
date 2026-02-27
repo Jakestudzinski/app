@@ -117,6 +117,7 @@ export const individualProducts = [
     description: 'A copper-binding tripeptide for regeneration. Trials demonstrate increased collagen production (up to 70%), improved wound healing, reduced wrinkles, and anti-inflammatory effects in skin aging models.',
     form: 'Lyophilized',
     woocommerceSlug: 'ghk-cu',
+    dateAdded: '2026-02-10',
   },
   {
     id: 'bac-water',

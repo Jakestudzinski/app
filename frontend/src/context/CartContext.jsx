@@ -102,7 +102,8 @@ export const CartProvider = ({ children }) => {
   };
 
   const getShipping = () => {
-    return items.length > 0 ? SHIPPING_RATE : 0;
+    if (items.length === 0) return 0;
+    return getSubtotal() >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_RATE;
   };
 
   const getTotal = () => {

@@ -470,7 +470,7 @@ async def create_order(request: dict):
             "shippingAddress": request.get("shippingAddress") or request.get("shipping") or {},
             "items": request.get("items"),
             "subtotal": subtotal,
-            "shippingCost": 15,
+            "shippingCost": 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15,
             "discount": round(discount, 2),
             "promoCode": promo_code.upper() if promo_code and discount > 0 else None,
             "referralUsed": request.get("referralCode"),

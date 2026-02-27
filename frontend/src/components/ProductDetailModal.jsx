@@ -3,6 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink, Check } from 'lucide-react';
 import { Button } from './ui/button';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -13,23 +20,47 @@ import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
 export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts = [], onViewRelated, outOfStock = false, priceOverride }) => {
+  const [purchaseMode, setPurchaseMode] = useState('single');
+  const [bulkQuantity, setBulkQuantity] = useState('10');
   const [addedToCart, setAddedToCart] = useState(false);
   
   const { addToCart, setIsCartOpen } = useCart();
 
   if (!product) return null;
 
+  const isBulkOnly = product.purchaseType === 'bulk-only';
+  const hasBulkPricing = product.bulkPrice !== null;
   const onSale = priceOverride?.onSale || false;
   const activeSingle = priceOverride?.singlePrice ?? product.singlePrice;
+  const activeBulk = priceOverride?.bulkPrice ?? product.bulkPrice;
   const singleDown = priceOverride?.singlePrice != null && priceOverride.singlePrice < product.singlePrice;
+  const bulkDown = priceOverride?.bulkPrice != null && priceOverride.bulkPrice < product.bulkPrice;
   const singlePct = singleDown ? Math.round((1 - activeSingle / product.singlePrice) * 100) : 0;
+  const bulkPct = bulkDown ? Math.round((1 - activeBulk / product.bulkPrice) * 100) : 0;
+
+  const getDisplayPrice = () => {
+    if (isBulkOnly || purchaseMode === 'bulk') {
+      return activeBulk * (parseInt(bulkQuantity) / 10);
+    }
+    return activeSingle;
+  };
+
+  const getOriginalPrice = () => {
+    if (isBulkOnly || purchaseMode === 'bulk') {
+      return product.bulkPrice * (parseInt(bulkQuantity) / 10);
+    }
+    return product.singlePrice;
+  };
+
+  const getQuantityDisplay = () => {
+    if (isBulkOnly || purchaseMode === 'bulk') return `${bulkQuantity} units`;
+    return '1 unit';
+  };
 
   const handleAddToCart = () => {
-    addToCart({
-      ...product,
-      image: getProductImage(product.id).url
-    }, 1, false, 1);
-    
+    const isBulk = isBulkOnly || purchaseMode === 'bulk';
+    const qty = isBulk ? parseInt(bulkQuantity) : 1;
+    addToCart({ ...product, image: getProductImage(product.id).url }, 1, isBulk, qty);
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
   };

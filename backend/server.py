@@ -215,7 +215,7 @@ async def admin_set_wc_config(body: dict, username: str = Depends(verify_token))
 @api_router.get("/stock")
 async def get_stock_status():
     items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
-    return {item["productId"]: item["inStock"] for item in items}
+    return {item["productId"]: {"inStock": item["inStock"], "lowStock": item.get("lowStock", False)} for item in items}
 
 
 @api_router.get("/pricing")

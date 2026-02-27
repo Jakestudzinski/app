@@ -50,6 +50,11 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
           <span className="bg-[#1C1C1E] border border-white/10 px-2 py-1 text-[10px] font-semibold text-[#34C759]">
             99%+ PURE
           </span>
+          {isBulkOnly && (
+            <span className="bg-[#FF6B00] px-2 py-1 text-[10px] font-bold text-white tracking-wider">
+              BULK ONLY
+            </span>
+          )}
           {isNew && (
             <span className="bg-[#007AFF] px-2 py-1 text-[10px] font-bold text-white tracking-wider">
               NEW
@@ -65,9 +70,9 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
               LOW STOCK
             </span>
           )}
-          {onSale && singleDown && (
+          {onSale && showPct && (
             <span className="bg-[#FFD700] px-2 py-1 text-[10px] font-black text-black tracking-wider" data-testid={`sale-badge-${product.id}`}>
-              SALE -{singlePct}%
+              SALE {singleDown ? `-${singlePct}%` : `-${bulkPct}%`}
             </span>
           )}
         </div>

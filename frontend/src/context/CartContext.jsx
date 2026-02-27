@@ -126,7 +126,8 @@ export const CartProvider = ({ children }) => {
     getItemCount,
     isCartOpen,
     setIsCartOpen,
-    SHIPPING_RATE
+    SHIPPING_RATE,
+    FREE_SHIPPING_THRESHOLD
   };
 
   return (

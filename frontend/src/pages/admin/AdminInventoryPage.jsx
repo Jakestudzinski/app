@@ -252,58 +252,72 @@ export default function AdminInventoryPage() {
 
                 {/* Edit Row */}
                 {isEditing && (
-                  <div className="bg-[#111] border border-white/10 border-t-0 px-4 py-3 grid grid-cols-12 gap-3 items-center" data-testid={`edit-form-${product.id}`}>
-                    <div className="col-span-3 text-xs text-[#A1A1AA]">
-                      Base: ${product.singlePrice || '—'} / ${product.bulkPrice || '—'}
+                  <div className="bg-[#111] border border-white/10 border-t-0 px-4 py-3 space-y-3" data-testid={`edit-form-${product.id}`}>
+                    {/* Display Name */}
+                    <div className="flex items-center gap-3">
+                      <label className="text-[10px] text-[#52525B] uppercase tracking-wider w-24 flex-shrink-0">Display Name</label>
+                      <Input
+                        value={editForm.displayName || ''}
+                        onChange={e => setEditForm(f => ({ ...f, displayName: e.target.value }))}
+                        className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs flex-1"
+                        placeholder={product.name}
+                        data-testid={`input-name-${product.id}`}
+                      />
                     </div>
-                    <div className="col-span-1"></div>
-                    <div className="col-span-2">
-                      {product.singlePrice != null && (
-                        <Input
-                          type="number"
-                          step="1"
-                          value={editForm.singlePrice ?? ''}
-                          onChange={e => setEditForm(f => ({ ...f, singlePrice: parseFloat(e.target.value) || null }))}
-                          className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
-                          placeholder="Single $"
-                          data-testid={`input-single-${product.id}`}
-                        />
-                      )}
-                    </div>
-                    <div className="col-span-2">
-                      {product.bulkPrice != null && (
-                        <Input
-                          type="number"
-                          step="1"
-                          value={editForm.bulkPrice ?? ''}
-                          onChange={e => setEditForm(f => ({ ...f, bulkPrice: parseFloat(e.target.value) || null }))}
-                          className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
-                          placeholder="Bulk $"
-                          data-testid={`input-bulk-${product.id}`}
-                        />
-                      )}
-                    </div>
-                    <div className="col-span-1 text-center">
-                      <label className="flex items-center justify-center gap-1 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={editForm.onSale}
-                          onChange={e => setEditForm(f => ({ ...f, onSale: e.target.checked }))}
-                          className="w-4 h-4 accent-[#FFD700]"
-                          data-testid={`sale-toggle-${product.id}`}
-                        />
-                      </label>
-                    </div>
-                    <div className="col-span-1"></div>
-                    <div className="col-span-2">
-                      <Button
-                        size="sm"
-                        onClick={() => savePrice(product.id)}
-                        className="bg-[#34C759] hover:bg-[#2da84c] text-white rounded-none h-7 text-[10px] w-full"
-                        data-testid={`save-price-${product.id}`}
-                      >
-                        Save
-                      </Button>
+                    {/* Pricing */}
+                    <div className="grid grid-cols-12 gap-3 items-center">
+                      <div className="col-span-3 text-xs text-[#A1A1AA]">
+                        Base: ${product.singlePrice || '—'} / ${product.bulkPrice || '—'}
+                      </div>
+                      <div className="col-span-1"></div>
+                      <div className="col-span-2">
+                        {product.singlePrice != null && (
+                          <Input
+                            type="number"
+                            step="1"
+                            value={editForm.singlePrice ?? ''}
+                            onChange={e => setEditForm(f => ({ ...f, singlePrice: parseFloat(e.target.value) || null }))}
+                            className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
+                            placeholder="Single $"
+                            data-testid={`input-single-${product.id}`}
+                          />
+                        )}
+                      </div>
+                      <div className="col-span-2">
+                        {product.bulkPrice != null && (
+                          <Input
+                            type="number"
+                            step="1"
+                            value={editForm.bulkPrice ?? ''}
+                            onChange={e => setEditForm(f => ({ ...f, bulkPrice: parseFloat(e.target.value) || null }))}
+                            className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
+                            placeholder="Bulk $"
+                            data-testid={`input-bulk-${product.id}`}
+                          />
+                        )}
+                      </div>
+                      <div className="col-span-1 text-center">
+                        <label className="flex items-center justify-center gap-1 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={editForm.onSale}
+                            onChange={e => setEditForm(f => ({ ...f, onSale: e.target.checked }))}
+                            className="w-4 h-4 accent-[#FFD700]"
+                            data-testid={`sale-toggle-${product.id}`}
+                          />
+                        </label>
+                      </div>
+                      <div className="col-span-1"></div>
+                      <div className="col-span-2">
+                        <Button
+                          size="sm"
+                          onClick={() => savePrice(product.id)}
+                          className="bg-[#34C759] hover:bg-[#2da84c] text-white rounded-none h-7 text-[10px] w-full"
+                          data-testid={`save-price-${product.id}`}
+                        >
+                          Save
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 )}

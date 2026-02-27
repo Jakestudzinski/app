@@ -267,7 +267,7 @@ export const ShopPage = () => {
           onClose={handleCloseModal}
           relatedProducts={getRelatedProducts(selectedProduct)}
           onViewRelated={handleViewRelated}
-          outOfStock={selectedProduct ? stockStatus[selectedProduct.id] === false : false}
+          outOfStock={selectedProduct ? isOutOfStock(selectedProduct.id) : false}
           priceOverride={selectedProduct ? pricingOverrides[selectedProduct.id] : null}
         />
 

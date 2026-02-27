@@ -6,13 +6,15 @@ import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
-export const ProductCard = ({ product, index, onViewDetails, outOfStock = false, priceOverride }) => {
+export const ProductCard = ({ product, index, onViewDetails, outOfStock = false, lowStock = false, priceOverride }) => {
   const [addedToCart, setAddedToCart] = useState(false);
   const { addToCart } = useCart();
   
   const isIndividual = product.purchaseType === 'individual';
   const isBulkOnly = product.purchaseType === 'bulk-only';
   const onSale = priceOverride?.onSale || false;
+  const displayName = priceOverride?.displayName || product.name;
+  const isNew = product.dateAdded && (Date.now() - new Date(product.dateAdded).getTime()) < 30 * 24 * 60 * 60 * 1000;
 
   const displaySingle = priceOverride?.singlePrice ?? product.singlePrice;
   const displayBulk = priceOverride?.bulkPrice ?? product.bulkPrice;

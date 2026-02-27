@@ -37,7 +37,7 @@ export const coaData = [
     method: 'HPLC',
     status: 'Verified',
     clientName: 'L**********e',
-    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/8v59cj5o_coa19.jfif'
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/m3uqjf6t_coa18.jfif'
   },
   {
     id: 4,
@@ -49,7 +49,7 @@ export const coaData = [
     method: 'HPLC',
     status: 'Verified',
     clientName: 'L**********e',
-    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/m3uqjf6t_coa18.jfif'
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/8v59cj5o_coa19.jfif'
   },
   // Batch 2 COAs
   {

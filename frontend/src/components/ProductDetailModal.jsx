@@ -20,65 +20,22 @@ import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
 export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts = [], onViewRelated, outOfStock = false, priceOverride }) => {
-  const [purchaseMode, setPurchaseMode] = useState('single');
-  const [bulkQuantity, setBulkQuantity] = useState('10');
   const [addedToCart, setAddedToCart] = useState(false);
   
   const { addToCart, setIsCartOpen } = useCart();
 
   if (!product) return null;
 
-  const isIndividual = product.purchaseType === 'individual';
-  const isBulkOnly = product.purchaseType === 'bulk-only';
-  const hasBulkPricing = product.bulkPrice !== null;
   const onSale = priceOverride?.onSale || false;
   const activeSingle = priceOverride?.singlePrice ?? product.singlePrice;
-  const activeBulk = priceOverride?.bulkPrice ?? product.bulkPrice;
   const singleDown = priceOverride?.singlePrice != null && priceOverride.singlePrice < product.singlePrice;
-  const bulkDown = priceOverride?.bulkPrice != null && priceOverride.bulkPrice < product.bulkPrice;
   const singlePct = singleDown ? Math.round((1 - activeSingle / product.singlePrice) * 100) : 0;
-  const bulkPct = bulkDown ? Math.round((1 - activeBulk / product.bulkPrice) * 100) : 0;
-
-  // Calculate price based on selection
-  const getDisplayPrice = () => {
-    if (isBulkOnly) {
-      const multiplier = parseInt(bulkQuantity) / 10;
-      return activeBulk * multiplier;
-    }
-    if (purchaseMode === 'bulk' && hasBulkPricing) {
-      const multiplier = parseInt(bulkQuantity) / 10;
-      return activeBulk * multiplier;
-    }
-    return activeSingle;
-  };
-
-  const getOriginalPrice = () => {
-    if (isBulkOnly) {
-      const multiplier = parseInt(bulkQuantity) / 10;
-      return product.bulkPrice * multiplier;
-    }
-    if (purchaseMode === 'bulk' && hasBulkPricing) {
-      const multiplier = parseInt(bulkQuantity) / 10;
-      return product.bulkPrice * multiplier;
-    }
-    return product.singlePrice;
-  };
-
-  const getQuantityDisplay = () => {
-    if (isBulkOnly || purchaseMode === 'bulk') {
-      return `${bulkQuantity} units`;
-    }
-    return '1 unit';
-  };
 
   const handleAddToCart = () => {
-    const isBulk = isBulkOnly || purchaseMode === 'bulk';
-    const qty = isBulk ? parseInt(bulkQuantity) : 1;
-    
     addToCart({
       ...product,
       image: getProductImage(product.id).url
-    }, 1, isBulk, qty);
+    }, 1, false, 1);
     
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);

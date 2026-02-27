@@ -199,18 +199,6 @@ export const coaData = [
     imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/3je70vtu_coa13.jfif'
   },
   {
-    id: 17,
-    product: 'Epitalon 50mg',
-    batchNumber: '2025062301-1',
-    reportNumber: 'COA-062301',
-    purity: '98.9%',
-    testDate: '2025-07-11',
-    method: 'HPLC',
-    status: 'Verified',
-    clientName: 'N/A',
-    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/ekuqmfuu_coa14.jfif'
-  },
-  {
     id: 18,
     product: 'BPC-157',
     batchNumber: '2025060301-1',

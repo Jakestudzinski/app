@@ -41,7 +41,7 @@ const US_STATES = [
 
 export const CheckoutPage = () => {
   const navigate = useNavigate();
-  const { items, getSubtotal, getShipping, getTotal, clearCart, SHIPPING_RATE } = useCart();
+  const { items, getSubtotal, getShipping, getTotal, clearCart, SHIPPING_RATE, FREE_SHIPPING_THRESHOLD } = useCart();
   const { token } = useCustomerAuth();
   
   const [formData, setFormData] = useState({

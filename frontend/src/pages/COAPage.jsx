@@ -22,6 +22,13 @@ export const COAPage = () => {
   const [selectedCOA, setSelectedCOA] = useState(null);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
 
+  const maskName = (name) => {
+    if (!name || name === 'N/A') return 'N/A';
+    const trimmed = name.trim();
+    if (trimmed.length <= 2) return trimmed[0] + '*';
+    return trimmed[0] + '*'.repeat(Math.min(trimmed.length - 2, 4)) + trimmed[trimmed.length - 1];
+  };
+
   const filteredCOAs = coaData.filter(coa =>
     coa.product.toLowerCase().includes(searchQuery.toLowerCase()) ||
     coa.batchNumber.toLowerCase().includes(searchQuery.toLowerCase())

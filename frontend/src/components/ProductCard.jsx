@@ -117,7 +117,7 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
 
         {/* Name */}
         <h3 className="text-lg font-bold text-white mb-1 group-hover:text-[#FF3B30] transition-colors">
-          {product.name}
+          {displayName}
         </h3>
         
         {/* Dosage */}

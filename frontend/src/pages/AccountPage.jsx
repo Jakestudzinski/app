@@ -22,6 +22,9 @@ const STATUS_COLORS = {
 
 export const AccountPage = () => {
   const { token, customer, logout, loading: authLoading } = useCustomerAuth();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
+  const allProducts = [...individualProducts, ...bulkOnlyProducts];
   const navigate = useNavigate();
   const [tab, setTab] = useState('orders');
   const [orders, setOrders] = useState([]);

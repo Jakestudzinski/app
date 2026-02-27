@@ -180,6 +180,78 @@ def verify_customer_token(credentials: HTTPAuthorizationCredentials = Depends(se
 
 # --- Public endpoints ---
 
+FREE_SHIPPING_THRESHOLD = 200
+
+@api_router.post("/track-visit")
+async def track_visit(req: Request):
+    """Track unique visitors by IP."""
+    ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown")
+    if ip and "," in ip:
+        ip = ip.split(",")[0].strip()
+    now = datetime.now(timezone.utc)
+    await db.visitor_logs.update_one(
+        {"ip": ip, "date": now.strftime("%Y-%m-%d")},
+        {"$set": {"ip": ip, "date": now.strftime("%Y-%m-%d"), "lastVisit": now.isoformat()}, "$inc": {"hits": 1}},
+        upsert=True,
+    )
+    return {"ok": True}
+
+
+@api_router.get("/admin/visitors")
+async def admin_get_visitors(username: str = Depends(verify_token)):
+    """Visitor analytics: total unique, today, this week, this month, with comparisons."""
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    yesterday = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+
+    # Current week (Mon-Sun)
+    week_start = (now - timedelta(days=now.weekday())).strftime("%Y-%m-%d")
+    prev_week_start = (now - timedelta(days=now.weekday() + 7)).strftime("%Y-%m-%d")
+    prev_week_end = (now - timedelta(days=now.weekday() + 1)).strftime("%Y-%m-%d")
+
+    # Current month
+    month_start = now.strftime("%Y-%m-01")
+    prev_month_end = (now.replace(day=1) - timedelta(days=1))
+    prev_month_start = prev_month_end.strftime("%Y-%m-01")
+    prev_month_end_str = prev_month_end.strftime("%Y-%m-%d")
+
+    async def count_unique(date_filter):
+        pipeline = [{"$match": date_filter}, {"$group": {"_id": "$ip"}}, {"$count": "total"}]
+        result = await db.visitor_logs.aggregate(pipeline).to_list(1)
+        return result[0]["total"] if result else 0
+
+    total_all = await count_unique({})
+    today_count = await count_unique({"date": today})
+    yesterday_count = await count_unique({"date": yesterday})
+    week_count = await count_unique({"date": {"$gte": week_start}})
+    prev_week_count = await count_unique({"date": {"$gte": prev_week_start, "$lte": prev_week_end}})
+    month_count = await count_unique({"date": {"$gte": month_start}})
+    prev_month_count = await count_unique({"date": {"$gte": prev_month_start, "$lte": prev_month_end_str}})
+
+    return {
+        "totalUnique": total_all,
+        "today": today_count,
+        "yesterday": yesterday_count,
+        "thisWeek": week_count,
+        "prevWeek": prev_week_count,
+        "thisMonth": month_count,
+        "prevMonth": prev_month_count,
+    }
+
+
+@api_router.get("/admin/visitor-log")
+async def admin_get_visitor_log(username: str = Depends(verify_token)):
+    """Detailed visitor log grouped by date."""
+    pipeline = [
+        {"$group": {"_id": "$date", "uniqueIPs": {"$addToSet": "$ip"}, "totalHits": {"$sum": "$hits"}}},
+        {"$project": {"_id": 0, "date": "$_id", "uniqueVisitors": {"$size": "$uniqueIPs"}, "totalHits": 1}},
+        {"$sort": {"date": -1}},
+        {"$limit": 60},
+    ]
+    log = await db.visitor_logs.aggregate(pipeline).to_list(60)
+    return {"log": log}
+
+
 @api_router.get("/")
 async def root():
     return {"message": "Red Pepper Labs API"}

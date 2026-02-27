@@ -26,7 +26,11 @@ export const CustomerAuthProvider = ({ children }) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
-    if (!res.ok) { const d = await res.json(); throw new Error(d.detail); }
+    if (!res.ok) {
+      let msg = 'Invalid email or wrong password';
+      try { const d = await res.json(); msg = d.detail || msg; } catch {}
+      throw new Error(msg);
+    }
     const data = await res.json();
     localStorage.setItem('redpep_customer_token', data.token);
     setToken(data.token);

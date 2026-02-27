@@ -20,12 +20,6 @@ const contactInfo = [
     description: 'We respond within 24 hours'
   },
   {
-    icon: MapPin,
-    title: 'Location',
-    value: 'Florida, USA',
-    description: 'Serving researchers nationwide'
-  },
-  {
     icon: Clock,
     title: 'Hours',
     value: 'Mon - Fri: 9AM - 6PM EST',

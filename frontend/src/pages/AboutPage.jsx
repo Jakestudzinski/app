@@ -120,7 +120,7 @@ export const AboutPage = () => {
               </p>
               <ul className="space-y-3">
                 {[
-                  'Third-party verified testing on every batch',
+                  'Testing on every batch',
                   'Transparent pricing with no hidden fees',
                   'Fast, reliable shipping from the USA',
                   'Responsive customer support',

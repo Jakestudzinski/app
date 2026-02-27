@@ -171,6 +171,26 @@ export const AccountPage = () => {
                         <span className="text-sm text-white">{order.carrier}: {order.trackingNumber}</span>
                       </div>
                     )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-[#FF3B30]/30 text-[#FF3B30] hover:bg-[#FF3B30]/10 rounded-none mt-3 h-8 text-xs"
+                      data-testid={`reorder-${order.orderId}`}
+                      onClick={() => {
+                        let added = 0;
+                        order.items?.forEach(item => {
+                          const found = allProducts.find(p => p.name === item.name);
+                          if (found) {
+                            const isBulk = item.isBulk || false;
+                            addToCart({ ...found, image: getProductImage(found.id).url }, item.quantity || 1, isBulk, isBulk ? found.bulkQty || 10 : 1);
+                            added++;
+                          }
+                        });
+                        if (added > 0) navigate('/cart');
+                      }}
+                    >
+                      <RefreshCw className="w-3 h-3 mr-1.5" /> Reorder
+                    </Button>
                   </div>
                 )}
               </div>

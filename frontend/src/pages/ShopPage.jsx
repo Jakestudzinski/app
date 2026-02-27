@@ -167,21 +167,6 @@ export const ShopPage = () => {
               </SelectContent>
             </Select>
 
-            {/* Purchase type filter */}
-            <Select value={purchaseFilter} onValueChange={setPurchaseFilter}>
-              <SelectTrigger 
-                className="w-full lg:w-44 bg-[#1C1C1E] border-white/10 h-12 rounded-none"
-                data-testid="purchase-filter"
-              >
-                <SelectValue placeholder="Purchase Type" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
-                <SelectItem value="all" className="hover:bg-[#FF3B30]/10">All Products</SelectItem>
-                <SelectItem value="individual" className="hover:bg-[#FF3B30]/10">Individual + Bulk</SelectItem>
-                <SelectItem value="bulk" className="hover:bg-[#FF3B30]/10">Bulk Only</SelectItem>
-              </SelectContent>
-            </Select>
-
             {/* Sort */}
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger 

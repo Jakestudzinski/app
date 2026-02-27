@@ -18,6 +18,7 @@ import { NewsletterSignup } from '../components/NewsletterSignup';
 import { ReviewsCarousel } from '../components/ReviewsCarousel';
 import { ReferralLeaderboard } from '../components/ReferralLeaderboard';
 import { WelcomeBackBanner } from '../components/WelcomeBackBanner';
+import { LaunchBanner } from '../components/LaunchBanner';
 import { individualProducts } from '../data/products';
 import {
   Accordion,
@@ -90,6 +91,9 @@ export const HomePage = () => {
 
   return (
     <div className="min-h-screen" data-testid="home-page">
+      {/* Launch Countdown Banner */}
+      <LaunchBanner />
+
       {/* Welcome Back Banner */}
       <WelcomeBackBanner />
 

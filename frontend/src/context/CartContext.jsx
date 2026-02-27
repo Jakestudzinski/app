@@ -10,7 +10,8 @@ export const useCart = () => {
   return context;
 };
 
-const SHIPPING_RATE = 15; // Flat rate shipping
+const SHIPPING_RATE = 15;
+const FREE_SHIPPING_THRESHOLD = 200;
 
 export const CartProvider = ({ children }) => {
   const [items, setItems] = useState([]);

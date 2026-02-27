@@ -74,12 +74,23 @@ export const ShopPage = () => {
       const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            product.description.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
-      return matchesSearch && matchesCategory;
+      const matchesPurchaseType = purchaseFilter === 'all' || 
+        (purchaseFilter === 'individual' && product.purchaseType === 'individual') ||
+        (purchaseFilter === 'bulk' && product.purchaseType === 'bulk-only');
+      return matchesSearch && matchesCategory && matchesPurchaseType;
     })
     .sort((a, b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name);
-      if (sortBy === 'price-low') return (a.singlePrice || 0) - (b.singlePrice || 0);
-      if (sortBy === 'price-high') return (b.singlePrice || 0) - (a.singlePrice || 0);
+      if (sortBy === 'price-low') {
+        const priceA = a.singlePrice || a.bulkPrice / 10;
+        const priceB = b.singlePrice || b.bulkPrice / 10;
+        return priceA - priceB;
+      }
+      if (sortBy === 'price-high') {
+        const priceA = a.singlePrice || a.bulkPrice / 10;
+        const priceB = b.singlePrice || b.bulkPrice / 10;
+        return priceB - priceA;
+      }
       return 0;
     });
 

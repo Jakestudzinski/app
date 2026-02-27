@@ -61,6 +61,9 @@ function PublicWrapper() {
     const verified = localStorage.getItem('redpep_age_verified');
     if (verified === 'true') setIsVerified(true);
     setIsLoading(false);
+
+    // Track visit
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/track-visit`, { method: 'POST' }).catch(() => {});
   }, []);
 
   if (isLoading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center"><div className="loading-spinner" /></div>;

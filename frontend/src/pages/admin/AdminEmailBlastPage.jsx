@@ -124,13 +124,43 @@ export default function AdminEmailBlastPage() {
             className="bg-[#1C1C1E] border-white/10 h-11 rounded-none text-white"
             data-testid="blast-subject-input"
           />
-          <Textarea
-            placeholder="HTML email body..."
-            value={htmlBody}
-            onChange={e => setHtmlBody(e.target.value)}
-            className="bg-[#1C1C1E] border-white/10 rounded-none text-white font-mono text-sm min-h-[300px]"
-            data-testid="blast-body-input"
-          />
+
+          {/* Mode toggle */}
+          <div className="flex gap-1 bg-[#1C1C1E] p-1 w-fit">
+            <button
+              onClick={() => setEditorMode('write')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors ${editorMode === 'write' ? 'bg-[#FF3B30] text-white' : 'text-[#A1A1AA] hover:text-white'}`}
+              data-testid="mode-write-btn"
+            >
+              <Type className="w-3 h-3" /> Write
+            </button>
+            <button
+              onClick={() => { setEditorMode('html'); if (!htmlBody) setHtmlBody(wrapInHtml(message)); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors ${editorMode === 'html' ? 'bg-[#FF3B30] text-white' : 'text-[#A1A1AA] hover:text-white'}`}
+              data-testid="mode-html-btn"
+            >
+              <Code className="w-3 h-3" /> HTML
+            </button>
+          </div>
+
+          {editorMode === 'write' ? (
+            <Textarea
+              placeholder="Write your message here... (paragraphs separated by blank lines)"
+              value={message}
+              onChange={e => setMessage(e.target.value)}
+              className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-sm min-h-[250px]"
+              data-testid="blast-body-input"
+            />
+          ) : (
+            <Textarea
+              placeholder="HTML email body..."
+              value={htmlBody}
+              onChange={e => setHtmlBody(e.target.value)}
+              className="bg-[#1C1C1E] border-white/10 rounded-none text-white font-mono text-sm min-h-[250px]"
+              data-testid="blast-html-input"
+            />
+          )}
+
           <div className="flex gap-3">
             <Button
               onClick={sendBlast}

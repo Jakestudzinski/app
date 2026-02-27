@@ -149,7 +149,9 @@ export default function AdminInventoryPage() {
 
           {filtered.map(product => {
             const isInStock = stock[product.id] !== false;
+            const isLow = lowStockMap[product.id] || false;
             const dp = getDisplayPrice(product);
+            const dName = getDisplayName(product);
             const isEditing = editingId === product.id;
             const singleChanged = dp.single !== product.singlePrice && dp.single !== null;
             const bulkChanged = dp.bulk !== product.bulkPrice && dp.bulk !== null;
@@ -160,16 +162,19 @@ export default function AdminInventoryPage() {
               <div key={product.id}>
                 <div
                   className={`grid grid-cols-12 gap-3 px-4 py-3 items-center border border-white/5 ${
-                    dp.onSale ? 'bg-[#FFD700]/5 border-[#FFD700]/20' : !isInStock ? 'bg-[#FF3B30]/5' : 'bg-[#0A0A0A]'
+                    dp.onSale ? 'bg-[#FFD700]/5 border-[#FFD700]/20' : !isInStock ? 'bg-[#FF3B30]/5' : isLow ? 'bg-[#FF9500]/5 border-[#FF9500]/20' : 'bg-[#0A0A0A]'
                   }`}
                   data-testid={`inventory-row-${product.id}`}
                 >
                   <div className="col-span-3 flex items-center gap-3">
-                    <Package className={`w-4 h-4 flex-shrink-0 ${dp.onSale ? 'text-[#FFD700]' : isInStock ? 'text-[#34C759]' : 'text-[#FF3B30]'}`} />
+                    <Package className={`w-4 h-4 flex-shrink-0 ${dp.onSale ? 'text-[#FFD700]' : isInStock ? (isLow ? 'text-[#FF9500]' : 'text-[#34C759]') : 'text-[#FF3B30]'}`} />
                     <div>
                       <p className="text-sm font-semibold text-white flex items-center gap-2">
-                        {product.name}
+                        {dName !== product.name ? (
+                          <span>{dName} <span className="text-[9px] text-[#52525B]">({product.name})</span></span>
+                        ) : product.name}
                         {dp.onSale && <span className="text-[10px] font-bold text-[#FFD700] bg-[#FFD700]/20 px-1.5 py-0.5">SALE</span>}
+                        {isLow && isInStock && <span className="text-[10px] font-bold text-[#FF9500] bg-[#FF9500]/20 px-1.5 py-0.5">LOW</span>}
                       </p>
                       <p className="text-xs text-[#52525B]">{product.dosage}</p>
                     </div>

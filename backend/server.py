@@ -220,22 +220,34 @@ async def admin_get_visitors(username: str = Depends(verify_token)):
         result = await db.visitor_logs.aggregate(pipeline).to_list(1)
         return result[0]["total"] if result else 0
 
-    total_all = await count_unique({})
+    async def count_hits(date_filter):
+        pipeline = [{"$match": date_filter}, {"$group": {"_id": None, "total": {"$sum": "$hits"}}}]
+        result = await db.visitor_logs.aggregate(pipeline).to_list(1)
+        return result[0]["total"] if result else 0
+
+    total_unique = await count_unique({})
+    total_hits = await count_hits({})
     today_count = await count_unique({"date": today})
+    today_hits = await count_hits({"date": today})
     yesterday_count = await count_unique({"date": yesterday})
+    yesterday_hits = await count_hits({"date": yesterday})
     week_count = await count_unique({"date": {"$gte": week_start}})
+    week_hits = await count_hits({"date": {"$gte": week_start}})
     prev_week_count = await count_unique({"date": {"$gte": prev_week_start, "$lte": prev_week_end}})
+    prev_week_hits = await count_hits({"date": {"$gte": prev_week_start, "$lte": prev_week_end}})
     month_count = await count_unique({"date": {"$gte": month_start}})
+    month_hits = await count_hits({"date": {"$gte": month_start}})
     prev_month_count = await count_unique({"date": {"$gte": prev_month_start, "$lte": prev_month_end_str}})
+    prev_month_hits = await count_hits({"date": {"$gte": prev_month_start, "$lte": prev_month_end_str}})
 
     return {
-        "totalUnique": total_all,
-        "today": today_count,
-        "yesterday": yesterday_count,
-        "thisWeek": week_count,
-        "prevWeek": prev_week_count,
-        "thisMonth": month_count,
-        "prevMonth": prev_month_count,
+        "totalUnique": total_unique, "totalHits": total_hits,
+        "today": today_count, "todayHits": today_hits,
+        "yesterday": yesterday_count, "yesterdayHits": yesterday_hits,
+        "thisWeek": week_count, "thisWeekHits": week_hits,
+        "prevWeek": prev_week_count, "prevWeekHits": prev_week_hits,
+        "thisMonth": month_count, "thisMonthHits": month_hits,
+        "prevMonth": prev_month_count, "prevMonthHits": prev_month_hits,
     }
 
 

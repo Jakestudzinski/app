@@ -147,23 +147,72 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
           {/* Purchase Options */}
           <div className="bg-[#050505] border border-white/10 p-6">
             <h4 className="text-sm font-semibold text-white uppercase tracking-wide mb-4">
-              Purchase
+              Purchase Options
             </h4>
+
+            {/* Purchase mode toggle */}
+            {!isBulkOnly && hasBulkPricing && (
+              <div className="flex gap-2 mb-4">
+                <button
+                  onClick={() => setPurchaseMode('single')}
+                  className={`flex-1 py-3 px-4 text-sm font-semibold transition-all ${
+                    purchaseMode === 'single' ? 'bg-[#FF3B30] text-white' : 'bg-[#1C1C1E] text-[#A1A1AA] hover:text-white'
+                  }`}
+                >
+                  Single Unit
+                </button>
+                <button
+                  onClick={() => setPurchaseMode('bulk')}
+                  className={`flex-1 py-3 px-4 text-sm font-semibold transition-all ${
+                    purchaseMode === 'bulk' ? 'bg-[#FF3B30] text-white' : 'bg-[#1C1C1E] text-[#A1A1AA] hover:text-white'
+                  }`}
+                >
+                  Bulk Order
+                </button>
+              </div>
+            )}
+
+            {/* Bulk quantity selector */}
+            {(isBulkOnly || purchaseMode === 'bulk') && (
+              <div className="mb-4">
+                <label className="block text-sm text-[#A1A1AA] mb-2">Select Quantity</label>
+                <Select value={bulkQuantity} onValueChange={setBulkQuantity}>
+                  <SelectTrigger className="w-full bg-[#1C1C1E] border-white/10 h-12 rounded-none">
+                    <SelectValue placeholder="Select quantity" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
+                    {[10, 20, 30, 40, 50].map(qty => (
+                      <SelectItem key={qty} value={String(qty)} className="hover:bg-[#FF3B30]/10">
+                        {qty} units
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* Price display */}
             <div className="flex items-center justify-between py-4 border-t border-white/10">
-              <p className="text-sm text-[#A1A1AA]">1 unit</p>
+              <div>
+                <p className="text-sm text-[#A1A1AA]">{getQuantityDisplay()}</p>
+                {!isBulkOnly && purchaseMode === 'single' && hasBulkPricing && (
+                  <p className="text-xs text-[#52525B]">Bulk: 10 for ${activeBulk}</p>
+                )}
+              </div>
               <div className="text-right">
-                {onSale && singleDown ? (
+                {onSale && ((purchaseMode === 'single' && !isBulkOnly && singleDown) || ((isBulkOnly || purchaseMode === 'bulk') && bulkDown)) ? (
                   <div>
-                    <p className="text-sm text-[#52525B] line-through">${product.singlePrice}</p>
-                    <p className="text-3xl font-bold text-[#FF3B30]">${activeSingle}</p>
+                    <p className="text-sm text-[#52525B] line-through">${getOriginalPrice()}</p>
+                    <p className="text-3xl font-bold text-[#FF3B30]">${getDisplayPrice()}</p>
                     <span className="text-xs font-bold text-[#FFD700] bg-[#FFD700]/20 px-1.5 py-0.5">
-                      SAVE {singlePct}%
+                      SAVE {(purchaseMode === 'single' && !isBulkOnly) ? singlePct : bulkPct}%
                     </span>
                   </div>
                 ) : (
-                  <p className="text-3xl font-bold text-white">${activeSingle}</p>
+                  <p className="text-3xl font-bold text-white">${getDisplayPrice()}</p>
+                )}
+                {(isBulkOnly || purchaseMode === 'bulk') && (
+                  <p className="text-xs text-[#A1A1AA]">${(activeBulk / 10).toFixed(0)}/unit</p>
                 )}
               </div>
             </div>

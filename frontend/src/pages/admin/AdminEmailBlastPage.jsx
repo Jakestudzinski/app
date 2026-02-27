@@ -185,7 +185,7 @@ export default function AdminEmailBlastPage() {
           {showPreview && (
             <div className="bg-[#0A0A0A] border border-white/10 p-6" data-testid="blast-preview">
               <p className="text-xs text-[#A1A1AA] uppercase mb-3">Preview</p>
-              <div className="bg-[#050505] p-4" dangerouslySetInnerHTML={{ __html: htmlBody }} />
+              <div className="bg-[#050505] p-4" dangerouslySetInnerHTML={{ __html: getFinalHtml() }} />
             </div>
           )}
 

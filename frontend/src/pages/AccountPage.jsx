@@ -25,7 +25,6 @@ export const AccountPage = () => {
   const { addToCart } = useCart();
   const navigate = useNavigate();
   const allProducts = [...individualProducts, ...bulkOnlyProducts];
-  const navigate = useNavigate();
   const [tab, setTab] = useState('orders');
   const [orders, setOrders] = useState([]);
   const [profile, setProfile] = useState(null);

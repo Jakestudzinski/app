@@ -3,13 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink, Check } from 'lucide-react';
 import { Button } from './ui/button';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './ui/select';
-import {
   Dialog,
   DialogContent,
   DialogHeader,

@@ -109,6 +109,7 @@ export default function AdminInventoryPage() {
           <h1 className="text-2xl font-bold text-white">Inventory & Pricing</h1>
           <p className="text-sm text-[#A1A1AA] mt-1">
             <span className="text-[#34C759]">{inStockCount} in stock</span>
+            {lowStockCount > 0 && <span className="text-[#FF9500]"> | {lowStockCount} low stock</span>}
             {outOfStockCount > 0 && <span className="text-[#FF3B30]"> | {outOfStockCount} out of stock</span>}
             {onSaleCount > 0 && <span className="text-[#FFD700]"> | {onSaleCount} on sale</span>}
           </p>

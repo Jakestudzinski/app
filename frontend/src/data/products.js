@@ -93,6 +93,7 @@ export const individualProducts = [
     description: 'A pineal gland-derived tripeptide with neuroprotective effects. Animal and limited human trials suggest improved cognitive function, reduced oxidative stress, and enhanced neuronal differentiation in aging and brain injury models.',
     form: 'Lyophilized',
     woocommerceSlug: null, // Not on WooCommerce yet
+    dateAdded: '2026-02-01',
   },
   {
     id: 'bpc-tb-combo',

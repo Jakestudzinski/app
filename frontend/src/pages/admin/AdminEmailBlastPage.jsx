@@ -164,7 +164,7 @@ export default function AdminEmailBlastPage() {
           <div className="flex gap-3">
             <Button
               onClick={sendBlast}
-              disabled={sending || !subject || !htmlBody}
+              disabled={sending || !subject || (editorMode === 'write' ? !message : !htmlBody)}
               className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none font-semibold"
               data-testid="send-blast-btn"
             >

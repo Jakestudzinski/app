@@ -104,10 +104,6 @@ export const Footer = () => {
                 <Mail className="w-4 h-4 text-[#FF3B30]" />
                 support@redpep.shop
               </li>
-              <li className="flex items-center gap-3 text-sm text-[#A1A1AA]">
-                <MapPin className="w-4 h-4 text-[#FF3B30]" />
-                Florida, USA
-              </li>
             </ul>
             
             {/* Newsletter in footer */}

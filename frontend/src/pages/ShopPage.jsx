@@ -248,7 +248,8 @@ export const ShopPage = () => {
                 product={product} 
                 index={index} 
                 onViewDetails={handleViewDetails}
-                outOfStock={stockStatus[product.id] === false}
+                outOfStock={isOutOfStock(product.id)}
+                lowStock={isLowStock(product.id)}
                 priceOverride={pricingOverrides[product.id]}
               />
             ))}

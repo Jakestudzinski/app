@@ -228,7 +228,7 @@ async def get_pricing():
 @api_router.get("/admin/stock")
 async def admin_get_stock(username: str = Depends(verify_token)):
     items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
-    return {"stock": {item["productId"]: item["inStock"] for item in items}}
+    return {"stock": {item["productId"]: item["inStock"] for item in items}, "lowStock": {item["productId"]: item.get("lowStock", False) for item in items}}
 
 
 @api_router.get("/admin/pricing")

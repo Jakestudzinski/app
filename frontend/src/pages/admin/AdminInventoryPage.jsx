@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Search, RefreshCw, DollarSign, Tag } from 'lucide-react';
+import { Package, Search, RefreshCw, DollarSign, Tag, Pencil, AlertTriangle } from 'lucide-react';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { individualProducts, bulkOnlyProducts } from '../../data/products';
@@ -13,6 +13,7 @@ const allProducts = [
 export default function AdminInventoryPage() {
   const { token } = useAdminAuth();
   const [stock, setStock] = useState({});
+  const [lowStockMap, setLowStockMap] = useState({});
   const [pricing, setPricing] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
@@ -29,6 +30,7 @@ export default function AdminInventoryPage() {
       fetch(`${API}/api/admin/pricing`, { headers }).then(r => r.json()),
     ]);
     setStock(stockRes.stock || {});
+    setLowStockMap(stockRes.lowStock || {});
     setPricing(pricingRes.pricing || {});
     setLoading(false);
   };
@@ -38,9 +40,19 @@ export default function AdminInventoryPage() {
   const toggleStock = async (productId, currentlyInStock) => {
     const newVal = !currentlyInStock;
     setStock(prev => ({ ...prev, [productId]: newVal }));
+    if (newVal) setLowStockMap(prev => ({ ...prev, [productId]: false }));
     await fetch(`${API}/api/admin/stock/${productId}`, {
       method: 'POST', headers,
-      body: JSON.stringify({ inStock: newVal }),
+      body: JSON.stringify({ inStock: newVal, lowStock: newVal ? lowStockMap[productId] || false : false }),
+    });
+  };
+
+  const toggleLowStock = async (productId) => {
+    const newVal = !lowStockMap[productId];
+    setLowStockMap(prev => ({ ...prev, [productId]: newVal }));
+    await fetch(`${API}/api/admin/stock/${productId}`, {
+      method: 'POST', headers,
+      body: JSON.stringify({ inStock: stock[productId] !== false, lowStock: newVal }),
     });
   };
 
@@ -51,6 +63,7 @@ export default function AdminInventoryPage() {
       singlePrice: override.singlePrice ?? product.singlePrice ?? null,
       bulkPrice: override.bulkPrice ?? product.bulkPrice ?? null,
       onSale: override.onSale || false,
+      displayName: override.displayName || product.name,
     });
     setSaveMsg('');
   };
@@ -75,8 +88,11 @@ export default function AdminInventoryPage() {
     };
   };
 
+  const getDisplayName = (product) => pricing[product.id]?.displayName || product.name;
+
   const filtered = allProducts.filter(p =>
     !search || p.name.toLowerCase().includes(search.toLowerCase()) ||
+    getDisplayName(p).toLowerCase().includes(search.toLowerCase()) ||
     p.dosage.toLowerCase().includes(search.toLowerCase()) ||
     p.id.toLowerCase().includes(search.toLowerCase())
   );
@@ -84,6 +100,7 @@ export default function AdminInventoryPage() {
   const inStockCount = allProducts.filter(p => stock[p.id] !== false).length;
   const outOfStockCount = allProducts.length - inStockCount;
   const onSaleCount = allProducts.filter(p => pricing[p.id]?.onSale).length;
+  const lowStockCount = allProducts.filter(p => lowStockMap[p.id]).length;
 
   return (
     <div data-testid="admin-inventory-page">

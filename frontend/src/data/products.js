@@ -364,10 +364,14 @@ export const getWooCommerceUrl = (product) => {
   return `${WOOCOMMERCE_URL}/sample-page/${product.woocommerceSlug}/`;
 };
 
-// Get all products combined
+// Get all products combined — all sold as individual units
 export const getAllProducts = () => {
   const individual = individualProducts.map(p => ({ ...p, purchaseType: 'individual' }));
-  const bulk = bulkOnlyProducts.map(p => ({ ...p, purchaseType: 'bulk-only' }));
+  const bulk = bulkOnlyProducts.map(p => ({
+    ...p,
+    purchaseType: 'individual',
+    singlePrice: p.singlePrice || Math.round(p.bulkPrice / (p.bulkQty || 10)),
+  }));
   return [...individual, ...bulk];
 };
 

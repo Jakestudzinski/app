@@ -122,23 +122,31 @@ export default function AdminLayout() {
               <div className="flex items-center gap-1.5">
                 <Eye className="w-4 h-4 text-[#007AFF]" />
                 <span className="text-xs font-bold text-white">{visitors.totalUnique.toLocaleString()}</span>
+                <span className="text-[10px] text-[#52525B]">/</span>
+                <span className="text-[10px] text-[#A1A1AA]">{visitors.totalHits?.toLocaleString()}</span>
                 <span className="text-[10px] text-[#52525B]">total</span>
               </div>
               <div className="h-4 w-px bg-white/10" />
               <div className="flex items-center gap-1.5">
                 <span className="text-xs text-white font-semibold">{visitors.today}</span>
+                <span className="text-[10px] text-[#52525B]">/</span>
+                <span className="text-[10px] text-[#A1A1AA]">{visitors.todayHits || 0}</span>
                 <span className="text-[10px] text-[#52525B]">today</span>
                 <Trend current={visitors.today} previous={visitors.yesterday} />
               </div>
               <div className="h-4 w-px bg-white/10" />
               <div className="flex items-center gap-1.5">
                 <span className="text-xs text-white font-semibold">{visitors.thisWeek}</span>
+                <span className="text-[10px] text-[#52525B]">/</span>
+                <span className="text-[10px] text-[#A1A1AA]">{visitors.thisWeekHits || 0}</span>
                 <span className="text-[10px] text-[#52525B]">week</span>
                 <Trend current={visitors.thisWeek} previous={visitors.prevWeek} />
               </div>
               <div className="h-4 w-px bg-white/10" />
               <div className="flex items-center gap-1.5">
                 <span className="text-xs text-white font-semibold">{visitors.thisMonth}</span>
+                <span className="text-[10px] text-[#52525B]">/</span>
+                <span className="text-[10px] text-[#A1A1AA]">{visitors.thisMonthHits || 0}</span>
                 <span className="text-[10px] text-[#52525B]">month</span>
                 <Trend current={visitors.thisMonth} previous={visitors.prevMonth} />
               </div>

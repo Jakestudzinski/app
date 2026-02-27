@@ -58,11 +58,12 @@ export default function AdminEmailBlastPage() {
   }, [token]);
 
   const sendBlast = async () => {
-    if (!subject || !htmlBody) return alert('Subject and body are required');
+    const body = getFinalHtml();
+    if (!subject || !body) return alert('Subject and message are required');
     if (!window.confirm(`Send this email to ${subscriberCount} subscribers?`)) return;
     setSending(true);
     const res = await fetch(`${API}/api/admin/email-blast`, {
-      method: 'POST', headers, body: JSON.stringify({ subject, htmlBody }),
+      method: 'POST', headers, body: JSON.stringify({ subject, htmlBody: body }),
     });
     const data = await res.json();
     if (res.ok) {
@@ -76,8 +77,9 @@ export default function AdminEmailBlastPage() {
 
   const saveTemplate = async () => {
     if (!templateName || !subject) return alert('Template name and subject required');
+    const body = getFinalHtml();
     await fetch(`${API}/api/admin/email-templates`, {
-      method: 'POST', headers, body: JSON.stringify({ name: templateName, subject, htmlBody }),
+      method: 'POST', headers, body: JSON.stringify({ name: templateName, subject, htmlBody: body, message: editorMode === 'write' ? message : '' }),
     });
     setTemplateName('');
     const res = await fetch(`${API}/api/admin/email-templates`, { headers });

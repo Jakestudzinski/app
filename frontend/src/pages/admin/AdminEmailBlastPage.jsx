@@ -1,24 +1,39 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Send, Save, FileText, Trash2, Eye, Users } from 'lucide-react';
+import { Send, Save, FileText, Trash2, Eye, Users, Code, Type } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 
-const DEFAULT_BODY = `<h2 style="color:#fff;margin:0 0 16px;">Exclusive Offer Inside</h2>
-<p style="color:#A1A1AA;font-size:14px;line-height:1.6;">
-  We have an exciting promotion just for you! Check out our latest research peptides at unbeatable prices.
-</p>
-<div style="text-align:center;margin:24px 0;">
-  <a href="https://redpep.shop" style="display:inline-block;background:#FF3B30;color:#fff;padding:12px 32px;text-decoration:none;font-weight:bold;font-size:14px;">
-    Shop Now
-  </a>
+const DEFAULT_MESSAGE = `We have an exciting promotion just for you!
+
+Check out our latest research peptides at unbeatable prices. For a limited time, enjoy special discounts on select products.
+
+Visit our shop to see what's new!`;
+
+const wrapInHtml = (text) => {
+  const paragraphs = text.split('\n\n').filter(Boolean).map(p => 
+    `<p style="color:#A1A1AA;font-size:14px;line-height:1.6;margin:0 0 16px;">${p.replace(/\n/g, '<br/>')}</p>`
+  ).join('');
+  return `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+  <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:4px 0;"></div>
+  <div style="padding:32px 24px;">
+    <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg" alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
+    ${paragraphs}
+    <div style="text-align:center;margin:24px 0;">
+      <a href="https://redpep.shop" style="display:inline-block;background:#FF3B30;color:#fff;padding:12px 32px;text-decoration:none;font-weight:bold;font-size:14px;">Shop Now</a>
+    </div>
+    <p style="color:#52525B;font-size:11px;text-align:center;margin-top:24px;">Red Pepper Labs | support@redpep.shop</p>
+  </div>
 </div>`;
+};
 
 export default function AdminEmailBlastPage() {
   const { token } = useAdminAuth();
   const [subject, setSubject] = useState('');
-  const [htmlBody, setHtmlBody] = useState(DEFAULT_BODY);
+  const [message, setMessage] = useState(DEFAULT_MESSAGE);
+  const [htmlBody, setHtmlBody] = useState('');
+  const [editorMode, setEditorMode] = useState('write'); // 'write' or 'html'
   const [templates, setTemplates] = useState([]);
   const [blasts, setBlasts] = useState([]);
   const [templateName, setTemplateName] = useState('');
@@ -27,6 +42,8 @@ export default function AdminEmailBlastPage() {
   const [subscriberCount, setSubscriberCount] = useState(0);
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+  const getFinalHtml = () => editorMode === 'write' ? wrapInHtml(message) : htmlBody;
 
   useEffect(() => {
     Promise.all([

@@ -93,7 +93,13 @@ export default function AdminEmailBlastPage() {
 
   const loadTemplate = (t) => {
     setSubject(t.subject);
-    setHtmlBody(t.htmlBody);
+    if (t.message) {
+      setMessage(t.message);
+      setEditorMode('write');
+    } else {
+      setHtmlBody(t.htmlBody);
+      setEditorMode('html');
+    }
   };
 
   return (

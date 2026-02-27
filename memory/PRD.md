@@ -9,38 +9,25 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - **Database**: MongoDB
 - **Integrations**: WooCommerce (checkout), SMTP/Hostinger (emails)
 
-## Architecture
-```
-/app/backend/server.py         - Monolithic FastAPI (all endpoints)
-/app/backend/customer_auth.py  - Customer auth logic
-/app/backend/services/email_service.py  - SMTP email
-/app/backend/woocommerce_service.py - WooCommerce integration
-/app/frontend/src/
-  ├── components/              - Shared UI (Header, ProductCard, LaunchBanner, etc.)
-  ├── pages/                   - All pages (Shop, Home, Admin, etc.)
-  ├── data/                    - Product data, COA data, product images
-  └── context/                 - Cart, Auth, Admin contexts
-```
-
 ## What's Been Implemented
 
-### Core Pages & Features
-- Age verification, Home, Shop, COA, Track Order, About, Contact
+### Core Pages
+- Age verification, Home (with launch countdown banner), Shop, COA, Track Order, About, Contact
 - Customer accounts (register, login, profile, order history)
-- Launch countdown banner (March 6, 2026 → auto-removes March 26, 2026)
 - Fiery flame text animation on Shop "RESEARCH" heading
 
 ### E-commerce
-- **Individual-only** purchases (no bulk ordering)
-- Cart, checkout → WooCommerce payment integration
+- Cart with individual + bulk ordering
+- Checkout → WooCommerce payment integration
+- **Free shipping on orders over $200** (displayed on shop page + checkout hints)
 - Promo codes, dynamic pricing overrides (admin-controlled sales)
 - Quick reorder button on Account page
 
 ### Admin Panel
+- **Unique Visitor tracking** — total/day/week/month with trend comparisons + clickable daily log
 - Dashboard with split analytics: Top Single Vials & Top Bulk Orders
-- Order management, product inventory & pricing control
-- Product display name editing, low-stock toggle
-- Subscriber management, email blast, promo codes
+- Order management, product inventory & pricing control (with display name editing)
+- Low-stock toggle, subscriber management, email blast, promo codes
 - Review moderation, contact message management with IP ban & delete
 - Abandoned cart tracking
 
@@ -50,50 +37,42 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - Public leaderboard, share buttons, URL shortener
 
 ### Shop Badges
-- NEW (blue, products < 30 days old)
-- LOW STOCK (orange, pulsing)
-- SALE (with percentage off)
-- OUT OF STOCK overlay
+- NEW (blue), LOW STOCK (orange pulsing), SALE (% off), OUT OF STOCK, BULK ONLY
+- Product type filter: All / Individual Only / Bulk Only
 
 ### COA Page
-- Client names masked: first letter + asterisks + last letter
-- All COA image mappings corrected (8 swaps fixed)
-- Epitalon 50mg removed (incorrect COA)
-
-## Key DB Collections
-- `customers`, `orders`, `contact_messages` (with ip_address), `banned_ips`
-- `product_pricing` (displayName, onSale), `product_stock` (lowStock)
-- `social_referral_claims`, `contest_winners` (pointsAwarded)
-- `loyalty_transactions`, `promo_codes`, `newsletter_subscribers`
-- `wc_settings` - WooCommerce credentials stored in DB
+- Client names masked (first letter + asterisks + last letter)
+- All COA image mappings corrected
 
 ## Credentials
 - **Admin**: admin / Peptiderichgang
-- **WooCommerce**: Stored in DB + .env (checkout.redpep.shop)
 
 ## Completed Tasks (Feb 2026)
 - [x] All core pages and customer journey
 - [x] WooCommerce checkout integration (fixed shippingAddress key bug)
-- [x] Admin panel with full CRUD
+- [x] Admin panel with full CRUD + visitor tracking
 - [x] Loyalty points system + dynamic pricing
 - [x] Social media referral contest + leaderboard
 - [x] Contest prize: $200 in reward points
 - [x] Admin IP ban + message delete
 - [x] Split top products widget: Single Vials & Bulk
-- [x] Updated product images (GLP-2, GLP-3, 5-Amino-1MQ)
-- [x] Admin product display name editing
+- [x] Product images updated (GLP-2, GLP-3, 5-Amino-1MQ)
+- [x] Admin product display name editing + low-stock toggle
 - [x] COA client name masking + image swaps fixed
-- [x] Low-stock badge system + NEW badge
+- [x] NEW badge + LOW STOCK badge
 - [x] Quick reorder button on Account page
-- [x] **Individual-only products** (removed bulk ordering)
-- [x] **Payment fix** (shippingAddress key mismatch)
-- [x] **COA corrections** (8 image swaps + Epitalon removed)
-- [x] Launch countdown banner (March 6, 2026)
+- [x] Individual Only product filter (bulk kept)
+- [x] Launch countdown banner (March 6 → auto-remove March 26)
+- [x] Free shipping over $200 (backend + prominent UI)
+- [x] Admin visitor tracking with trends + clickable log
+- [x] Login error message fix
+- [x] About page: removed "Third-party verified"
+- [x] Contact page: removed location section
 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement
 - [ ] Batch Number Lookup Tool for product authenticity
 
 ## Backlog (P2)
-- [ ] Refactor server.py into multiple FastAPI routers
+- [ ] Refactor server.py into multiple FastAPI routers (~1900 lines)
 - [ ] Centralize product data (single source of truth)

@@ -114,30 +114,14 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
         {/* Price */}
         <div className="flex items-center justify-between mb-4">
           <div>
-            <span className="text-xs text-[#A1A1AA]">
-              {isBulkOnly ? 'Bulk Price' : 'From'}
-            </span>
-            {onSale && singleDown && !isBulkOnly ? (
+            <span className="text-xs text-[#A1A1AA]">Price</span>
+            {onSale && singleDown ? (
               <div className="flex items-center gap-2">
                 <p className="text-sm text-[#52525B] line-through">${product.singlePrice}</p>
                 <p className="text-xl font-bold text-[#FF3B30]">${displaySingle}</p>
               </div>
-            ) : onSale && bulkDown && isBulkOnly ? (
-              <div className="flex items-center gap-2">
-                <p className="text-sm text-[#52525B] line-through">${product.bulkPrice}/10</p>
-                <p className="text-xl font-bold text-[#FF3B30]">${displayBulk}/10</p>
-              </div>
             ) : (
-              <p className="text-xl font-bold text-white">{getDisplayPrice()}</p>
-            )}
-            {isIndividual && displayBulk && (
-              <p className="text-xs text-[#52525B]">
-                {onSale && bulkDown ? (
-                  <>or 10 for <span className="line-through">${product.bulkPrice}</span> <span className="text-[#FF3B30] font-bold">${displayBulk}</span></>
-                ) : (
-                  <>or 10 for ${displayBulk}</>
-                )}
-              </p>
+              <p className="text-xl font-bold text-white">${displaySingle}</p>
             )}
           </div>
         </div>

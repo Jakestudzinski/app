@@ -10,20 +10,26 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
   const [addedToCart, setAddedToCart] = useState(false);
   const { addToCart } = useCart();
   
+  const isBulkOnly = product.purchaseType === 'bulk-only';
   const onSale = priceOverride?.onSale || false;
   const displayName = priceOverride?.displayName || product.name;
   const isNew = product.dateAdded && (Date.now() - new Date(product.dateAdded).getTime()) < 30 * 24 * 60 * 60 * 1000;
 
   const displaySingle = priceOverride?.singlePrice ?? product.singlePrice;
+  const displayBulk = priceOverride?.bulkPrice ?? product.bulkPrice;
   const singleDown = priceOverride?.singlePrice != null && priceOverride.singlePrice < product.singlePrice;
+  const bulkDown = priceOverride?.bulkPrice != null && priceOverride.bulkPrice < product.bulkPrice;
   const singlePct = singleDown ? Math.round((1 - displaySingle / product.singlePrice) * 100) : 0;
+  const bulkPct = bulkDown ? Math.round((1 - displayBulk / product.bulkPrice) * 100) : 0;
+  const showPct = onSale && (singleDown || bulkDown);
 
   const handleQuickAdd = (e) => {
     e.stopPropagation();
-    addToCart({
-      ...product,
-      image: getProductImage(product.id).url
-    }, 1, false, 1);
+    if (isBulkOnly) {
+      addToCart({ ...product, image: getProductImage(product.id).url }, 1, true, 10);
+    } else {
+      addToCart({ ...product, image: getProductImage(product.id).url }, 1, false, 1);
+    }
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 1500);
   };

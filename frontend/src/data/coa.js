@@ -171,7 +171,7 @@ export const coaData = [
     method: 'RP-HPLC',
     status: 'Verified',
     clientName: 'b***k',
-    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/q0s4ncqp_coa10.jfif'
+    imageUrl: 'https://customer-assets.emergentagent.com/job_peptide-vault/artifacts/nme65c0b_coa6.jfif'
   },
   // Batch 4 COAs
   {

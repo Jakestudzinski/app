@@ -43,6 +43,18 @@ export const ShopPage = () => {
       .catch(() => {});
   }, []);
 
+  const isOutOfStock = (id) => {
+    const s = stockStatus[id];
+    if (typeof s === 'object') return s.inStock === false;
+    return s === false;
+  };
+
+  const isLowStock = (id) => {
+    const s = stockStatus[id];
+    if (typeof s === 'object') return s.lowStock === true;
+    return false;
+  };
+
   // Get recently viewed product objects (exclude currently selected)
   const recentlyViewedProducts = viewedIds
     .map(id => allProducts.find(p => p.id === id))

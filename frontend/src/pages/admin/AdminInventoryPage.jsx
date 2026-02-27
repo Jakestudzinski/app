@@ -219,7 +219,7 @@ export default function AdminInventoryPage() {
                       <Tag className="w-4 h-4 text-[#FFD700] mx-auto" />
                     ) : <span className="text-[#52525B]">—</span>}
                   </div>
-                  <div className="col-span-1">
+                  <div className="col-span-1 flex flex-col gap-1">
                     <button
                       onClick={() => toggleStock(product.id, isInStock)}
                       className={`text-[10px] font-bold px-2 py-1 ${isInStock ? 'bg-[#34C759]/20 text-[#34C759]' : 'bg-[#FF3B30]/20 text-[#FF3B30]'}`}
@@ -227,8 +227,17 @@ export default function AdminInventoryPage() {
                     >
                       {isInStock ? 'IN' : 'OUT'}
                     </button>
+                    {isInStock && (
+                      <button
+                        onClick={() => toggleLowStock(product.id)}
+                        className={`text-[9px] font-bold px-1.5 py-0.5 ${isLow ? 'bg-[#FF9500]/20 text-[#FF9500]' : 'bg-white/5 text-[#52525B]'}`}
+                        data-testid={`toggle-low-stock-${product.id}`}
+                      >
+                        {isLow ? 'LOW' : '+ Low'}
+                      </button>
+                    )}
                   </div>
-                  <div className="col-span-2 flex gap-2">
+                  <div className="col-span-2 flex gap-1">
                     <Button
                       size="sm"
                       variant="outline"
@@ -236,7 +245,7 @@ export default function AdminInventoryPage() {
                       className="border-white/10 text-[#A1A1AA] rounded-none h-7 text-[10px] px-2"
                       data-testid={`edit-price-${product.id}`}
                     >
-                      <DollarSign className="w-3 h-3 mr-1" /> {isEditing ? 'Cancel' : 'Edit'}
+                      <Pencil className="w-3 h-3 mr-1" /> {isEditing ? 'Cancel' : 'Edit'}
                     </Button>
                   </div>
                 </div>

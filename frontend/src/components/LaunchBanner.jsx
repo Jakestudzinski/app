@@ -4,28 +4,27 @@ import { Flame, Clock } from 'lucide-react';
 const LAUNCH_DATE = new Date('2026-03-06T00:00:00');
 const EXPIRY_DATE = new Date('2026-03-26T23:59:59');
 
+function getTimeLeft() {
+  const diff = LAUNCH_DATE - new Date();
+  if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, launched: true };
+  return {
+    days: Math.floor(diff / 86400000),
+    hours: Math.floor((diff % 86400000) / 3600000),
+    minutes: Math.floor((diff % 3600000) / 60000),
+    seconds: Math.floor((diff % 60000) / 1000),
+    launched: false,
+  };
+}
+
 export const LaunchBanner = () => {
   const [timeLeft, setTimeLeft] = useState(getTimeLeft());
-  const now = new Date();
-
-  if (now > EXPIRY_DATE) return null;
-
-  function getTimeLeft() {
-    const diff = LAUNCH_DATE - new Date();
-    if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, launched: true };
-    return {
-      days: Math.floor(diff / 86400000),
-      hours: Math.floor((diff % 86400000) / 3600000),
-      minutes: Math.floor((diff % 3600000) / 60000),
-      seconds: Math.floor((diff % 60000) / 1000),
-      launched: false,
-    };
-  }
 
   useEffect(() => {
     const id = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  if (new Date() > EXPIRY_DATE) return null;
 
   const Unit = ({ value, label }) => (
     <div className="flex flex-col items-center min-w-[52px]">
@@ -42,11 +41,9 @@ export const LaunchBanner = () => {
       style={{ background: 'linear-gradient(135deg, #0A0A0A 0%, #1a0a00 50%, #0A0A0A 100%)' }}
       data-testid="launch-banner"
     >
-      {/* Animated ember line */}
       <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#FF3B30] to-transparent animate-pulse" />
 
       <div className="max-w-6xl mx-auto px-4 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
-        {/* Left text */}
         <div className="flex items-center gap-3 text-center sm:text-left">
           <Flame className="w-5 h-5 text-[#FF3B30] flex-shrink-0 hidden sm:block" />
           <div>
@@ -65,7 +62,6 @@ export const LaunchBanner = () => {
           </div>
         </div>
 
-        {/* Countdown */}
         {!timeLeft.launched ? (
           <div className="flex items-center gap-2 sm:gap-3">
             <Clock className="w-4 h-4 text-[#FF9500] flex-shrink-0 hidden sm:block" />
@@ -86,7 +82,6 @@ export const LaunchBanner = () => {
         )}
       </div>
 
-      {/* Bottom ember line */}
       <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#FF9500]/40 to-transparent" />
     </div>
   );

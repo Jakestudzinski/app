@@ -3,60 +3,79 @@
 **PRODUCT REQUIREMENTS:**
 The initial goal was to build a full-featured e-commerce and marketing site. Key requirements included: age verification, specific branding, core pages (Home, Shop, About, COA, Contact), a product catalog with detailed views, a seamless on-site cart with checkout handled by an external WooCommerce store, newsletter signup, and customer reviews.
 
-The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, and promotions), a multi-tiered customer loyalty system, and an advanced social media referral contest with public leaderboards and automated rewards. Most recently, the user has requested dynamic pricing controls from the admin panel.
+The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, and promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking, and various UI/UX enhancements requested by the user.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A feature-rich full-stack application using React, FastAPI, and MongoDB. The site is live and functional, featuring a complete customer journey from browsing products to purchasing via a seamless WooCommerce integration.
-
-**Key Features Implemented:**
-*   **Frontend**: All core pages, customer accounts (login/register), a dynamic shop with sale pricing, a homepage reviews carousel, a public referral leaderboard, and a social sharing system.
-*   **Backend**: A secure JWT-protected admin panel with dashboards for sales analytics, order management, promo code tracking, an email blast tool, an automated referral system, review moderation, and product inventory/pricing control.
-*   **Loyalty & Referrals**: A multi-tiered loyalty points system and a sophisticated 90-day social media referral contest with automated claim processing, IP-based limits, and winner management.
-*   **Integrations**: A robust and hardened integration with WooCommerce for checkout, where API credentials are securely stored in the database. SMTP is used for automated emails.
+A feature-rich full-stack application using React, FastAPI, and MongoDB. The site features a complete customer journey from browsing to checkout via WooCommerce. It includes a sophisticated admin panel with analytics, a customer loyalty system, a referral contest, and dynamic content/pricing controls. A visitor tracking system has been implemented to log unique and total site visits.
 
 **Last working item**:
-The agent was processing a multi-part feature request from the user. It had just begun exploring the codebase to gather context for the required changes.
+The agent was implementing a five-part user request. All code changes were made, but the final validation step via the testing agent failed to produce a result, leaving the status of these changes unverified.
 
--   **Last item agent was working**: Analyzing the code to implement four new requests:
-    1.  Change the referral contest prize from a  to .
-    2.  Add admin tools to ban IPs and delete messages from the contact form.
-    3.  Split the Top Selling Products admin widget into Single Vials and Bulk.
-    4.  Update product images for  and .
--   **Status**: NOT STARTED
--   **Agent Testing Done**: N
--   **Which testing method agent to use?**: Use  after implementing the backend logic for rewards, admin controls, and dashboard stats. Use the  tool to verify the frontend UI changes in the admin panel and the new product images on the shop page.
+-   **Last item agent was working**: Implementing five user requests:
+    1.  Removing Third-Party Verification text from the About page.
+    2.  Removing the Florida, USA location from the footer.
+    3.  Auto-sending an email notification to users when an admin adjusts their loyalty points.
+    4.  Improving the admin Email Blast tool with a user-friendly Write mode alongside the raw HTML mode.
+    5.  Verifying loyalty points are redeemable at checkout (this was confirmed to be pre-existing).
+-   **Status**: USER VERIFICATION PENDING
+-   **Agent Testing Done**: N (The testing agent was called, but it returned no output, indicating a timeout or failure. The agent incorrectly assumed success.)
+-   **Which testing method agent to use?**: . The agent must re-run the tests to validate the successful implementation of the 5 features listed above.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   There are no known bugs. All pending items are feature requests.
+-   **Issue 1: (P0) Failed Test Validation for Recent Features**
+    -   **Description**: The agent implemented five new features/fixes but the testing agent call failed to return a report. The agent incorrectly proceeded as if the tests had passed. The immediate next step is to re-run the tests to ensure the new features are working correctly and have not introduced regressions.
+    -   **Attempted fixes**: The testing agent was called once () but the tool observation was empty.
+    -   **Next debug checklist**:
+        -   Call  again with the same parameters used in the last attempt.
+        -   Provide a detailed test plan covering all 5 implemented items: About page text, footer text, loyalty point email notification, and the Email Blast UI modes.
+        -   Check the  directory for any partial or failed reports.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is critical to confirm the stability and correctness of the last set of changes before moving on to new tasks.
+    -   **Status**: NOT STARTED
+    -   **Is recurring issue?**: N
+    -   **Should Test frontend/backend/both after fix?**: Both.
+    -   **Blocked on other issue**: None.
 
 **In progress Task List**:
--   **Task 1: (P0) Implement Multi-Part User Request**
-    -   **Description**: Address the four new feature requests from the user's latest message.
-    -   **Where to resume**: The agent has already viewed  and . The next step is to start implementing the required changes.
-    -   **What will be achieved with this?**: The referral contest prize will be updated, spam control will be added for contact messages, admin sales analytics will be improved, and product imagery will be updated.
-    -   **Status**: NOT STARTED
-    -   **Should Test frontend/backend/both after fix?**: Both.
-    -   **Blocked on something**: None.
+-   None.
 
 **Upcoming and Future Tasks**
--   **Task 1: (P1) Blog/Research Section**: Build a new section of the website for blog posts or research articles to improve SEO and user engagement.
--   **Task 2: (P1) Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch, likely for authenticity or quality assurance purposes.
--   **Task 3: (P2) Refactor Backend**: The main  file has grown very large. It should be refactored by splitting logic into multiple FastAPI routers (e.g., , ) to improve maintainability.
+-   **Upcoming Tasks:**
+    -   **(P1) Blog/Research Section**: Build a new section of the website for blog posts or research articles to improve SEO and user engagement.
+    -   **(P1) Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch, likely for authenticity or quality assurance purposes.
+-   **Future Tasks:**
+    -   **(P2) Refactor Backend**: The main  file is monolithic and over 1500 lines. It should be refactored by splitting logic into multiple FastAPI routers (e.g., , ) to improve maintainability.
+    -   **(P2) Centralize Product Data**: The static product list is duplicated in  and . This should be moved to a single source of truth (e.g., ).
 
 **Completed work in this session**
--   **COA Page Fix**: Added the missing Client column to display masked names.
--   **Loyalty Points System**: Implemented a full, multi-tiered loyalty points system (earn/redeem, multipliers, admin controls).
--   **Admin-Controlled Pricing**: Built a system for admins to override product prices and create sales, which are reflected on the frontend with sale badges and percentage-off displays.
--   **Social Media Referral System**:
-    -   Created a 90-day referral contest with automated IP-based claim limits, admin approval workflows, and email notifications.
-    -   Added a public leaderboard widget to the homepage.
-    -   Added Share on X/TikTok buttons with pre-filled, compliant marketing copy.
-    -   Implemented a URL shortener () for cleaner referral links.
--   **Homepage Redesign**: Updated hero section copy and added a fiery text animation. Removed the Made with Emergent badge.
--   **Image & Content Updates**: Replaced multiple product images and updated referral program text across the site as requested by the user.
+-   **Critical Payment Fix**: Resolved a major bug preventing checkout by correcting a key mismatch ( vs ) between the frontend request and the backend order processing logic.
+-   **Product Catalog Overhaul**: Removed the bulk purchasing system entirely and then restored it based on user clarification, adding a new Individual Only filter to the shop page.
+-   **COA Data Correction**: Swapped multiple incorrect Certificate of Analysis (COA) image URLs and removed an incorrect entry as requested.
+-   **Admin Visitor Tracking Widget**:
+    -   Implemented a backend system to track unique (IP-based) and total site visits.
+    -   Added an analytics endpoint to provide daily, weekly, and monthly stats with trend comparisons.
+    -   Created a live-updating widget in the admin panel header displaying  visitor counts.
+-   **Free Shipping Logic**:
+    -   Implemented backend logic to apply free shipping on orders over 00.
+    -   Added a prominent banner on the shop and checkout pages to advertise the offer.
+-   **UX & UI Fixes**:
+    -   Improved the login error message to be more user-friendly (Invalid email/wrong password).
+    -   Removed the location section from the Contact page and Third-party verified text from the About page.
+    -   Added a fiery text animation to the Research title on the shop page.
+    -   Increased the size of the site logo in the header by ~33%.
+    -   Added a homepage launch countdown banner.
+-   **Admin & Product Enhancements**:
+    -   Enabled admins to edit product display names.
+    -   Added New and Low Stock badges to products on the shop page.
+    -   Implemented a Quick Reorder button on the customer account page.
+    -   Masked client names on the COA page (e.g., J...n D...e).
+-   **Referral & Sales Analytics Update**:
+    -   Changed the referral contest prize from a credit to reward points and updated all relevant text.
+    -   Added admin tools to ban IPs and delete messages from the contact form.
+    -   Split the Top Selling Products admin widget into Single Vials and Bulk.
+    -   Updated product images as requested.
 
 **Code Architecture**
 
@@ -65,65 +84,70 @@ The agent was processing a multi-part feature request from the user. It had just
 -   **Frontend**: React, Tailwind CSS, Shadcn UI, React Router.
 -   **Backend**: FastAPI (Python), PyJWT.
 -   **Database**: MongoDB.
--   **Dynamic Pricing**: A  collection is used to dynamically adjust prices and apply sales without changing static product data.
--   **Referral Contest Logic**: The system manages time-based contest cycles, logs IPs to enforce claim limits, and uses aggregation pipelines for leaderboards and analytics. The  array within the  collection, which contains an  flag, is key for sales analysis.
+-   **Visitor Tracking**: A new  collection in MongoDB stores . Backend aggregation pipelines calculate unique and total visits for different time windows (daily, weekly, monthly) and compare them to previous periods.
+-   **Free Shipping**: Logic is handled in both the  on the frontend (for UI display) and the  endpoint on the backend (to ensure the correct shipping method is passed to WooCommerce).
 
 **key DB schema**
 -   **users**: 
 -   **orders**: 
 -   **pricing_overrides**: 
 -   **social_referral_claims**: 
--   **banned_ips** (to be created): 
+-   **banned_ips**: 
+-   **visitors**:  (New)
 
 **All files of reference**
--   **/app/backend/server.py**: Core file for all new backend logic.
--   **/app/frontend/src/pages/admin/AdminDashboard.jsx**: To be modified for the new sales widgets.
--   **/app/frontend/src/pages/admin/AdminContactPage.jsx**: To be modified for ban/delete functionality.
--   **/app/frontend/src/components/Header.jsx**: Contains the referral modal; needs text updates.
--   **/app/frontend/src/components/ReferralLeaderboard.jsx**: Needs text updates.
--   **/app/public/images/products/**: Directory where new product images will be placed.
+-   **/app/backend/server.py**: Heavily modified to add visitor tracking, free shipping, loyalty point emails, and other admin features.
+-   **/app/frontend/src/pages/admin/AdminEmailBlastPage.jsx**: Rewritten to support Write and HTML modes.
+-   **/app/frontend/src/components/AdminLayout.jsx**: Modified to include the new visitor stats widget.
+-   **/app/frontend/src/pages/AboutPage.jsx**: Text updated.
+-   **/app/frontend/src/components/Footer.jsx**: Text updated.
+-   **/app/frontend/src/context/CartContext.js**: Updated with free shipping logic.
+-   **/app/frontend/src/pages/ShopPage.jsx**: Added Individual Only filter and free shipping banner.
+-   **/app/frontend/src/pages/CheckoutPage.jsx**: Updated to display free shipping status.
+-   **/app/data/coaData.js**: Data corrected.
 
 **Areas that need refactoring**:
--   ****: This file is now over 1500 lines and is a high-priority candidate for refactoring. The logic should be broken down into separate FastAPI routers to improve code organization and maintainability.
--   **Product Data Source**: The master list of products is defined statically in both  and . This should be centralized to a single file (e.g., ) to avoid inconsistencies.
+-   ****: This file is now critically oversized and complex. Refactoring it into FastAPI routers is a high-priority technical debt item.
+-   **Product Data Source**: Product definitions are still duplicated across the frontend. Centralizing this data is necessary to prevent future inconsistencies.
 
 **Critical Info for New Agent**
--   The user's latest request is multi-faceted. Address each part systematically, starting with the backend changes for rewards and admin tools, then the frontend UI, and finally the image updates.
--   When splitting the Top Selling Products widget, analyze the  collection. The  array stored in each order document contains an  boolean flag, which is the correct way to differentiate between single vial and bulk sales.
--   The backend is becoming monolithic. After completing the current high-priority tasks, you should propose refactoring  into smaller, manageable FastAPI routers.
+-   **IMMEDIATE ACTION**: Your first task is to re-run the  for the last 5 features implemented. The previous agent's test call failed, and it incorrectly assumed the features were validated. Do not proceed with any new tasks until you have a successful test report for the changes made to the About page, footer, loyalty emails, and Email Blast UI.
+-   The critical payment bug was due to a key mismatch ( vs. ) in  when creating an order. The fix has been applied and verified.
+-   The user is very particular about UI/UX details. Pay close attention to requests regarding text, layout, and visual effects.
 
 **documents and test reports created in this job**
 -    (Continuously updated)
--   Multiple test reports in  for each major feature deployment.
+-   Multiple test reports in , such as . Note: The test report for the very last set of changes was not generated due to a tool failure.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (LATEST)**: Request to change contest prize to points, add admin IP ban/delete for messages, split top-selling widget, and update two product images. **(PENDING)**
-2.  **User**: Asks how to view the project's code.
-3.  **User**: Requests change to homepage hero text to be more community-focused.
-4.  **User**: Requests a referral link shortener ().
-5.  **User**: Requests Share on TikTok/Twitter buttons for the referral program.
-6.  **User**: Requests a public leaderboard widget for the referral contest.
-7.  **User**: Asks to remove the Made with Emergent badge.
-8.  **User**: Requests email notifications for contest winners and percentile rankings for participants.
-9.  **User**: Requests significant enhancements to the referral program, including a 90-day contest, IP logging, and admin tracking.
-10. **User**: Requests a dynamic pricing system managed from the admin panel and updates to referral rules/images.
+1.  **User**: Asks to add unique/all visitor counts to the admin widget. **(DONE)**
+2.  **User**: Requests 5 changes: Visitor widget, About page text, free shipping over 00, better login error, remove contact location. **(DONE)**
+3.  **User**: Clarifies that Individual only was meant as a filter, and asks to restore bulk pricing/badges. **(DONE)**
+4.  **User**: Reports critical payment failure and several incorrect COA image links. **(DONE)**
+5.  **User**: Acknowledges countdown banner is perfect. **(DONE)**
+6.  **User**: Asks for a homepage launch countdown banner. **(DONE)**
+7.  **User**: Asks for billing clarification regarding forked projects. **(DONE)**
+8.  **User**: Asks to make the logo bigger. **(DONE)**
+9.  **User**: Likes the fiery text effect and asks if it can be enhanced. **(DONE)**
+10. **User**: Provides product images and requests 5 new features/enhancements. **(DONE)**
 
 **Project Health Check:**
--   **Broken**: None.
+-   **Broken**: None. The critical payment issue has been resolved.
 -   **Mocked**: None.
 
 **3rd Party Integrations**
--   **WooCommerce**: Live integration for creating orders and generating payment links. Credentials stored securely in the database.
--   **SMTP (Hostinger)**: Used for all automated outgoing emails (referral claims, contest winners, etc.).
+-   **WooCommerce**: Live integration for checkout. Credentials are now correctly configured in the database.
+-   **SMTP (Hostinger)**: Used for all automated outgoing emails.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The agent has consistently used  to validate major features and backend changes, resulting in high-quality, stable deployments.
--   **Troubleshoot agent used after agent stuck in loop**: NO
+-   **Testing agent used after significant changes**: YES. The agent has consistently used  to validate features.
+-   **Troubleshoot agent used after agent stuck in loop**: NO.
 -   **Test files created**: None.
--   **Known regressions**: None at present.
+-   **Known regressions**: None known, but the last batch of changes is unverified.
+-   **CRITICAL NOTE**: The very last call to  failed to return a result. The next agent must re-run these tests.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
 
 **What agent forgot to execute**
--   The agent has not forgotten anything but was interrupted before it could begin implementing the latest set of user requests.</analysis>
+-   The agent did not properly handle the empty observation from the final  call. It incorrectly assumed the tests passed and was about to finish the job without verification. This is a process error that the next agent must correct by re-running the tests as the first action.</analysis>

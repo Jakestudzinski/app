@@ -1,9 +1,20 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Crown, ArrowRight, Zap } from 'lucide-react';
 import { Button } from './ui/button';
 
 const PriceMatchBanner = ({ variant = 'home' }) => {
+  const [matchCount, setMatchCount] = useState(0);
+  const API = process.env.REACT_APP_BACKEND_URL;
+
+  useEffect(() => {
+    fetch(`${API}/api/price-match/count`)
+      .then(r => r.json())
+      .then(d => setMatchCount(d.count || 0))
+      .catch(() => {});
+  }, [API]);
+
   if (variant === 'shop') {
     return (
       <motion.div
@@ -28,12 +39,17 @@ const PriceMatchBanner = ({ variant = 'home' }) => {
               </p>
             </div>
           </div>
-          <Link to="/account">
-            <Button size="sm" className="bg-[#FFD700] hover:bg-[#E6C200] text-black rounded-none text-xs font-bold h-8 px-4">
-              Learn More <ArrowRight className="w-3.5 h-3.5 ml-1" />
-            </Button>
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/account">
+              <Button size="sm" className="bg-[#FFD700] hover:bg-[#E6C200] text-black rounded-none text-xs font-bold h-8 px-4">
+                Learn More <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </Button>
+            </Link>
+          </div>
         </div>
+        {matchCount > 0 && (
+          <p className="text-[9px] text-[#52525B] text-right mt-1 pr-1">{matchCount} price match{matchCount !== 1 ? 'es' : ''} completed on our site</p>
+        )}
       </motion.div>
     );
   }
@@ -74,10 +90,10 @@ const PriceMatchBanner = ({ variant = 'home' }) => {
 
                 <p className="text-base md:text-lg text-[#A1A1AA] mb-6 max-w-lg leading-relaxed">
                   Found a competitor with a lower price? Paste their URL and we'll
-                  <strong className="text-white"> beat it by $1</strong> — automatically verified, instantly applied.
+                  <strong className="text-white"> beat it by $1</strong> — automatically verified or manually reviewed within 24 hours.
                 </p>
 
-                <div className="flex flex-col sm:flex-row gap-3 mb-6">
+                <div className="flex flex-col sm:flex-row gap-3 mb-4">
                   <Link to="/shop">
                     <Button className="bg-[#FFD700] hover:bg-[#E6C200] text-black rounded-none px-6 h-12 text-sm font-black tracking-wide">
                       <Zap className="w-4 h-4 mr-2" />
@@ -85,6 +101,9 @@ const PriceMatchBanner = ({ variant = 'home' }) => {
                     </Button>
                   </Link>
                 </div>
+                {matchCount > 0 && (
+                  <p className="text-[10px] text-[#52525B]">{matchCount} price match{matchCount !== 1 ? 'es' : ''} completed on our site</p>
+                )}
               </motion.div>
             </div>
 
@@ -111,7 +130,7 @@ const PriceMatchBanner = ({ variant = 'home' }) => {
                     <div className="w-8 h-8 bg-[#FFD700]/20 flex items-center justify-center flex-shrink-0 text-[#FFD700] font-black text-sm">2</div>
                     <div>
                       <p className="text-sm font-bold text-white">Paste the URL</p>
-                      <p className="text-xs text-[#52525B]">We verify the price directly from their product page</p>
+                      <p className="text-xs text-[#52525B]">Auto-verified instantly, or manually reviewed within 24 hours</p>
                     </div>
                   </div>
                   {/* Step 3 */}

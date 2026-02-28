@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Search, RefreshCw, DollarSign, Tag, Pencil, AlertTriangle } from 'lucide-react';
+import { Package, Search, RefreshCw, DollarSign, Tag, Pencil, AlertTriangle, TrendingDown, Calendar, Hash } from 'lucide-react';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { individualProducts, bulkOnlyProducts } from '../../data/products';
@@ -14,24 +14,32 @@ export default function AdminInventoryPage() {
   const { token } = useAdminAuth();
   const [stock, setStock] = useState({});
   const [lowStockMap, setLowStockMap] = useState({});
+  const [quantities, setQuantities] = useState({});
+  const [restockDates, setRestockDates] = useState({});
+  const [projections, setProjections] = useState({});
   const [pricing, setPricing] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [saveMsg, setSaveMsg] = useState('');
+  const [showAlerts, setShowAlerts] = useState(false);
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   const fetchData = async () => {
     setLoading(true);
-    const [stockRes, pricingRes] = await Promise.all([
+    const [stockRes, pricingRes, projRes] = await Promise.all([
       fetch(`${API}/api/admin/stock`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/pricing`, { headers }).then(r => r.json()),
+      fetch(`${API}/api/admin/inventory/projections`, { headers }).then(r => r.json()),
     ]);
     setStock(stockRes.stock || {});
     setLowStockMap(stockRes.lowStock || {});
+    setQuantities(stockRes.quantities || {});
+    setRestockDates(stockRes.restockDates || {});
     setPricing(pricingRes.pricing || {});
+    setProjections(projRes.projections || {});
     setLoading(false);
   };
 
@@ -56,6 +64,24 @@ export default function AdminInventoryPage() {
     });
   };
 
+  const saveQuantity = async (productId) => {
+    const qty = editForm.quantity ?? quantities[productId] ?? 0;
+    const restock = editForm.restockDate ?? restockDates[productId] ?? '';
+    await fetch(`${API}/api/admin/stock/${productId}`, {
+      method: 'POST', headers,
+      body: JSON.stringify({
+        inStock: stock[productId] !== false,
+        lowStock: lowStockMap[productId] || false,
+        quantity: parseInt(qty) || 0,
+        restockDate: restock || null,
+      }),
+    });
+    setQuantities(prev => ({ ...prev, [productId]: parseInt(qty) || 0 }));
+    if (restock) setRestockDates(prev => ({ ...prev, [productId]: restock }));
+    setSaveMsg(`${productId} inventory saved`);
+    setTimeout(() => setSaveMsg(''), 2000);
+  };
+
   const startEdit = (product) => {
     const override = pricing[product.id] || {};
     setEditingId(product.id);
@@ -64,15 +90,27 @@ export default function AdminInventoryPage() {
       bulkPrice: override.bulkPrice ?? product.bulkPrice ?? null,
       onSale: override.onSale || false,
       displayName: override.displayName || product.name,
+      trialDataUrl: override.trialDataUrl || '',
+      quantity: quantities[product.id] ?? 0,
+      restockDate: restockDates[product.id] || '',
     });
     setSaveMsg('');
   };
 
   const savePrice = async (productId) => {
+    // Save pricing
     await fetch(`${API}/api/admin/pricing/${productId}`, {
       method: 'POST', headers,
-      body: JSON.stringify(editForm),
+      body: JSON.stringify({
+        singlePrice: editForm.singlePrice,
+        bulkPrice: editForm.bulkPrice,
+        onSale: editForm.onSale,
+        displayName: editForm.displayName,
+        trialDataUrl: editForm.trialDataUrl,
+      }),
     });
+    // Save inventory
+    await saveQuantity(productId);
     setPricing(prev => ({ ...prev, [productId]: { ...editForm, productId } }));
     setEditingId(null);
     setSaveMsg(`${productId} saved`);
@@ -101,6 +139,10 @@ export default function AdminInventoryPage() {
   const outOfStockCount = allProducts.length - inStockCount;
   const onSaleCount = allProducts.filter(p => pricing[p.id]?.onSale).length;
   const lowStockCount = allProducts.filter(p => lowStockMap[p.id]).length;
+  const reorderAlerts = allProducts.filter(p => {
+    const proj = projections[p.id];
+    return proj && proj.needsReorder;
+  });
 
   return (
     <div data-testid="admin-inventory-page">
@@ -116,11 +158,46 @@ export default function AdminInventoryPage() {
         </div>
         <div className="flex items-center gap-2">
           {saveMsg && <span className="text-xs text-[#34C759]">{saveMsg}</span>}
+          {reorderAlerts.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAlerts(!showAlerts)}
+              className={`rounded-none text-xs ${showAlerts ? 'border-[#FF3B30] text-[#FF3B30]' : 'border-[#FF9500] text-[#FF9500]'}`}
+              data-testid="reorder-alerts-btn"
+            >
+              <AlertTriangle className="w-3 h-3 mr-1" /> {reorderAlerts.length} Reorder Alert{reorderAlerts.length > 1 ? 's' : ''}
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={fetchData} className="text-[#A1A1AA]">
             <RefreshCw className="w-4 h-4" />
           </Button>
         </div>
       </div>
+
+      {/* Reorder Alerts Panel */}
+      {showAlerts && reorderAlerts.length > 0 && (
+        <div className="bg-[#FF3B30]/5 border border-[#FF3B30]/20 p-4 mb-6 space-y-2" data-testid="reorder-alerts-panel">
+          <h3 className="text-sm font-bold text-[#FF3B30] flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4" /> Reorder Alerts — Low Projected Supply
+          </h3>
+          {reorderAlerts.map(p => {
+            const proj = projections[p.id] || {};
+            return (
+              <div key={p.id} className="flex items-center justify-between bg-[#0A0A0A] p-3 border border-[#FF3B30]/10">
+                <div>
+                  <p className="text-sm font-semibold text-white">{getDisplayName(p)} <span className="text-[#52525B] text-xs">({p.dosage})</span></p>
+                  <p className="text-xs text-[#A1A1AA]">
+                    {proj.quantity || 0} units remaining | {proj.avgDaily || 0}/day avg | 
+                    <span className="text-[#FF3B30] font-bold"> {proj.daysOfSupply ?? '?'} days supply</span>
+                  </p>
+                </div>
+                <TrendingDown className="w-5 h-5 text-[#FF3B30]" />
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="relative mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#52525B]" />
@@ -139,12 +216,12 @@ export default function AdminInventoryPage() {
         <div className="space-y-1">
           <div className="grid grid-cols-12 gap-3 px-4 py-2 text-[10px] text-[#52525B] uppercase tracking-wider">
             <div className="col-span-3">Product</div>
-            <div className="col-span-1">Type</div>
-            <div className="col-span-2">Single</div>
-            <div className="col-span-2">Bulk</div>
+            <div className="col-span-1">Qty</div>
+            <div className="col-span-1">Supply</div>
+            <div className="col-span-2">Single / Bulk</div>
             <div className="col-span-1 text-center">Sale</div>
             <div className="col-span-1">Stock</div>
-            <div className="col-span-2">Actions</div>
+            <div className="col-span-3">Actions</div>
           </div>
 
           {filtered.map(product => {
@@ -153,6 +230,8 @@ export default function AdminInventoryPage() {
             const dp = getDisplayPrice(product);
             const dName = getDisplayName(product);
             const isEditing = editingId === product.id;
+            const qty = quantities[product.id] ?? 0;
+            const proj = projections[product.id] || {};
             const singleChanged = dp.single !== product.singlePrice && dp.single !== null;
             const bulkChanged = dp.bulk !== product.bulkPrice && dp.bulk !== null;
             const singleDown = singleChanged && dp.single < product.singlePrice;
@@ -162,7 +241,7 @@ export default function AdminInventoryPage() {
               <div key={product.id}>
                 <div
                   className={`grid grid-cols-12 gap-3 px-4 py-3 items-center border border-white/5 ${
-                    dp.onSale ? 'bg-[#FFD700]/5 border-[#FFD700]/20' : !isInStock ? 'bg-[#FF3B30]/5' : isLow ? 'bg-[#FF9500]/5 border-[#FF9500]/20' : 'bg-[#0A0A0A]'
+                    proj.needsReorder ? 'bg-[#FF3B30]/5 border-[#FF3B30]/20' : dp.onSale ? 'bg-[#FFD700]/5 border-[#FFD700]/20' : !isInStock ? 'bg-[#FF3B30]/5' : isLow ? 'bg-[#FF9500]/5 border-[#FF9500]/20' : 'bg-[#0A0A0A]'
                   }`}
                   data-testid={`inventory-row-${product.id}`}
                 >
@@ -175,44 +254,29 @@ export default function AdminInventoryPage() {
                         ) : product.name}
                         {dp.onSale && <span className="text-[10px] font-bold text-[#FFD700] bg-[#FFD700]/20 px-1.5 py-0.5">SALE</span>}
                         {isLow && isInStock && <span className="text-[10px] font-bold text-[#FF9500] bg-[#FF9500]/20 px-1.5 py-0.5">LOW</span>}
+                        {proj.needsReorder && <span className="text-[10px] font-bold text-[#FF3B30] bg-[#FF3B30]/20 px-1.5 py-0.5">REORDER</span>}
                       </p>
-                      <p className="text-xs text-[#52525B]">{product.dosage}</p>
+                      <p className="text-xs text-[#52525B]">{product.dosage} | {product.type === 'Bulk Only' ? 'Bulk' : 'Both'}</p>
                     </div>
                   </div>
                   <div className="col-span-1">
-                    <span className={`text-[10px] px-1.5 py-0.5 ${product.type === 'Bulk Only' ? 'bg-[#FF6B00]/20 text-[#FF6B00]' : 'bg-white/5 text-[#52525B]'}`}>
-                      {product.type === 'Bulk Only' ? 'Bulk' : 'Both'}
+                    <span className={`text-sm font-bold ${qty === 0 ? 'text-[#FF3B30]' : qty < 20 ? 'text-[#FF9500]' : 'text-white'}`}>
+                      {qty}
                     </span>
                   </div>
-                  <div className="col-span-2 text-sm">
-                    {product.singlePrice ? (
-                      <div>
-                        {singleChanged ? (
-                          <>
-                            <span className="text-[#52525B] line-through text-xs">${product.singlePrice}</span>
-                            <span className={`ml-1 font-bold ${singleDown ? 'text-[#34C759]' : 'text-[#FF9500]'}`}>${dp.single}</span>
-                            {singleDown && <span className="ml-1 text-[10px] text-[#34C759]">-{Math.round((1 - dp.single / product.singlePrice) * 100)}%</span>}
-                          </>
-                        ) : (
-                          <span className="text-white">${dp.single}</span>
-                        )}
-                      </div>
-                    ) : <span className="text-[#52525B]">—</span>}
+                  <div className="col-span-1">
+                    {proj.daysOfSupply != null ? (
+                      <span className={`text-xs font-bold ${proj.daysOfSupply < 7 ? 'text-[#FF3B30]' : proj.daysOfSupply < 14 ? 'text-[#FF9500]' : 'text-[#34C759]'}`}>
+                        {proj.daysOfSupply}d
+                      </span>
+                    ) : (
+                      <span className="text-xs text-[#52525B]">—</span>
+                    )}
                   </div>
-                  <div className="col-span-2 text-sm">
-                    {product.bulkPrice ? (
-                      <div>
-                        {bulkChanged ? (
-                          <>
-                            <span className="text-[#52525B] line-through text-xs">${product.bulkPrice}</span>
-                            <span className={`ml-1 font-bold ${bulkDown ? 'text-[#34C759]' : 'text-[#FF9500]'}`}>${dp.bulk}</span>
-                            {bulkDown && <span className="ml-1 text-[10px] text-[#34C759]">-{Math.round((1 - dp.bulk / product.bulkPrice) * 100)}%</span>}
-                          </>
-                        ) : (
-                          <span className="text-white">${dp.bulk}/{product.bulkQty}</span>
-                        )}
-                      </div>
-                    ) : <span className="text-[#52525B]">—</span>}
+                  <div className="col-span-2 text-xs">
+                    <span className="text-white">{dp.single != null ? `$${dp.single}` : '—'}</span>
+                    <span className="text-[#52525B]"> / </span>
+                    <span className="text-white">{dp.bulk != null ? `$${dp.bulk}` : '—'}</span>
                   </div>
                   <div className="col-span-1 text-center">
                     {dp.onSale ? (
@@ -237,7 +301,7 @@ export default function AdminInventoryPage() {
                       </button>
                     )}
                   </div>
-                  <div className="col-span-2 flex gap-1">
+                  <div className="col-span-3 flex gap-1">
                     <Button
                       size="sm"
                       variant="outline"
@@ -264,39 +328,62 @@ export default function AdminInventoryPage() {
                         data-testid={`input-name-${product.id}`}
                       />
                     </div>
-                    {/* Pricing */}
+                    {/* Inventory */}
                     <div className="grid grid-cols-12 gap-3 items-center">
-                      <div className="col-span-3 text-xs text-[#A1A1AA]">
-                        Base: ${product.singlePrice || '—'} / ${product.bulkPrice || '—'}
+                      <div className="col-span-2">
+                        <label className="text-[10px] text-[#52525B] uppercase tracking-wider block mb-1">
+                          <Hash className="w-3 h-3 inline mr-1" />Quantity
+                        </label>
+                        <Input
+                          type="number"
+                          value={editForm.quantity ?? ''}
+                          onChange={e => setEditForm(f => ({ ...f, quantity: e.target.value }))}
+                          className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
+                          placeholder="0"
+                          data-testid={`input-qty-${product.id}`}
+                        />
                       </div>
-                      <div className="col-span-1"></div>
+                      <div className="col-span-3">
+                        <label className="text-[10px] text-[#52525B] uppercase tracking-wider block mb-1">
+                          <Calendar className="w-3 h-3 inline mr-1" />Restock Date
+                        </label>
+                        <Input
+                          type="date"
+                          value={editForm.restockDate || ''}
+                          onChange={e => setEditForm(f => ({ ...f, restockDate: e.target.value }))}
+                          className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
+                          data-testid={`input-restock-${product.id}`}
+                        />
+                      </div>
                       <div className="col-span-2">
                         {product.singlePrice != null && (
-                          <Input
-                            type="number"
-                            step="1"
-                            value={editForm.singlePrice ?? ''}
-                            onChange={e => setEditForm(f => ({ ...f, singlePrice: parseFloat(e.target.value) || null }))}
-                            className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
-                            placeholder="Single $"
-                            data-testid={`input-single-${product.id}`}
-                          />
+                          <>
+                            <label className="text-[10px] text-[#52525B] uppercase tracking-wider block mb-1">Single $</label>
+                            <Input
+                              type="number" step="1"
+                              value={editForm.singlePrice ?? ''}
+                              onChange={e => setEditForm(f => ({ ...f, singlePrice: parseFloat(e.target.value) || null }))}
+                              className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
+                              data-testid={`input-single-${product.id}`}
+                            />
+                          </>
                         )}
                       </div>
                       <div className="col-span-2">
                         {product.bulkPrice != null && (
-                          <Input
-                            type="number"
-                            step="1"
-                            value={editForm.bulkPrice ?? ''}
-                            onChange={e => setEditForm(f => ({ ...f, bulkPrice: parseFloat(e.target.value) || null }))}
-                            className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
-                            placeholder="Bulk $"
-                            data-testid={`input-bulk-${product.id}`}
-                          />
+                          <>
+                            <label className="text-[10px] text-[#52525B] uppercase tracking-wider block mb-1">Bulk $</label>
+                            <Input
+                              type="number" step="1"
+                              value={editForm.bulkPrice ?? ''}
+                              onChange={e => setEditForm(f => ({ ...f, bulkPrice: parseFloat(e.target.value) || null }))}
+                              className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs"
+                              data-testid={`input-bulk-${product.id}`}
+                            />
+                          </>
                         )}
                       </div>
-                      <div className="col-span-1 text-center">
+                      <div className="col-span-1 text-center pt-4">
                         <label className="flex items-center justify-center gap-1 cursor-pointer">
                           <input
                             type="checkbox"
@@ -305,10 +392,10 @@ export default function AdminInventoryPage() {
                             className="w-4 h-4 accent-[#FFD700]"
                             data-testid={`sale-toggle-${product.id}`}
                           />
+                          <span className="text-[9px] text-[#52525B]">Sale</span>
                         </label>
                       </div>
-                      <div className="col-span-1"></div>
-                      <div className="col-span-2">
+                      <div className="col-span-2 pt-4">
                         <Button
                           size="sm"
                           onClick={() => savePrice(product.id)}
@@ -319,6 +406,35 @@ export default function AdminInventoryPage() {
                         </Button>
                       </div>
                     </div>
+                    {/* Trial Data URL */}
+                    <div className="flex items-center gap-3">
+                      <label className="text-[10px] text-[#52525B] uppercase tracking-wider w-24 flex-shrink-0">Trial Data URL</label>
+                      <Input
+                        value={editForm.trialDataUrl || ''}
+                        onChange={e => setEditForm(f => ({ ...f, trialDataUrl: e.target.value }))}
+                        className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs flex-1"
+                        placeholder={`https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(product.name)}`}
+                        data-testid={`input-trial-${product.id}`}
+                      />
+                    </div>
+                    {!editForm.trialDataUrl && (
+                      <p className="text-[10px] text-[#52525B] ml-[108px]">
+                        Suggested: <button
+                          className="text-[#FF3B30] hover:underline"
+                          onClick={() => setEditForm(f => ({ ...f, trialDataUrl: `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(product.name)}` }))}
+                        >
+                          PubMed search for {product.name}
+                        </button>
+                      </p>
+                    )}
+                    {/* Projection Info */}
+                    {proj.avgDaily > 0 && (
+                      <div className="flex items-center gap-4 ml-[108px] text-[10px] text-[#A1A1AA]">
+                        <span>Sold 30d: <strong className="text-white">{proj.sold30d}</strong></span>
+                        <span>Avg/day: <strong className="text-white">{proj.avgDaily}</strong></span>
+                        <span>Days supply: <strong className={proj.daysOfSupply < 14 ? 'text-[#FF3B30]' : 'text-[#34C759]'}>{proj.daysOfSupply}</strong></span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

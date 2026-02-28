@@ -65,9 +65,16 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
   const handleAddToCart = () => {
     const isBulk = isBulkOnly || purchaseMode === 'bulk';
     const qty = isBulk ? parseInt(bulkQuantity) : 1;
-    // If there's an active price match for single vial, use the matched price
-    const matchedPrice = (!isBulk && activeMatch?.matchedPrice) ? activeMatch.matchedPrice : null;
-    addToCart({ ...product, image: getProductImage(product.id).url }, 1, isBulk, qty, matchedPrice);
+    // Use price match if available, otherwise use sale/override price, then fallback to base price
+    let finalPrice = null;
+    if (activeMatch?.matchedPrice && ((isBulk && activeMatch.isBulk) || (!isBulk && !activeMatch.isBulk))) {
+      finalPrice = activeMatch.matchedPrice;
+    } else if (isBulk && activeBulk !== product.bulkPrice) {
+      finalPrice = activeBulk * (qty / 10);
+    } else if (!isBulk && activeSingle !== product.singlePrice) {
+      finalPrice = activeSingle;
+    }
+    addToCart({ ...product, image: getProductImage(product.id).url }, 1, isBulk, qty, finalPrice);
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
   };

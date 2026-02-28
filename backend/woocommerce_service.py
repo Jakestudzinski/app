@@ -113,15 +113,28 @@ def create_wc_order(order_doc, db_wc_config=None):
     if fee_lines:
         wc_data["fee_lines"] = fee_lines
 
-    # Add discount as a coupon line or fee
+    # Add discount as a negative fee line (append, don't overwrite)
     discount = order_doc.get("discount", 0)
     if discount > 0:
-        wc_data["fee_lines"] = [
-            {
-                "name": f"Promo: {order_doc.get('promoCode', 'DISCOUNT')}",
-                "total": str(-discount),
-            }
-        ]
+        if "fee_lines" not in wc_data:
+            wc_data["fee_lines"] = []
+        wc_data["fee_lines"].append({
+            "name": f"Promo: {order_doc.get('promoCode', 'DISCOUNT')}",
+            "total": str(-discount),
+            "tax_status": "none",
+        })
+
+    # Add loyalty discount as a negative fee line
+    loyalty_discount = order_doc.get("loyaltyDiscount", 0)
+    if loyalty_discount > 0:
+        if "fee_lines" not in wc_data:
+            wc_data["fee_lines"] = []
+        points_used = order_doc.get("loyaltyPointsUsed", 0)
+        wc_data["fee_lines"].append({
+            "name": f"Loyalty Points ({points_used} pts)",
+            "total": str(-loyalty_discount),
+            "tax_status": "none",
+        })
 
     try:
         api_url = f"{wc_url.rstrip('/')}/wp-json/wc/v3/orders"

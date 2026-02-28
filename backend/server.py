@@ -682,6 +682,12 @@ async def create_order(request: dict):
                 {"orderId": order_id},
                 {"$set": {"wcOrderId": wc_order_id, "paymentUrl": payment_url}}
             )
+        else:
+            logger.error(f"WooCommerce order creation failed for {order_id} - total: {round(total, 2)}, discount: {round(discount, 2)}, loyaltyDiscount: {loyalty_discount}")
+            await db.orders.update_one(
+                {"orderId": order_id},
+                {"$set": {"wcError": "WooCommerce order creation failed"}}
+            )
 
         # Note: Confirmation email is now sent when payment is processed via WooCommerce webhook
         # (Previously sent here before payment)

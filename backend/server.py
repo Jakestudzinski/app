@@ -1549,10 +1549,10 @@ async def wc_webhook(request: Request):
 # --- Loyalty Points System ---
 
 DEFAULT_TIERS = [
-    {"name": "Bronze", "minPoints": 0, "multiplier": 1.0, "color": "#CD7F32"},
-    {"name": "Silver", "minPoints": 500, "multiplier": 1.25, "color": "#C0C0C0"},
-    {"name": "Gold", "minPoints": 2000, "multiplier": 1.5, "color": "#FFD700"},
-    {"name": "Platinum", "minPoints": 5000, "multiplier": 2.0, "color": "#E5E4E2"},
+    {"name": "Bronze", "minPoints": 0, "multiplier": 1.0, "color": "#CD7F32", "perks": ["Earn 1 point per $1 spent", "Access to member-only promos"]},
+    {"name": "Silver", "minPoints": 500, "multiplier": 1.25, "color": "#C0C0C0", "perks": ["1.25x point multiplier on all purchases", "All Bronze perks"]},
+    {"name": "Gold", "minPoints": 2000, "multiplier": 1.5, "color": "#FFD700", "perks": ["1.5x point multiplier on all purchases", "Price Match Guarantee access", "Priority customer support", "All Silver perks"]},
+    {"name": "Platinum", "minPoints": 5000, "multiplier": 2.0, "color": "#E5E4E2", "perks": ["2x point multiplier on all purchases", "Price Match Guarantee access", "Expedited packaging", "Exclusive Platinum-only offers", "All Gold perks"]},
 ]
 
 

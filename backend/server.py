@@ -2323,6 +2323,7 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
         "matchedPrice": matched_price,
         "originalPrice": our_price,
         "status": "matched",
+        "ip_address": client_ip,
         "createdAt": datetime.now(timezone.utc).isoformat(),
     })
 
@@ -2335,6 +2336,7 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
             "competitorPrice": competitor_price,
             "competitorUrl": url,
             "originalPrice": our_price,
+            "ip_address": client_ip,
             "createdAt": datetime.now(timezone.utc).isoformat(),
             "expiresAt": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
         }},

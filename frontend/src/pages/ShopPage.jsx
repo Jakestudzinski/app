@@ -341,6 +341,9 @@ export const ShopPage = () => {
           outOfStock={selectedProduct ? isOutOfStock(selectedProduct.id) : false}
           priceOverride={selectedProduct ? pricingOverrides[selectedProduct.id] : null}
           stockInfo={selectedProduct ? stockStatus[selectedProduct.id] : null}
+          customerTier={customerTier}
+          customerToken={customerToken}
+          onPriceMatched={handlePriceMatched}
         />
 
         {/* Recently Viewed */}

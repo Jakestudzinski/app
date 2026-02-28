@@ -2654,6 +2654,9 @@ async def price_match_manual_request(body: dict, request: Request, email: str = 
     if recent_checks + recent_manual >= 1:
         raise HTTPException(status_code=429, detail="You can submit one price match per week. Please try again next week.")
 
+    # Scan URL for safety
+    url_scan = await asyncio.get_event_loop().run_in_executor(None, scan_url_safety, url)
+
     request_id = str(uuid.uuid4())[:12]
     await db.price_match_requests.insert_one({
         "requestId": request_id,
@@ -2667,6 +2670,7 @@ async def price_match_manual_request(body: dict, request: Request, email: str = 
         "status": "pending",
         "adminResponse": None,
         "ip_address": client_ip,
+        "urlScan": url_scan,
         "createdAt": datetime.now(timezone.utc).isoformat(),
     })
 

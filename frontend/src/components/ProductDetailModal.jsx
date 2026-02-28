@@ -20,12 +20,16 @@ import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
-export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts = [], onViewRelated, outOfStock = false, priceOverride, stockInfo, customerTier, customerToken, onPriceMatched, totalMatches = 0 }) => {
+export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts = [], onViewRelated, outOfStock = false, priceOverride, stockInfo, customerTier, customerToken, onPriceMatched, totalMatches = 0, activePriceMatch }) => {
   const [purchaseMode, setPurchaseMode] = useState('single');
   const [bulkQuantity, setBulkQuantity] = useState('10');
   const [addedToCart, setAddedToCart] = useState(false);
+  const [localMatch, setLocalMatch] = useState(null);
   
   const { addToCart, setIsCartOpen } = useCart();
+
+  // Use either prop-provided match or locally matched price
+  const activeMatch = localMatch || activePriceMatch;
 
   if (!product) return null;
 

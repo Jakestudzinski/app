@@ -12,7 +12,7 @@ import {
 } from '../components/ui/select';
 import { ProductCard } from '../components/ProductCard';
 import { ProductDetailModal } from '../components/ProductDetailModal';
-import { getAllProducts, getCategories } from '../data/products';
+import { getAllProducts } from '../data/products';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import ProductImage from '../components/ProductImage';
 

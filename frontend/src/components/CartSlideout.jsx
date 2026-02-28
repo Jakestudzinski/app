@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { X, ShoppingCart, Trash2, Plus, Minus, ArrowRight } from 'lucide-react';
+import { X, ShoppingCart, Trash2, Plus, Minus, ArrowRight, Crown } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Button } from './ui/button';
 import ProductImage from './ProductImage';
@@ -104,7 +104,17 @@ export const CartSlideout = () => {
                             BULK
                           </span>
                         )}
-                        <p className="text-[#FF3B30] font-bold mt-2">
+                        {item.priceMatched && (
+                          <div className="mt-1">
+                            <span className="inline-flex items-center gap-1 text-[10px] bg-[#FFD700]/20 text-[#FFD700] px-2 py-0.5" data-testid={`cart-price-matched-${item.id}`}>
+                              <Crown className="w-3 h-3" /> PRICE MATCHED
+                            </span>
+                            {item.originalPrice && (
+                              <span className="text-[10px] text-[#52525B] line-through ml-2">${item.originalPrice.toFixed(2)}</span>
+                            )}
+                          </div>
+                        )}
+                        <p className={`font-bold mt-2 ${item.priceMatched ? 'text-[#FFD700]' : 'text-[#FF3B30]'}`}>
                           ${item.price.toFixed(2)}
                         </p>
                       </div>

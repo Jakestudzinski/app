@@ -157,6 +157,50 @@ export default function AdminPriceMatchPage() {
                         {req.ip_address && <span className="text-[#52525B]">IP: {req.ip_address}</span>}
                       </div>
                     )}
+
+                    {/* URL Security Scan Results */}
+                    {req.urlScan && (
+                      <div className={`mb-2 p-2 border text-[10px] ${
+                        req.urlScan.riskLevel === 'high' ? 'bg-[#FF3B30]/5 border-[#FF3B30]/20' :
+                        req.urlScan.riskLevel === 'medium' ? 'bg-[#FF9500]/5 border-[#FF9500]/20' :
+                        'bg-[#34C759]/5 border-[#34C759]/20'
+                      }`} data-testid={`url-scan-${req.requestId}`}>
+                        <div className="flex items-center gap-2 mb-1">
+                          {req.urlScan.riskLevel === 'high' ? (
+                            <ShieldAlert className="w-3.5 h-3.5 text-[#FF3B30]" />
+                          ) : req.urlScan.riskLevel === 'medium' ? (
+                            <Shield className="w-3.5 h-3.5 text-[#FF9500]" />
+                          ) : (
+                            <Shield className="w-3.5 h-3.5 text-[#34C759]" />
+                          )}
+                          <span className={`font-bold uppercase ${
+                            req.urlScan.riskLevel === 'high' ? 'text-[#FF3B30]' :
+                            req.urlScan.riskLevel === 'medium' ? 'text-[#FF9500]' : 'text-[#34C759]'
+                          }`}>
+                            URL Security: {req.urlScan.riskLevel} risk (score: {req.urlScan.riskScore})
+                          </span>
+                          <span className="text-[#52525B] ml-auto">{req.urlScan.domain} | {req.urlScan.usesHttps ? 'HTTPS' : 'HTTP'}</span>
+                        </div>
+                        {req.urlScan.risks?.length > 0 && (
+                          <div className="space-y-0.5 mt-1">
+                            {req.urlScan.risks.map((r, i) => (
+                              <div key={i} className="flex items-center gap-1 text-[#FF3B30]">
+                                <X className="w-2.5 h-2.5 flex-shrink-0" /> {r}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {req.urlScan.warnings?.length > 0 && (
+                          <div className="space-y-0.5 mt-1">
+                            {req.urlScan.warnings.map((w, i) => (
+                              <div key={i} className="flex items-center gap-1 text-[#FF9500]">
+                                <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0" /> {w}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                     <div className="grid grid-cols-4 gap-4 text-xs mb-2">
                       <div>
                         <p className="text-[10px] text-[#52525B]">Customer</p>

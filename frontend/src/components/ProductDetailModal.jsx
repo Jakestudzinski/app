@@ -65,9 +65,16 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
   const handleAddToCart = () => {
     const isBulk = isBulkOnly || purchaseMode === 'bulk';
     const qty = isBulk ? parseInt(bulkQuantity) : 1;
-    addToCart({ ...product, image: getProductImage(product.id).url }, 1, isBulk, qty);
+    // If there's an active price match for single vial, use the matched price
+    const matchedPrice = (!isBulk && activeMatch?.matchedPrice) ? activeMatch.matchedPrice : null;
+    addToCart({ ...product, image: getProductImage(product.id).url }, 1, isBulk, qty, matchedPrice);
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
+  };
+
+  const handleLocalPriceMatch = (productId, matchedPrice, matchId) => {
+    setLocalMatch({ matchedPrice, matchId });
+    if (onPriceMatched) onPriceMatched(productId, matchedPrice, matchId);
   };
 
   const handleViewCart = () => {

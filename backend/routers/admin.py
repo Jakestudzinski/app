@@ -1166,3 +1166,133 @@ def _send_loyalty_adjustment_email(email: str, points: int, action: str, new_bal
     </div>"""
     loop = asyncio.get_event_loop()
     loop.run_in_executor(None, _send_email, email, "Loyalty Points Update - Red Pepper Labs", html)
+
+
+
+# --- Customer Analytics ---
+
+@router.get("/admin/customer-analytics")
+async def admin_customer_analytics(username: str = Depends(verify_token)):
+    """Comprehensive customer analytics: CLV, tier distribution, top customers, trends."""
+    now = datetime.now(timezone.utc)
+    thirty_days_ago = (now - timedelta(days=30)).isoformat()
+    config = await get_loyalty_settings()
+    tiers = config.get("tiers", DEFAULT_TIERS)
+    redemption_rate = config.get("redemptionRate", 100.0)
+
+    # All customers
+    all_customers = await db.customers.find(
+        {}, {"_id": 0, "passwordHash": 0}
+    ).to_list(10000)
+    total_customers = len(all_customers)
+
+    # Tier distribution
+    tier_dist = {}
+    for t in tiers:
+        tier_dist[t["name"]] = {"count": 0, "color": t["color"], "minPoints": t["minPoints"]}
+    for c in all_customers:
+        lifetime = c.get("lifetimePoints", c.get("loyaltyPoints", 0))
+        t = get_customer_tier(lifetime, tiers)
+        if t["name"] in tier_dist:
+            tier_dist[t["name"]]["count"] += 1
+
+    # All paid orders
+    paid_orders = await db.orders.find(
+        {"paymentStatus": "paid"},
+        {"_id": 0, "customer": 1, "total": 1, "createdAt": 1, "items": 1}
+    ).to_list(10000)
+
+    # Customer spending data
+    customer_data = {}
+    for o in paid_orders:
+        email = o.get("customer", {}).get("email", "").lower()
+        if not email:
+            continue
+        if email not in customer_data:
+            customer_data[email] = {
+                "email": email,
+                "name": f"{o.get('customer', {}).get('firstName', '')} {o.get('customer', {}).get('lastName', '')}".strip(),
+                "totalSpent": 0,
+                "orderCount": 0,
+                "firstOrder": o.get("createdAt", ""),
+                "lastOrder": o.get("createdAt", ""),
+            }
+        customer_data[email]["totalSpent"] += o.get("total", 0)
+        customer_data[email]["orderCount"] += 1
+        if o.get("createdAt", "") > customer_data[email]["lastOrder"]:
+            customer_data[email]["lastOrder"] = o.get("createdAt", "")
+        if o.get("createdAt", "") < customer_data[email]["firstOrder"]:
+            customer_data[email]["firstOrder"] = o.get("createdAt", "")
+
+    # Enrich with loyalty data
+    for email, cd in customer_data.items():
+        cust = next((c for c in all_customers if c.get("email", "").lower() == email), None)
+        if cust:
+            lifetime = cust.get("lifetimePoints", cust.get("loyaltyPoints", 0))
+            t = get_customer_tier(lifetime, tiers)
+            cd["tier"] = t["name"]
+            cd["tierColor"] = t["color"]
+            cd["loyaltyPoints"] = cust.get("loyaltyPoints", 0)
+            cd["lifetimePoints"] = lifetime
+        else:
+            cd["tier"] = "Bronze"
+            cd["tierColor"] = "#CD7F32"
+            cd["loyaltyPoints"] = 0
+            cd["lifetimePoints"] = 0
+
+    # Top customers by revenue
+    top_by_revenue = sorted(customer_data.values(), key=lambda x: x["totalSpent"], reverse=True)[:15]
+    for c in top_by_revenue:
+        c["totalSpent"] = round(c["totalSpent"], 2)
+        c["clv"] = round(c["totalSpent"], 2)
+
+    # KPIs
+    all_spends = [cd["totalSpent"] for cd in customer_data.values()]
+    avg_clv = round(sum(all_spends) / len(all_spends), 2) if all_spends else 0
+    total_revenue = round(sum(all_spends), 2)
+
+    all_order_totals = [o.get("total", 0) for o in paid_orders]
+    avg_aov = round(sum(all_order_totals) / len(all_order_totals), 2) if all_order_totals else 0
+
+    # New vs returning (last 30 days)
+    recent_orders = [o for o in paid_orders if o.get("createdAt", "") >= thirty_days_ago]
+    recent_emails = set()
+    new_customers_30d = 0
+    returning_customers_30d = 0
+    for o in recent_orders:
+        email = o.get("customer", {}).get("email", "").lower()
+        if email and email not in recent_emails:
+            recent_emails.add(email)
+            cd = customer_data.get(email, {})
+            if cd.get("firstOrder", "") >= thirty_days_ago:
+                new_customers_30d += 1
+            else:
+                returning_customers_30d += 1
+
+    # New customers per day (last 30 days)
+    daily_new = {}
+    for cd in customer_data.values():
+        first = cd.get("firstOrder", "")[:10]
+        if first >= thirty_days_ago[:10]:
+            daily_new[first] = daily_new.get(first, 0) + 1
+
+    daily_new_list = sorted([{"date": d, "count": c} for d, c in daily_new.items()], key=lambda x: x["date"])
+
+    # Repeat purchase rate
+    repeat_customers = sum(1 for cd in customer_data.values() if cd["orderCount"] > 1)
+    repeat_rate = round((repeat_customers / len(customer_data) * 100), 1) if customer_data else 0
+
+    return {
+        "totalCustomers": total_customers,
+        "customersWithOrders": len(customer_data),
+        "avgCLV": avg_clv,
+        "avgAOV": avg_aov,
+        "totalRevenue": total_revenue,
+        "repeatRate": repeat_rate,
+        "newCustomers30d": new_customers_30d,
+        "returningCustomers30d": returning_customers_30d,
+        "tierDistribution": tier_dist,
+        "topCustomers": top_by_revenue,
+        "dailyNewCustomers": daily_new_list,
+        "redemptionRate": redemption_rate,
+    }

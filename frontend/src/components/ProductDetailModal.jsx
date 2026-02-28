@@ -140,6 +140,28 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
                   <FileCheck className="w-4 h-4 text-[#34C759]" />
                   <span className="text-sm text-[#A1A1AA]">COA Available</span>
                 </div>
+
+                {/* Trial Data Button */}
+                <div className="pt-2">
+                  {priceOverride?.trialDataUrl ? (
+                    <a
+                      href={priceOverride.trialDataUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 bg-[#1C1C1E] border border-white/10 px-3 py-2 text-xs font-semibold text-[#A1A1AA] hover:text-[#FF3B30] hover:border-[#FF3B30]/30 transition-all"
+                      data-testid="trial-data-link"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      View Trial Data
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 text-xs text-[#52525B]" data-testid="no-trial-data">
+                      <BookOpen className="w-3.5 h-3.5" />
+                      No trial data available
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>

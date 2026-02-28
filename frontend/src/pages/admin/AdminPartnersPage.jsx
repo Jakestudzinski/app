@@ -95,6 +95,16 @@ export default function AdminPartnersPage() {
 
       {msg && <p className="text-xs text-[#34C759]">{msg}</p>}
 
+      {/* Pay Period Info */}
+      {payPeriod && (
+        <div className="bg-[#111] border border-[#FFD700]/20 p-3 flex items-center gap-4 text-[10px]">
+          <CreditCard className="w-4 h-4 text-[#FFD700] flex-shrink-0" />
+          <span className="text-[#FFD700] uppercase font-bold">Current Pay Period: {payPeriod.label}</span>
+          <span className="text-[#52525B]">|</span>
+          <span className="text-[#A1A1AA]">Periods: 1st–15th & 16th–End of Month</span>
+        </div>
+      )}
+
       {/* Create Form */}
       {showCreate && (
         <div className="bg-[#1C1C1E] border border-[#FF3B30]/20 p-4 space-y-3" data-testid="create-partner-form">

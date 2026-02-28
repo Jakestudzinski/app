@@ -136,6 +136,11 @@ export default function AdminPriceMatchPage() {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-3">
                         {statusBadge(req.status)}
+                        {req.highRisk && (
+                          <span className="bg-[#FF3B30]/20 text-[#FF3B30] px-2 py-0.5 text-[10px] font-bold uppercase flex items-center gap-1" data-testid={`high-risk-${req.requestId}`}>
+                            <AlertTriangle className="w-3 h-3" /> HIGH RISK
+                          </span>
+                        )}
                         <span className="text-sm font-semibold text-white">{req.productId}</span>
                         <span className="text-[10px] text-[#52525B]">#{req.requestId}</span>
                       </div>
@@ -143,6 +148,13 @@ export default function AdminPriceMatchPage() {
                         {new Date(req.createdAt).toLocaleString()}
                       </span>
                     </div>
+                    {req.highRisk && req.riskReasons?.length > 0 && (
+                      <div className="mb-2 flex items-center gap-2 text-[10px] text-[#FF3B30] bg-[#FF3B30]/5 px-2 py-1">
+                        <AlertTriangle className="w-3 h-3 flex-shrink-0" />
+                        {req.riskReasons.join(' | ')}
+                        {req.ip_address && <span className="text-[#52525B]">IP: {req.ip_address}</span>}
+                      </div>
+                    )}
                     <div className="grid grid-cols-4 gap-4 text-xs mb-2">
                       <div>
                         <p className="text-[10px] text-[#52525B]">Customer</p>

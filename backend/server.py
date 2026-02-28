@@ -750,6 +750,8 @@ async def create_order(request: dict):
         return {
             "success": True,
             "orderId": order_id,
+            "items": [{k: v for k, v in item.items() if k != "_id"} for item in resolved_items],
+            "subtotal": subtotal,
             "discount": round(discount, 2),
             "total": round(total, 2),
             "referralCode": referral_code,

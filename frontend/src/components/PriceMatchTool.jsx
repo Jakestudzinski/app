@@ -142,6 +142,17 @@ const PriceMatchTool = ({ product, customerTier, token, onPriceMatched, totalMat
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Search className="w-3.5 h-3.5 mr-1" /> Match</>}
             </Button>
           </div>
+          {hasBulk && (
+            <label className="flex items-center gap-2 mt-2 cursor-pointer" data-testid="price-match-bulk-toggle">
+              <input
+                type="checkbox"
+                checked={isBulk}
+                onChange={e => setIsBulk(e.target.checked)}
+                className="w-3.5 h-3.5 accent-[#FFD700] rounded-none"
+              />
+              <span className="text-[10px] text-[#A1A1AA]">Apply to <strong className="text-white">bulk pricing</strong> (10-pack)</span>
+            </label>
+          )}
         </>
       )}
 

@@ -1471,11 +1471,28 @@ async def wc_webhook(request: Request):
     try:
         body = await request.json()
     except Exception:
-        # WooCommerce ping or empty body
         return {"success": True}
     if not body or not isinstance(body, dict):
         return {"success": True}
     await process_wc_webhook(db, body)
+
+    # Send confirmation email now that payment is processed
+    billing = body.get("billing", {})
+    email = billing.get("email", "").lower()
+    wc_status = body.get("status", "")
+    if email and wc_status in ("processing", "completed", "on-hold"):
+        order = await db.orders.find_one({"customer.email": email, "paymentStatus": {"$in": ["unpaid", "pending"]}}, {"_id": 0})
+        if not order:
+            wc_id = str(body.get("id", ""))
+            order = await db.orders.find_one({"wcOrderId": wc_id}, {"_id": 0})
+        if order:
+            await db.orders.update_one(
+                {"orderId": order["orderId"]},
+                {"$set": {"paymentStatus": "paid"}}
+            )
+            loop = asyncio.get_event_loop()
+            loop.run_in_executor(None, send_order_confirmation, order)
+
     return {"success": True}
 
 

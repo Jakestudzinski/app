@@ -2734,8 +2734,8 @@ async def admin_respond_price_match(request_id: str, body: dict, username: str =
     verified_price = body.get("verifiedPrice")
     admin_note = body.get("adminNote", "")
 
-    if action not in ("approved", "denied", "below_threshold"):
-        raise HTTPException(status_code=400, detail="Action must be approved, denied, or below_threshold")
+    if action not in ("approved", "denied", "below_threshold", "high_risk_url"):
+        raise HTTPException(status_code=400, detail="Action must be approved, denied, below_threshold, or high_risk_url")
 
     req = await db.price_match_requests.find_one({"requestId": request_id}, {"_id": 0})
     if not req:

@@ -2481,13 +2481,19 @@ async def admin_respond_price_match(request_id: str, body: dict, username: str =
 
     # Send email notification to customer
     customer_email = req["email"]
+    product_name = req.get("productId", "product").replace("-", " ").title()
     subject_map = {
-        "approved": "Price Match Approved! - Red Pepper Labs",
-        "denied": "Price Match Update - Red Pepper Labs",
-        "below_threshold": "Price Match Update - Red Pepper Labs",
+        "approved": f"Price Match Approved: {product_name} - Red Pepper Labs",
+        "denied": f"Price Match Update: {product_name} - Red Pepper Labs",
+        "below_threshold": f"Price Match Update: {product_name} - Red Pepper Labs",
     }
+    price_info = ""
+    if action == "approved" and update.get("matchedPrice"):
+        price_info = f'<div style="background:#111;padding:12px;margin:12px 0;border:1px solid #34C759"><p style="color:#52525B;font-size:10px;margin:0">YOUR NEW PRICE</p><p style="color:#34C759;font-size:24px;font-weight:900;margin:4px 0">${update["matchedPrice"]:.2f}</p><p style="color:#52525B;font-size:10px;margin:0">Valid for 24 hours</p></div>'
     html = f"""<div style="font-family:monospace;background:#0A0A0A;color:#fff;padding:20px;max-width:500px">
         <h2 style="color:{'#34C759' if action == 'approved' else '#FF9500'}">{'Price Match Approved!' if action == 'approved' else 'Price Match Update'}</h2>
+        <p style="color:#fff;font-size:14px;font-weight:bold;margin:8px 0">Product: {product_name}</p>
+        {price_info}
         <p style="color:#A1A1AA;font-size:13px">{response_text}</p>
         <p style="color:#52525B;font-size:11px;margin-top:20px">Red Pepper Labs | support@redpep.shop</p>
     </div>"""

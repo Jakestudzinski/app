@@ -294,6 +294,7 @@ export const ShopPage = () => {
           onViewRelated={handleViewRelated}
           outOfStock={selectedProduct ? isOutOfStock(selectedProduct.id) : false}
           priceOverride={selectedProduct ? pricingOverrides[selectedProduct.id] : null}
+          stockInfo={selectedProduct ? stockStatus[selectedProduct.id] : null}
         />
 
         {/* Recently Viewed */}

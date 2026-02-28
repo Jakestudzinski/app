@@ -68,6 +68,7 @@ export default function AdminPriceMatchPage() {
       approved: { bg: 'bg-[#34C759]/20', text: 'text-[#34C759]', label: 'Approved' },
       denied: { bg: 'bg-[#FF3B30]/20', text: 'text-[#FF3B30]', label: 'Denied' },
       below_threshold: { bg: 'bg-[#FF9500]/20', text: 'text-[#FF9500]', label: 'Below Threshold' },
+      high_risk_url: { bg: 'bg-[#FF3B30]/20', text: 'text-[#FF3B30]', label: 'High Risk URL' },
     };
     const s = map[status] || map.pending;
     return <span className={`${s.bg} ${s.text} px-2 py-0.5 text-[10px] font-bold uppercase`}>{s.label}</span>;

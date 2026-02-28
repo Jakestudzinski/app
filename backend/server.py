@@ -2105,6 +2105,245 @@ def _send_loyalty_adjustment_email(email: str, points: int, action: str, new_bal
     loop.run_in_executor(None, _send_email, email, "Loyalty Points Update - Red Pepper Labs", html)
 
 
+# --- Price Match System ---
+
+import requests as http_requests
+from bs4 import BeautifulSoup
+
+def _scrape_competitor_price(url: str):
+    """Scrape a competitor URL and extract the product price."""
+    try:
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        }
+        resp = http_requests.get(url, headers=headers, timeout=10, allow_redirects=True)
+        if resp.status_code != 200:
+            return None, "Could not access the URL"
+
+        soup = BeautifulSoup(resp.text, "lxml")
+
+        # Strategy 1: Schema.org product price
+        for script in soup.find_all("script", type="application/ld+json"):
+            try:
+                import json
+                data = json.loads(script.string)
+                items = data if isinstance(data, list) else [data]
+                for item in items:
+                    if item.get("@type") == "Product":
+                        offers = item.get("offers", {})
+                        if isinstance(offers, list):
+                            offers = offers[0] if offers else {}
+                        price = offers.get("price") or offers.get("lowPrice")
+                        if price:
+                            return float(price), None
+            except Exception:
+                continue
+
+        # Strategy 2: meta og:price
+        meta_price = soup.find("meta", property="product:price:amount") or soup.find("meta", attrs={"name": "price"})
+        if meta_price and meta_price.get("content"):
+            try:
+                return float(meta_price["content"].replace(",", "")), None
+            except ValueError:
+                pass
+
+        # Strategy 3: Common price CSS selectors
+        price_selectors = [
+            ".price", ".product-price", ".Price", "[data-price]",
+            ".woocommerce-Price-amount", ".current-price", ".sale-price",
+            "#priceblock_ourprice", ".a-price-whole", ".ProductPrice",
+            ".price--main", "span.price", ".product__price",
+        ]
+        for sel in price_selectors:
+            el = soup.select_one(sel)
+            if el:
+                text = el.get_text(strip=True)
+                match = re.search(r'\$?([\d,]+\.?\d*)', text)
+                if match:
+                    price = float(match.group(1).replace(",", ""))
+                    if 0.01 < price < 50000:
+                        return price, None
+
+        # Strategy 4: Regex scan of visible text for prices
+        body_text = soup.get_text()
+        prices = re.findall(r'\$\s*([\d,]+\.?\d{0,2})', body_text)
+        if prices:
+            valid_prices = []
+            for p in prices:
+                try:
+                    val = float(p.replace(",", ""))
+                    if 1 < val < 5000:
+                        valid_prices.append(val)
+                except ValueError:
+                    continue
+            if valid_prices:
+                return min(valid_prices), None
+
+        return None, "Could not extract a price from this page"
+    except http_requests.exceptions.Timeout:
+        return None, "The competitor page took too long to respond"
+    except http_requests.exceptions.ConnectionError:
+        return None, "Could not connect to the competitor URL"
+    except Exception as e:
+        logger.error(f"Price scrape error: {e}")
+        return None, "An error occurred while verifying the competitor price"
+
+
+@api_router.post("/price-match/check")
+async def price_match_check(body: dict, email: str = Depends(verify_customer_token)):
+    """Check a competitor URL and return the matched price. Gold & Platinum only."""
+    url = body.get("url", "").strip()
+    product_id = body.get("productId", "")
+
+    if not url or not product_id:
+        raise HTTPException(status_code=400, detail="URL and product ID required")
+
+    # Validate URL
+    if not re.match(r'^https?://', url):
+        raise HTTPException(status_code=400, detail="Please enter a valid URL starting with http:// or https://")
+
+    # Check customer tier - must be Gold or Platinum
+    customer = await db.customers.find_one({"email": email}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+
+    config = await get_loyalty_settings()
+    tiers = config.get("tiers", DEFAULT_TIERS)
+    lifetime = customer.get("lifetimePoints", customer.get("loyaltyPoints", 0))
+    tier = get_customer_tier(lifetime, tiers)
+
+    if tier["name"] not in ("Gold", "Platinum"):
+        raise HTTPException(status_code=403, detail="Price Match is exclusive to Gold & Platinum members")
+
+    # Get our product price
+    pricing = await db.product_pricing.find_one({"productId": product_id}, {"_id": 0})
+    our_price = pricing.get("singlePrice") if pricing else None
+    if not our_price:
+        # Fallback: we don't have an override
+        raise HTTPException(status_code=400, detail="Product price not configured for matching")
+
+    # Get floor price
+    floor_doc = await db.price_match_floors.find_one({"productId": product_id}, {"_id": 0})
+    floor_price = floor_doc.get("floorPrice", 0) if floor_doc else 0
+
+    # Scrape competitor price
+    loop = asyncio.get_event_loop()
+    competitor_price, error = await loop.run_in_executor(None, _scrape_competitor_price, url)
+
+    if error or competitor_price is None:
+        # Log the failed attempt
+        await db.price_match_log.insert_one({
+            "email": email,
+            "productId": product_id,
+            "competitorUrl": url,
+            "status": "verification_failed",
+            "error": error or "Could not verify price",
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+        })
+        return {
+            "success": False,
+            "error": error or "We had trouble verifying the price on that page. Please ensure the URL leads directly to a product page with a visible price.",
+        }
+
+    # Check if competitor price is ridiculously low (below floor)
+    if competitor_price < floor_price:
+        await db.price_match_log.insert_one({
+            "email": email,
+            "productId": product_id,
+            "competitorUrl": url,
+            "competitorPrice": competitor_price,
+            "floorPrice": floor_price,
+            "status": "below_floor",
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+        })
+        return {
+            "success": False,
+            "belowFloor": True,
+            "competitorPrice": competitor_price,
+            "floorPrice": floor_price,
+            "message": f"We're sorry — the price ${competitor_price:.2f} is below our minimum threshold for this product. We can't match prices that low, but you can use your reward points to bring the price down even further!",
+        }
+
+    # Beat the price by $1
+    matched_price = round(competitor_price - 1, 2)
+    if matched_price < floor_price:
+        matched_price = floor_price
+
+    # Log the successful match
+    match_id = str(uuid.uuid4())[:12]
+    await db.price_match_log.insert_one({
+        "matchId": match_id,
+        "email": email,
+        "productId": product_id,
+        "competitorUrl": url,
+        "competitorPrice": competitor_price,
+        "matchedPrice": matched_price,
+        "originalPrice": our_price,
+        "status": "matched",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    })
+
+    # Store active price match for this customer
+    await db.customer_price_matches.update_one(
+        {"email": email, "productId": product_id},
+        {"$set": {
+            "matchId": match_id,
+            "matchedPrice": matched_price,
+            "competitorPrice": competitor_price,
+            "competitorUrl": url,
+            "originalPrice": our_price,
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+            "expiresAt": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
+        }},
+        upsert=True,
+    )
+
+    return {
+        "success": True,
+        "matchId": match_id,
+        "competitorPrice": competitor_price,
+        "matchedPrice": matched_price,
+        "originalPrice": our_price,
+        "savings": round(our_price - matched_price, 2),
+    }
+
+
+@api_router.get("/price-match/active")
+async def get_active_price_matches(email: str = Depends(verify_customer_token)):
+    """Get all active price matches for the current customer."""
+    now = datetime.now(timezone.utc).isoformat()
+    matches = await db.customer_price_matches.find(
+        {"email": email, "expiresAt": {"$gte": now}}, {"_id": 0}
+    ).to_list(50)
+    return {"matches": {m["productId"]: m for m in matches}}
+
+
+# --- Admin: Price Match Floor Prices ---
+
+@api_router.get("/admin/price-match/floors")
+async def admin_get_floors(username: str = Depends(verify_token)):
+    floors = await db.price_match_floors.find({}, {"_id": 0}).to_list(200)
+    return {"floors": {f["productId"]: f["floorPrice"] for f in floors}}
+
+
+@api_router.post("/admin/price-match/floors/{product_id}")
+async def admin_set_floor(product_id: str, body: dict, username: str = Depends(verify_token)):
+    floor_price = body.get("floorPrice", 0)
+    await db.price_match_floors.update_one(
+        {"productId": product_id},
+        {"$set": {"productId": product_id, "floorPrice": floor_price, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True, "productId": product_id, "floorPrice": floor_price}
+
+
+@api_router.get("/admin/price-match/log")
+async def admin_get_price_match_log(username: str = Depends(verify_token)):
+    logs = await db.price_match_log.find({}, {"_id": 0}).sort("createdAt", -1).to_list(100)
+    return {"logs": logs}
+
+
 # Include router
 app.include_router(api_router)
 

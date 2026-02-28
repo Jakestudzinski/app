@@ -2384,18 +2384,19 @@ async def get_active_price_matches(email: str = Depends(verify_customer_token)):
 @api_router.get("/admin/price-match/floors")
 async def admin_get_floors(username: str = Depends(verify_token)):
     floors = await db.price_match_floors.find({}, {"_id": 0}).to_list(200)
-    return {"floors": {f["productId"]: f["floorPrice"] for f in floors}}
+    return {"floors": {f["productId"]: {"floorPriceSingle": f.get("floorPriceSingle", f.get("floorPrice", 0)), "floorPriceBulk": f.get("floorPriceBulk", 0)} for f in floors}}
 
 
 @api_router.post("/admin/price-match/floors/{product_id}")
 async def admin_set_floor(product_id: str, body: dict, username: str = Depends(verify_token)):
-    floor_price = body.get("floorPrice", 0)
+    floor_single = body.get("floorPriceSingle", body.get("floorPrice", 0))
+    floor_bulk = body.get("floorPriceBulk", 0)
     await db.price_match_floors.update_one(
         {"productId": product_id},
-        {"$set": {"productId": product_id, "floorPrice": floor_price, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        {"$set": {"productId": product_id, "floorPriceSingle": floor_single, "floorPriceBulk": floor_bulk, "updatedAt": datetime.now(timezone.utc).isoformat()}},
         upsert=True,
     )
-    return {"success": True, "productId": product_id, "floorPrice": floor_price}
+    return {"success": True, "productId": product_id, "floorPriceSingle": floor_single, "floorPriceBulk": floor_bulk}
 
 
 @api_router.get("/admin/price-match/log")

@@ -119,9 +119,14 @@ export const Footer = () => {
             <p className="text-xs text-[#52525B] text-center">
               All products are for research purposes only. Not for human or animal consumption.
             </p>
-            <Link to="/admin" className="text-xs text-[#52525B]/50 hover:text-[#52525B] transition-colors" data-testid="admin-footer-link">
-              Admin
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link to="/partners" className="text-xs text-[#52525B]/50 hover:text-[#52525B] transition-colors" data-testid="partner-footer-link">
+                Partners
+              </Link>
+              <Link to="/admin" className="text-xs text-[#52525B]/50 hover:text-[#52525B] transition-colors" data-testid="admin-footer-link">
+                Admin
+              </Link>
+            </div>
           </div>
         </div>
       </div>

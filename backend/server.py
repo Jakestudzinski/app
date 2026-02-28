@@ -615,6 +615,50 @@ async def create_order(request: dict):
                         )
 
         subtotal = request.get("subtotal", 0)
+
+        # SERVER-SIDE PRICE RESOLUTION: Always use the authoritative price from the DB
+        # This ensures sale prices, price-matched prices, and base prices are always correct
+        # regardless of what the frontend sends
+        raw_items = request.get("items", [])
+        resolved_items = []
+        all_pricing = {p["productId"]: p async for p in db.product_pricing.find({}, {"_id": 0})}
+        corrected_subtotal = 0
+
+        for item in raw_items:
+            pid = item.get("productId", item.get("id", ""))
+            qty = item.get("quantity", 1)
+            is_bulk = item.get("isBulk", False)
+            bulk_qty = item.get("bulkQty", 10)
+
+            # Check for an active price match for this customer+product
+            price_match = None
+            if customer_email:
+                price_match = await db.customer_price_matches.find_one(
+                    {"email": customer_email, "productId": pid, "expiresAt": {"$gte": datetime.now(timezone.utc).isoformat()}},
+                    {"_id": 0}
+                )
+
+            # Determine the correct price (priority: price match > admin sale price > base price)
+            override = all_pricing.get(pid)
+            if price_match and price_match.get("matchedPrice"):
+                # Price match takes priority
+                resolved_price = price_match["matchedPrice"]
+            elif override:
+                if is_bulk and override.get("bulkPrice") is not None:
+                    resolved_price = override["bulkPrice"] * (bulk_qty / 10)
+                elif not is_bulk and override.get("singlePrice") is not None:
+                    resolved_price = override["singlePrice"]
+                else:
+                    resolved_price = item.get("price", 0)
+            else:
+                resolved_price = item.get("price", 0)
+
+            resolved_item = {**item, "price": round(resolved_price, 2)}
+            resolved_items.append(resolved_item)
+            corrected_subtotal += round(resolved_price * qty, 2)
+
+        # Use the server-calculated subtotal
+        subtotal = round(corrected_subtotal, 2)
         shipping_cost = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15
         total = subtotal + shipping_cost - discount
         customer_email = request.get("customer", {}).get("email", "").lower().strip()

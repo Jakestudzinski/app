@@ -55,7 +55,23 @@ export const CartProvider = ({ children }) => {
     }
   }, [items, isLoaded]);
 
+  // Resolve the actual price for a product (sale price > override > base price)
+  const resolvePrice = useCallback((product, isBulk, bulkQty, overridePrice) => {
+    if (overridePrice != null) return overridePrice;
+    const lp = livePricing[product.id];
+    if (isBulk) {
+      const salePrice = lp?.bulkPrice;
+      return salePrice != null ? salePrice * (bulkQty / 10) : product.bulkPrice * (bulkQty / 10);
+    }
+    const salePrice = lp?.singlePrice;
+    return salePrice != null ? salePrice : product.singlePrice;
+  }, [livePricing]);
+
   const addToCart = (product, quantity = 1, isBulk = false, bulkQty = 10, overridePrice = null) => {
+    const price = resolvePrice(product, isBulk, bulkQty, overridePrice);
+    const basePrice = isBulk ? product.bulkPrice * (bulkQty / 10) : product.singlePrice;
+    const isOverridden = overridePrice != null || price !== basePrice;
+
     setItems(prevItems => {
       const existingIndex = prevItems.findIndex(
         item => item.id === product.id && item.isBulk === isBulk && item.bulkQty === bulkQty
@@ -66,12 +82,12 @@ export const CartProvider = ({ children }) => {
         updated[existingIndex] = {
           ...updated[existingIndex],
           quantity: updated[existingIndex].quantity + quantity,
-          ...(overridePrice != null && { price: overridePrice, priceMatched: true }),
+          price,
+          ...(isOverridden && { originalPrice: basePrice }),
         };
         return updated;
       }
 
-      const price = overridePrice != null ? overridePrice : (isBulk ? product.bulkPrice * (bulkQty / 10) : product.singlePrice);
       return [...prevItems, {
         id: product.id,
         name: product.name,
@@ -82,7 +98,7 @@ export const CartProvider = ({ children }) => {
         bulkQty: isBulk ? bulkQty : 1,
         image: product.image,
         category: product.category,
-        ...(overridePrice != null && { priceMatched: true, originalPrice: isBulk ? product.bulkPrice * (bulkQty / 10) : product.singlePrice }),
+        ...(isOverridden && { originalPrice: basePrice }),
       }];
     });
   };

@@ -2932,8 +2932,7 @@ async def admin_respond_price_match(request_id: str, body: dict, username: str =
     return {"success": True, "requestId": request_id, "action": action}
 
 
-# Include router
-app.include_router(api_router)
+# Include router is at the end of file to capture all routes
 
 app.add_middleware(
     CORSMiddleware,

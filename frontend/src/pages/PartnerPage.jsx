@@ -1,0 +1,318 @@
+import { useState, useEffect } from 'react';
+import { usePartnerAuth } from '../context/PartnerAuthContext';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye } from 'lucide-react';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+
+const PartnerLoginPage = ({ onLogin }) => {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      await onLogin(username, password);
+    } catch {
+      setError('Invalid credentials');
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4" data-testid="partner-login-page">
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center gap-2 mb-4">
+            <Flame className="w-8 h-8 text-[#FF3B30]" />
+            <span className="text-xl font-black text-white tracking-tighter">RED PEPPER</span>
+          </div>
+          <h1 className="text-2xl font-black text-white tracking-tight">Partner Portal</h1>
+          <p className="text-xs text-[#52525B] mt-1">Influencer & Affiliate Dashboard</p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <Input value={username} onChange={e => setUsername(e.target.value)}
+            placeholder="Username" className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-11"
+            data-testid="partner-username-input" />
+          <Input type="password" value={password} onChange={e => setPassword(e.target.value)}
+            placeholder="Password" className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-11"
+            data-testid="partner-password-input" />
+          {error && <p className="text-xs text-[#FF3B30]">{error}</p>}
+          <Button type="submit" disabled={loading}
+            className="w-full bg-gradient-to-r from-[#FF3B30] to-[#FF6B35] hover:from-[#D62F24] hover:to-[#E05A2A] text-white rounded-none h-11 font-bold"
+            data-testid="partner-login-btn">
+            {loading ? 'Signing in...' : 'SIGN IN'}
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const StatCard = ({ label, value, sub, icon: Icon, color = '#FF3B30', small }) => (
+  <div className={`bg-[#1C1C1E] border border-white/5 p-4 ${small ? 'p-3' : ''}`}>
+    <div className="flex items-center gap-2 mb-1">
+      <Icon className="w-3.5 h-3.5" style={{ color }} />
+      <span className="text-[10px] text-[#52525B] uppercase tracking-wider">{label}</span>
+    </div>
+    <p className={`font-black text-white ${small ? 'text-lg' : 'text-2xl'}`}>{value}</p>
+    {sub && <p className="text-[10px] text-[#52525B] mt-0.5">{sub}</p>}
+  </div>
+);
+
+const PartnerDashboardContent = () => {
+  const { token, partner, logout } = usePartnerAuth();
+  const [data, setData] = useState(null);
+  const [buyers, setBuyers] = useState([]);
+  const [tab, setTab] = useState('dashboard');
+  const [payMethod, setPayMethod] = useState('');
+  const [payHandle, setPayHandle] = useState('');
+  const [paySaving, setPaySaving] = useState(false);
+  const [payMsg, setPayMsg] = useState('');
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailMessage, setEmailMessage] = useState('');
+  const [emailSending, setEmailSending] = useState(false);
+  const [emailMsg, setEmailMsg] = useState('');
+  const [showBuyers, setShowBuyers] = useState(false);
+
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+  useEffect(() => {
+    fetch(`${API}/api/partners/dashboard`, { headers }).then(r => r.json()).then(setData).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (data?.partner) {
+      setPayMethod(data.partner.paymentMethod || '');
+      setPayHandle(data.partner.paymentHandle || '');
+    }
+  }, [data]);
+
+  const loadBuyers = () => {
+    fetch(`${API}/api/partners/buyers`, { headers }).then(r => r.json()).then(d => setBuyers(d.buyers || [])).catch(() => {});
+    setShowBuyers(true);
+  };
+
+  const savePayment = async () => {
+    setPaySaving(true);
+    try {
+      await fetch(`${API}/api/partners/payment-method`, { method: 'PUT', headers, body: JSON.stringify({ paymentMethod: payMethod, paymentHandle: payHandle }) });
+      setPayMsg('Saved!');
+      setTimeout(() => setPayMsg(''), 2000);
+    } catch { setPayMsg('Error saving'); }
+    setPaySaving(false);
+  };
+
+  const sendEmail = async () => {
+    setEmailSending(true);
+    try {
+      await fetch(`${API}/api/partners/support-email`, { method: 'POST', headers, body: JSON.stringify({ subject: emailSubject, message: emailMessage }) });
+      setEmailMsg('Email sent!');
+      setEmailSubject('');
+      setEmailMessage('');
+      setTimeout(() => setEmailMsg(''), 3000);
+    } catch { setEmailMsg('Failed to send'); }
+    setEmailSending(false);
+  };
+
+  if (!data) return <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center"><div className="w-6 h-6 border-2 border-[#FF3B30] border-t-transparent rounded-full animate-spin" /></div>;
+
+  const s = data.stats;
+  const rate = (data.partner.commissionRate * 100).toFixed(0);
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white" data-testid="partner-dashboard">
+      {/* Header */}
+      <div className="bg-[#111] border-b border-white/5 px-6 py-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Flame className="w-6 h-6 text-[#FF3B30]" />
+            <div>
+              <h1 className="text-base font-black tracking-tight">
+                {data.partner.name}
+                <span className="ml-2 text-[10px] font-mono bg-[#FF3B30]/20 text-[#FF3B30] px-2 py-0.5">{rate}% REV SHARE</span>
+              </h1>
+              <p className="text-[10px] text-[#52525B] font-mono">CODE: <span className="text-[#FFD700]">{data.partner.promoCode}</span></p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1">
+              {['dashboard', 'buyers', 'payment', 'support'].map(t => (
+                <button key={t} onClick={() => { setTab(t); if (t === 'buyers') loadBuyers(); }}
+                  className={`px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider transition-all ${tab === t ? 'bg-[#FF3B30] text-white' : 'text-[#52525B] hover:text-white'}`}
+                  data-testid={`partner-tab-${t}`}>{t}</button>
+              ))}
+            </div>
+            <button onClick={logout} className="text-[#52525B] hover:text-[#FF3B30] transition-colors" data-testid="partner-logout-btn">
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        {tab === 'dashboard' && (
+          <div className="space-y-6">
+            {/* Total Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <StatCard label="Total Revenue" value={`$${s.totalRevenue.toFixed(2)}`} sub={`${s.totalOrders} orders`} icon={DollarSign} />
+              <StatCard label="Total Commission" value={`$${s.totalCommission.toFixed(2)}`} sub={`${rate}% rate`} icon={TrendingUp} color="#34C759" />
+              <StatCard label="Total Clicks" value={s.totalClicks.toLocaleString()} icon={MousePointerClick} color="#FF6B35" />
+              <StatCard label="Conversion Rate" value={s.totalClicks > 0 ? `${((s.totalOrders / s.totalClicks) * 100).toFixed(1)}%` : '0%'} sub="clicks to orders" icon={Eye} color="#AF52DE" />
+            </div>
+
+            {/* Period Breakdowns */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Today */}
+              <div className="bg-[#111] border border-[#FF3B30]/20 p-5">
+                <h3 className="text-xs font-bold text-[#FF3B30] uppercase tracking-wider mb-3 flex items-center gap-2"><Flame className="w-3.5 h-3.5" /> Today</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  <StatCard small label="Revenue" value={`$${s.daily.revenue.toFixed(2)}`} icon={DollarSign} />
+                  <StatCard small label="Commission" value={`$${s.daily.commission.toFixed(2)}`} icon={TrendingUp} color="#34C759" />
+                  <StatCard small label="Orders" value={s.daily.orders} icon={Users} color="#FF9500" />
+                  <StatCard small label="Clicks" value={s.daily.clicks} icon={MousePointerClick} color="#FF6B35" />
+                </div>
+              </div>
+
+              {/* Pay Period */}
+              <div className="bg-[#111] border border-[#FFD700]/20 p-5">
+                <h3 className="text-xs font-bold text-[#FFD700] uppercase tracking-wider mb-3 flex items-center gap-2"><CreditCard className="w-3.5 h-3.5" /> Pay Period: {s.payPeriod.label}</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  <StatCard small label="Revenue" value={`$${s.payPeriod.revenue.toFixed(2)}`} icon={DollarSign} />
+                  <StatCard small label="Payout" value={`$${s.payPeriod.commission.toFixed(2)}`} icon={TrendingUp} color="#34C759" />
+                  <StatCard small label="Orders" value={s.payPeriod.orders} icon={Users} color="#FF9500" />
+                  <StatCard small label="Clicks" value={s.payPeriod.clicks} icon={MousePointerClick} color="#FF6B35" />
+                </div>
+                <p className="text-[9px] text-[#52525B] mt-2">Pay sent within 2 business days of period end</p>
+              </div>
+
+              {/* Monthly */}
+              <div className="bg-[#111] border border-[#AF52DE]/20 p-5">
+                <h3 className="text-xs font-bold text-[#AF52DE] uppercase tracking-wider mb-3 flex items-center gap-2"><TrendingUp className="w-3.5 h-3.5" /> This Month</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  <StatCard small label="Revenue" value={`$${s.monthly.revenue.toFixed(2)}`} icon={DollarSign} />
+                  <StatCard small label="Commission" value={`$${s.monthly.commission.toFixed(2)}`} icon={TrendingUp} color="#34C759" />
+                  <StatCard small label="Orders" value={s.monthly.orders} icon={Users} color="#FF9500" />
+                  <StatCard small label="Clicks" value={s.monthly.clicks} icon={MousePointerClick} color="#FF6B35" />
+                </div>
+              </div>
+            </div>
+
+            {/* Payout History */}
+            {data.payouts?.length > 0 && (
+              <div className="bg-[#111] border border-white/5 p-5">
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Payout History</h3>
+                <div className="space-y-2">
+                  {data.payouts.map((p, i) => (
+                    <div key={i} className="flex items-center justify-between bg-[#1C1C1E] p-3 text-xs">
+                      <span className="text-[#A1A1AA]">{p.periodLabel}</span>
+                      <span className="text-[#34C759] font-bold">${p.amount.toFixed(2)}</span>
+                      <span className="text-[10px] text-[#34C759] bg-[#34C759]/10 px-2 py-0.5">PAID</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === 'buyers' && (
+          <div className="space-y-4" data-testid="partner-buyers-tab">
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Your Buyers</h2>
+            {buyers.length === 0 ? (
+              <p className="text-xs text-[#52525B]">No buyers yet. Share your code to start earning!</p>
+            ) : (
+              <div className="space-y-2">
+                {buyers.map((b, i) => (
+                  <div key={i} className="bg-[#1C1C1E] border border-white/5 p-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-bold text-white">{b.name || 'Customer'}</p>
+                      <p className="text-xs text-[#52525B]">{b.email}</p>
+                    </div>
+                    <div className="flex items-center gap-4 text-xs">
+                      <div className="text-center">
+                        <p className="text-[#A1A1AA]">{b.orders} orders</p>
+                        <p className="text-[#34C759] font-bold">${b.totalSpent.toFixed(2)}</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-[10px]" style={{ color: b.tierColor }}>{b.tier}</p>
+                        <p className="text-[#FFD700] font-bold">{b.loyaltyPoints.toLocaleString()} pts</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === 'payment' && (
+          <div className="max-w-md space-y-6" data-testid="partner-payment-tab">
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Payment Method</h2>
+            <p className="text-xs text-[#52525B]">Choose how you'd like to receive your commission payouts.</p>
+            <div className="flex gap-2">
+              {[
+                { id: 'cashapp', label: 'CashApp', color: '#00D632' },
+                { id: 'paypal', label: 'PayPal', color: '#0070BA' },
+                { id: 'zelle', label: 'Zelle', color: '#6C1CD3' },
+              ].map(m => (
+                <button key={m.id} onClick={() => setPayMethod(m.id)}
+                  className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider border transition-all ${payMethod === m.id ? 'border-white/30 text-white' : 'border-white/5 text-[#52525B] hover:text-white'}`}
+                  style={payMethod === m.id ? { backgroundColor: m.color + '20', borderColor: m.color } : {}}
+                  data-testid={`pay-method-${m.id}`}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <div>
+              <label className="text-[10px] text-[#52525B] uppercase tracking-wider">
+                {payMethod === 'cashapp' ? 'CashTag (e.g. $YourName)' : payMethod === 'paypal' ? 'PayPal Email' : payMethod === 'zelle' ? 'Zelle Email or Phone' : 'Select a method first'}
+              </label>
+              <Input value={payHandle} onChange={e => setPayHandle(e.target.value)}
+                className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-10 mt-1"
+                placeholder={payMethod === 'cashapp' ? '$YourCashTag' : payMethod === 'paypal' ? 'email@example.com' : 'email or phone'}
+                data-testid="pay-handle-input" />
+            </div>
+            <Button onClick={savePayment} disabled={!payMethod || !payHandle || paySaving}
+              className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-10 font-bold"
+              data-testid="save-payment-btn">
+              {paySaving ? 'Saving...' : 'Save Payment Method'}
+            </Button>
+            {payMsg && <p className="text-xs text-[#34C759]">{payMsg}</p>}
+          </div>
+        )}
+
+        {tab === 'support' && (
+          <div className="max-w-md space-y-6" data-testid="partner-support-tab">
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Contact Support</h2>
+            <Input value={emailSubject} onChange={e => setEmailSubject(e.target.value)}
+              placeholder="Subject" className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-10"
+              data-testid="support-subject-input" />
+            <textarea value={emailMessage} onChange={e => setEmailMessage(e.target.value)}
+              placeholder="Your message..." rows={6}
+              className="w-full bg-[#1C1C1E] border border-white/10 text-white text-sm p-3 resize-none focus:outline-none focus:border-[#FF3B30]"
+              data-testid="support-message-input" />
+            <Button onClick={sendEmail} disabled={!emailMessage || emailSending}
+              className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-10 font-bold"
+              data-testid="send-support-btn">
+              <Mail className="w-4 h-4 mr-2" /> {emailSending ? 'Sending...' : 'Send to Support'}
+            </Button>
+            {emailMsg && <p className="text-xs text-[#34C759]">{emailMsg}</p>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default function PartnerPage() {
+  const { isAuthenticated, login } = usePartnerAuth();
+
+  if (!isAuthenticated) return <PartnerLoginPage onLogin={login} />;
+  return <PartnerDashboardContent />;
+}

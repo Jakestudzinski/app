@@ -60,6 +60,9 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - [x] Homepage COA card text cleaned up (Feb 28 2026)
 - [x] Rewards page tiers fetched dynamically from API — admin tier/perk changes reflect on Rewards page (Feb 28 2026)
 - [x] Admin loyalty tier config now includes editable perks per tier (Feb 28 2026)
+- [x] Floor price split into single/bulk with conditional bulk field (Feb 28 2026)
+- [x] Bulk price match checkbox on PriceMatchTool (Feb 28 2026)
+- [x] WooCommerce payment amount fix: free shipping, loyalty discount, sale prices, promo+fee overlap (Feb 28 2026)
 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement

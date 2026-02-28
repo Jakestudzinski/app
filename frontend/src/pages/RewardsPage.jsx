@@ -163,11 +163,11 @@ export const RewardsPage = () => {
             <div className="space-y-3">
               <div className="flex items-start gap-3">
                 <Check className="w-4 h-4 text-[#AF52DE] flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-[#A1A1AA]"><strong className="text-white">100 points = $1.00 off</strong> your order at checkout</p>
+                <p className="text-xs text-[#A1A1AA]"><strong className="text-white">{settings.redemptionRate} points = ${(settings.redemptionRate / settings.redemptionRate).toFixed(2)} off</strong> your order at checkout</p>
               </div>
               <div className="flex items-start gap-3">
                 <Check className="w-4 h-4 text-[#AF52DE] flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-[#A1A1AA]">Minimum redemption: <strong className="text-white">100 points ($1.00)</strong></p>
+                <p className="text-xs text-[#A1A1AA]">Minimum redemption: <strong className="text-white">{settings.minRedemption} points (${(settings.minRedemption / settings.redemptionRate).toFixed(2)})</strong></p>
               </div>
               <div className="flex items-start gap-3">
                 <Check className="w-4 h-4 text-[#AF52DE] flex-shrink-0 mt-0.5" />

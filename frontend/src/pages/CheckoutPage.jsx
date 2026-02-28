@@ -125,7 +125,14 @@ export const CheckoutPage = () => {
         body: JSON.stringify({ code: promoCode.trim(), subtotal: getSubtotal() }),
       });
       if (res.ok) {
-        setPromoResult(await res.json());
+        const result = await res.json();
+        setPromoResult(result);
+        // Track partner click if this is a partner promo code
+        fetch(`${BACKEND_URL}/api/partners/track-click`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ promoCode: promoCode.trim() }),
+        }).catch(() => {});
       } else {
         const data = await res.json();
         setPromoError(data.detail || 'Invalid code');

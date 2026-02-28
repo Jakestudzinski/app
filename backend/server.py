@@ -347,6 +347,7 @@ async def admin_update_pricing(product_id: str, body: dict, username: str = Depe
         "bulkPrice": body.get("bulkPrice"),
         "onSale": body.get("onSale", False),
         "displayName": body.get("displayName"),
+        "trialDataUrl": body.get("trialDataUrl"),
         "updatedAt": datetime.now(timezone.utc).isoformat(),
         "updatedBy": username,
     }

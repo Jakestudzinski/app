@@ -2301,6 +2301,7 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
             "competitorUrl": url,
             "status": "verification_failed",
             "error": error or "Could not verify price",
+            "isBulk": is_bulk,
             "ip_address": client_ip,
             "createdAt": datetime.now(timezone.utc).isoformat(),
         })

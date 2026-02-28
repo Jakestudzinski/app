@@ -2459,8 +2459,51 @@ async def price_match_manual_request(body: dict, request: Request, email: str = 
 @api_router.get("/admin/price-match/requests")
 async def admin_get_price_match_requests(username: str = Depends(verify_token)):
     """Get all manual price match requests for admin review."""
-    requests = await db.price_match_requests.find({}, {"_id": 0}).sort("createdAt", -1).to_list(200)
-    return {"requests": requests}
+    requests_list = await db.price_match_requests.find({}, {"_id": 0}).sort("createdAt", -1).to_list(200)
+
+    # Calculate high-risk flags
+    today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    all_logs = await db.price_match_log.find({}, {"_id": 0}).to_list(1000)
+    all_requests = await db.price_match_requests.find({}, {"_id": 0}).to_list(500)
+
+    # Build IP -> activity map
+    ip_activity = {}
+    for entry in all_logs + all_requests:
+        ip = entry.get("ip_address", "")
+        if not ip:
+            continue
+        if ip not in ip_activity:
+            ip_activity[ip] = {"count": 0, "today_count": 0, "emails": set(), "max_price": 0}
+        ip_activity[ip]["count"] += 1
+        ip_activity[ip]["emails"].add(entry.get("email", ""))
+        if entry.get("createdAt", "") >= today_start:
+            ip_activity[ip]["today_count"] += 1
+        price = entry.get("claimedPrice") or entry.get("competitorPrice") or 0
+        if price > ip_activity[ip]["max_price"]:
+            ip_activity[ip]["max_price"] = price
+
+    # Flag high-risk entries
+    high_risk_ips = set()
+    for ip, data in ip_activity.items():
+        if data["today_count"] > 3 or data["max_price"] > 500 or len(data["emails"]) > 1:
+            high_risk_ips.add(ip)
+
+    # Annotate requests
+    for req in requests_list:
+        ip = req.get("ip_address", "")
+        req["highRisk"] = ip in high_risk_ips
+        if ip in high_risk_ips:
+            data = ip_activity.get(ip, {})
+            reasons = []
+            if data.get("today_count", 0) > 3:
+                reasons.append(f"{data['today_count']} requests today")
+            if data.get("max_price", 0) > 500:
+                reasons.append(f"large $ (${data['max_price']:.0f})")
+            if len(data.get("emails", set())) > 1:
+                reasons.append(f"{len(data['emails'])} different accounts from same IP")
+            req["riskReasons"] = reasons
+
+    return {"requests": requests_list, "highRiskIPs": list(high_risk_ips)}
 
 
 @api_router.post("/admin/price-match/requests/{request_id}/respond")

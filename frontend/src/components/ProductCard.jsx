@@ -26,9 +26,9 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
   const handleQuickAdd = (e) => {
     e.stopPropagation();
     if (isBulkOnly) {
-      addToCart({ ...product, image: getProductImage(product.id).url }, 1, true, 10);
+      addToCart({ ...product, image: getProductImage(product.id).url }, 1, true, 10, displayBulk !== product.bulkPrice ? displayBulk : null);
     } else {
-      addToCart({ ...product, image: getProductImage(product.id).url }, 1, false, 1);
+      addToCart({ ...product, image: getProductImage(product.id).url }, 1, false, 1, displaySingle !== product.singlePrice ? displaySingle : null);
     }
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 1500);

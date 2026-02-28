@@ -2427,6 +2427,189 @@ async def get_price_match_count():
     return {"count": count}
 
 
+def scan_url_safety(url: str) -> dict:
+    """
+    Perform comprehensive security scanning on a submitted URL.
+    Returns risk level (low/medium/high) with detailed reasons.
+    """
+    import requests as req_lib
+    from bs4 import BeautifulSoup
+    risks = []
+    warnings = []
+    score = 0  # Higher = riskier
+
+    parsed = urlparse(url)
+    domain = parsed.hostname or ""
+    scheme = parsed.scheme
+
+    # 1. URL Structure Checks
+    # Check for IP-based URLs (no domain name)
+    try:
+        socket.inet_aton(domain)
+        risks.append("URL uses raw IP address instead of domain name")
+        score += 30
+    except socket.error:
+        pass
+
+    # Excessive subdomains (common phishing trick)
+    parts = domain.split(".")
+    if len(parts) > 4:
+        risks.append(f"Excessive subdomains ({len(parts)} levels) — common phishing pattern")
+        score += 20
+
+    # Suspicious TLDs
+    suspicious_tlds = [".tk", ".ml", ".ga", ".cf", ".gq", ".xyz", ".top", ".buzz", ".club", ".icu", ".cam", ".rest", ".surf"]
+    if any(domain.endswith(tld) for tld in suspicious_tlds):
+        risks.append(f"Suspicious top-level domain: {domain.split('.')[-1]}")
+        score += 25
+
+    # URL encoding tricks (obfuscation)
+    if "%00" in url or "%2e%2e" in url.lower() or "@" in parsed.netloc:
+        risks.append("URL contains obfuscation characters (null bytes, encoded dots, or @ symbols)")
+        score += 30
+
+    # Very long URL (phishing often uses extremely long URLs)
+    if len(url) > 500:
+        warnings.append(f"Unusually long URL ({len(url)} chars)")
+        score += 10
+
+    # No HTTPS
+    if scheme != "https":
+        risks.append("Site does not use HTTPS encryption")
+        score += 15
+
+    # 2. SSL Certificate Check
+    if scheme == "https":
+        try:
+            ctx = ssl.create_default_context()
+            with ctx.wrap_socket(socket.socket(), server_hostname=domain) as s:
+                s.settimeout(5)
+                s.connect((domain, 443))
+                cert = s.getpeercert()
+                # Check if cert is expired
+                import datetime as dt
+                not_after = ssl.cert_time_to_seconds(cert["notAfter"])
+                if not_after < dt.datetime.now().timestamp():
+                    risks.append("SSL certificate is EXPIRED")
+                    score += 25
+                # Check cert subject matches domain
+                cn = dict(x[0] for x in cert.get("subject", [()])).get("commonName", "")
+                san = [entry[1] for entry in cert.get("subjectAltName", []) if entry[0] == "DNS"]
+                all_names = [cn] + san
+                domain_matched = any(
+                    d == domain or (d.startswith("*.") and domain.endswith(d[1:]))
+                    for d in all_names
+                )
+                if not domain_matched:
+                    risks.append(f"SSL certificate doesn't match domain (cert: {cn})")
+                    score += 20
+        except ssl.SSLError as e:
+            risks.append(f"SSL certificate error: {str(e)[:80]}")
+            score += 25
+        except (socket.timeout, socket.error, OSError):
+            warnings.append("Could not verify SSL certificate (connection failed)")
+            score += 5
+
+    # 3. HTTP Response Analysis
+    try:
+        resp = req_lib.get(url, timeout=8, allow_redirects=True, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        })
+
+        # Check redirect chain for suspicious hops
+        if len(resp.history) > 3:
+            redirect_domains = [urlparse(r.url).hostname for r in resp.history]
+            risks.append(f"Excessive redirects ({len(resp.history)} hops) through: {', '.join(set(redirect_domains))}")
+            score += 20
+        elif len(resp.history) > 0:
+            final_domain = urlparse(resp.url).hostname
+            if final_domain != domain:
+                warnings.append(f"Redirects to different domain: {final_domain}")
+                score += 10
+
+        # 4. Content Analysis
+        content_type = resp.headers.get("Content-Type", "")
+        if "text/html" not in content_type and "application/json" not in content_type:
+            warnings.append(f"Unexpected content type: {content_type}")
+            score += 10
+
+        if "text/html" in content_type:
+            html = resp.text[:50000]  # Limit analysis to first 50KB
+            html_lower = html.lower()
+
+            # Check for known malware/phishing patterns
+            malware_patterns = [
+                (r'<iframe[^>]+style\s*=\s*["\'].*?display\s*:\s*none', "Hidden iframe detected (common malware vector)"),
+                (r'document\.write\s*\(\s*unescape', "Obfuscated JavaScript (unescape pattern)"),
+                (r'eval\s*\(\s*atob', "Obfuscated JavaScript (base64 eval)"),
+                (r'eval\s*\(\s*String\.fromCharCode', "Obfuscated JavaScript (charcode eval)"),
+                (r'window\.location\s*=\s*["\']data:', "Data URI redirect (potential exploit)"),
+            ]
+            for pattern, reason in malware_patterns:
+                if re.search(pattern, html, re.IGNORECASE):
+                    risks.append(reason)
+                    score += 30
+
+            # Phishing indicators
+            phishing_keywords = ["verify your account", "confirm your identity", "suspended your account",
+                                 "update your payment", "unusual activity detected", "click here immediately"]
+            found_phishing = [kw for kw in phishing_keywords if kw in html_lower]
+            if len(found_phishing) >= 2:
+                risks.append(f"Multiple phishing keywords detected: {', '.join(found_phishing[:3])}")
+                score += 25
+
+            # Check for auto-download triggers
+            if re.search(r'<meta[^>]+refresh[^>]+url\s*=\s*["\'][^"\']*\.(exe|msi|bat|cmd|scr|js|vbs)', html, re.IGNORECASE):
+                risks.append("Auto-download of executable file detected")
+                score += 40
+
+            # Cryptocurrency scam patterns
+            crypto_scam = ["send bitcoin", "wallet address", "double your crypto", "guaranteed return"]
+            found_crypto = [kw for kw in crypto_scam if kw in html_lower]
+            if len(found_crypto) >= 2:
+                risks.append(f"Cryptocurrency scam indicators: {', '.join(found_crypto[:3])}")
+                score += 25
+
+            # Check for excessive external scripts
+            soup = BeautifulSoup(html, "html.parser")
+            scripts = soup.find_all("script", src=True)
+            ext_scripts = [s["src"] for s in scripts if s["src"].startswith("http") and domain not in s["src"]]
+            if len(ext_scripts) > 15:
+                warnings.append(f"High number of external scripts ({len(ext_scripts)}) — potential tracking/malware")
+                score += 10
+
+    except req_lib.exceptions.SSLError:
+        risks.append("SSL verification failed during content fetch")
+        score += 20
+    except req_lib.exceptions.ConnectionError:
+        risks.append("Could not connect to site — may be offline or blocking requests")
+        score += 15
+    except req_lib.exceptions.Timeout:
+        warnings.append("Site took too long to respond (>8s)")
+        score += 5
+    except Exception as e:
+        warnings.append(f"Scan error: {str(e)[:60]}")
+        score += 5
+
+    # Determine risk level
+    if score >= 40:
+        level = "high"
+    elif score >= 20:
+        level = "medium"
+    else:
+        level = "low"
+
+    return {
+        "riskLevel": level,
+        "riskScore": score,
+        "risks": risks,
+        "warnings": warnings,
+        "domain": domain,
+        "usesHttps": scheme == "https",
+        "scannedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 @api_router.post("/price-match/manual-request")
 async def price_match_manual_request(body: dict, request: Request, email: str = Depends(verify_customer_token)):
     """Submit a price match for manual review."""

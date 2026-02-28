@@ -1,39 +1,33 @@
 <analysis>**original_problem_statement**: The user wants to build a professional and trustworthy peptide website named Red Pepper Labs, modeled after .
 
 **PRODUCT REQUIREMENTS:**
-The initial goal was to build a full-featured e-commerce and marketing site. Key requirements included: age verification, specific branding, core pages (Home, Shop, About, COA, Contact), a product catalog with detailed views, a seamless on-site cart with checkout handled by an external WooCommerce store, newsletter signup, and customer reviews.
-
-The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, and promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking, an inventory management system, a price match guarantee feature with web scraping and manual admin approval, and various other UI/UX enhancements requested by the user.
+The initial goal was to build a full-featured e-commerce and marketing site. The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking, an inventory management system, a price match guarantee feature with web scraping and manual admin approval, and most recently, a complete partner/affiliate program.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A feature-rich full-stack application using React, FastAPI, and MongoDB. The site features a complete customer journey from browsing to checkout via WooCommerce. It includes a sophisticated admin panel with analytics (including YTD/Month/Week/Day revenue), user management, product/inventory management (including setting floor prices for price matching), a content management system, a manual review queue for price match requests, and an email blast tool.
+A feature-rich full-stack application using React, FastAPI, and MongoDB. The site features a complete customer journey from browsing to checkout via WooCommerce. It includes a sophisticated admin panel with analytics, user management, product/inventory management, a content management system, a manual review queue for price match requests, and an email blast tool. The backend has been made more robust with server-side price enforcement, ensuring it is the single source of truth for all transactions.
 
-Key customer-facing features include: a full product catalog with dynamic sorting for out-of-stock items, a multi-tiered loyalty system, a social referral contest, a price match guarantee for Gold/Platinum members (with web scraping and a manual fallback), automatic loyalty point awards for newsletter signups, and a dedicated Rewards page explaining the loyalty program.
+A complete, multi-faceted Partner/Affiliate program has been implemented, including a dedicated partner login and dashboard for tracking commissions and performance, and a corresponding management section in the main admin panel.
 
 **Last working item**:
-The agent implemented two new features requested by the user. The code has been written and added to the project, but no testing has been performed.
+The agent implemented the entire Partner/Affiliate Program, a major feature involving significant backend and frontend work. This includes partner authentication, a dedicated partner dashboard, commission and click tracking, and an admin interface for managing partners.
 
--   **Last item agent was working**:
-    1.  Adding a View Trial Data button directly to each product card on the shop page (), so users don't have to open the details modal.
-    2.  Creating a new Rewards page () that aggregates and explains all aspects of the loyalty program (newsletter signup bonus, tier multipliers, referral rewards).
--   **Status**: IN PROGRESS
--   **Agent Testing Done**: N
--   **Which testing method agent to use?**: both. First, use the screenshot tool to verify the new UI elements on the  and the new  page. Then, call the  to perform a comprehensive regression test.
+-   **Last item agent was working**: Implementing the full Partner/Affiliate Program.
+-   **Status**: USER VERIFICATION PENDING
+-   **Agent Testing Done**: Y (Manual end-to-end testing via  and screenshots was performed, confirming functionality.)
+-   **Which testing method agent to use?**: . The agent correctly identified that a comprehensive regression test is required for this massive new feature before concluding the task.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0) Test and Verify Newly Added Features**
-    -   **Description**: The code for the View Trial Data button on  and the new  page has been written, but has not been tested at all. The application's stability and the correctness of these features are unknown.
+-   **Issue 1: (P0) Comprehensive Regression Test for Partner Program**
+    -   **Description**: The new Partner/Affiliate program is a major new feature set that touches orders, promotions, and adds new authentication flows and UIs. While manually tested, it needs a full regression test to ensure it hasn't broken other parts of the application.
     -   **Attempted fixes**: None.
     -   **Next debug checklist**:
-        1.  Verify the backend and frontend services are running without errors.
-        2.  Use the  tool to visually confirm the View Trial Data button appears on product cards on the Shop page.
-        3.  Use the  tool to navigate to  and confirm the new page renders correctly with all the loyalty information.
-        4.  Click the View Trial Data button to ensure it opens the correct PubMed link.
-        5.  Once visually confirmed, run  to ensure no regressions were introduced.
-    -   **Why fix this issue and what will be achieved with the fix?**: To complete the user's latest request and ensure the application remains stable before moving to new tasks.
+        1.  Call  with a clear directive to test the new partner functionality (login, dashboard data) and perform a full regression test on existing core features like checkout, admin panel, and price matching.
+        2.  Review the test report for any failures.
+        3.  Fix any identified bugs.
+    -   **Why fix this issue and what will be achieved with the fix?**: To validate the stability and correctness of the largest feature added to date and ensure the application is production-ready.
     -   **Status**: NOT STARTED
     -   **Is recurring issue?**: N
     -   **Should Test frontend/backend/both after fix?**: Both.
@@ -45,121 +39,109 @@ The agent implemented two new features requested by the user. The code has been 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
     -   **(P1) Blog/Research Section**: Build a new section of the website for blog posts or research articles to improve SEO and user engagement.
-    -   **(P1) Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch, likely for authenticity or quality assurance purposes.
+    -   **(P1) Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch for authenticity/quality assurance.
 -   **Future Tasks:**
-    -   **(P2) Refactor Backend**: The main  file is now extremely large (well over 2000 lines) and complex. It urgently needs to be refactored by splitting logic into multiple FastAPI routers (e.g., , , ) to improve maintainability.
-    -   **(P2) Centralize Product Data**: The static product list in  is now merged with dynamic products from the database on the . This logic should be consolidated, and the frontend should rely on a single API endpoint as the source of truth for all products.
+    -   **(P0 - URGENT) Refactor Backend**: The main  file is now dangerously large (approaching 3000 lines) and complex. It urgently needs to be refactored by splitting logic into multiple FastAPI routers (e.g., , , ) to improve maintainability and prevent future bugs. This should be the highest priority after the current feature is validated.
+    -   **(P2) Centralize Product Data**: Consolidate the static  and database products into a single API source of truth for the frontend.
 
 **Completed work in this session**
--   **Initial Feature Validation**: Successfully validated 5 features from the previous session that had a failed test run.
--   **Massive Feature Implementation (9 features)**:
-    -   Added payment provider icons to the homepage.
-    -   Created a working Privacy Policy page.
-    -   Built a full inventory management system in the admin panel (set quantity, restock dates, projected supply).
-    -   Built a CRUD interface for admins to create/edit/delete products.
-    -   Implemented logic to display out-of-stock items last in product listings.
-    -   Delayed order confirmation emails until after successful payment processing via WooCommerce webhook.
-    -   Resized the product detail modal and added a trial data button.
--   **Bug Fixes**:
-    -   Fixed trial data links to generate default URLs for all products.
-    -   Fixed the shop page to correctly display admin-created custom products alongside static ones.
--   **Price Match Guarantee System (Multi-phase implementation)**:
-    -   Implemented an admin revenue dashboard (YTD, MTD, WTD, Daily).
-    -   Built the core price match feature for Gold/Platinum users, including a Python web scraper () to verify competitor prices.
-    -   Added a manual verification flow with an admin queue page for URLs that fail scraping.
-    -   Implemented admin responses (approve/deny) and automated email notifications.
-    -   Added a site-wide counter for successful price matches displayed on marketing banners.
-    -   Fixed the content of price match emails to include the product name.
-    -   Added a Learn More informational modal explaining the feature in detail.
--   **Loyalty & Security Enhancements**:
-    -   Implemented logic to automatically award 300 loyalty points for new newsletter signups, with IP-based abuse prevention.
-    -   Applied approved price-matched prices directly in the user's shopping cart.
-    -   Added high risk flagging in the admin panel for suspicious price match activity from the same IP.
-    -   Enforced a one-price-match-per-week limit for eligible users.
--   **Final UI Enhancements**:
-    -   Added a View Trial Data button directly to product cards on the shop page.
-    -   Created a comprehensive Rewards page detailing the entire loyalty program.
+-   **Feature Validation**: Successfully tested and deployed two previously unverified features (Trial Data button and Rewards page).
+-   **Checkout & Pricing Overhaul (Absolute Fixes)**:
+    -   Fixed multiple critical bugs in the WooCommerce checkout flow, ensuring correct calculation of shipping, application of discounts, and redemption of loyalty points.
+    -   **Implemented server-side price enforcement**: The backend now ignores frontend-sent prices and recalculates all totals based on database values, making pricing robust and authoritative.
+    -   Fixed persistent issues where sale prices were not correctly applied in the cart or at checkout.
+-   **Price Match Enhancements**:
+    -   Implemented separate  and  for more granular admin control.
+    -   Added a customer-facing checkbox to specify bulk price match requests.
+    -   **Implemented a URL Security Scanner**: Automatically scans user-submitted URLs for manual price matches, flags high-risk links, and provides a new High Risk response option for admins.
+-   **Dynamic Content & UI Improvements**:
+    -   Made the Rewards page fully dynamic, fetching loyalty tier data from an API that is configurable in the admin panel.
+    -   Added a Rewards link to the main header navigation.
+    -   Cleaned up text on the homepage and implemented various user-requested UI tweaks on the Rewards page and footer.
+-   **Partner/Affiliate Program (Major Feature)**:
+    -   Built a complete backend system for partner management, authentication, commission tracking (20% of revenue), and click tracking.
+    -   Created a secure, dedicated partner dashboard with a unique dark theme for partners to track their earnings, clicks, and customer data.
+    -   Integrated partner management (CRUD operations) into the main admin panel.
+    -   Added a Partners login link in the site footer.
 
 **Earlier issues found/mentioned but not fixed**
--   None. The agent has addressed all user-reported issues in this session.
+-   None.
 
 **Known issue recurrence from previous fork**
--   The previous fork's issue of a failed testing agent run was resolved. The agent in this session successfully ran the tests and validated the features.
+-   None.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend**: React, Tailwind CSS, Shadcn UI, React Router.
--   **Backend**: FastAPI (Python), PyJWT.
--   **Database**: MongoDB.
--   **Price Scraping**: Using  library in a backend endpoint to scrape product prices from competitor URLs. Implemented with a fallback to a manual admin review queue.
--   **Dynamic Cart Pricing**: The  and checkout flow were modified to handle temporary, user-specific price adjustments from approved price matches.
--   **Admin Queues**: A new UI pattern () was created for tasks requiring manual admin review and action.
--   **Rate Limiting & IP Tracking**: Backend logic added to track user actions by IP address and timestamp (for newsletter signups and price match requests) to prevent abuse.
--   **Complex State Management**: The  now manages a significant amount of state, merging static product data with dynamic data from multiple API calls (custom products, stock info, price matches).
+-   **Partner/Affiliate Program**: A new system with its own authentication, dashboard, and commission/click tracking logic integrated into the main order flow.
+-   **Server-Side Price Enforcement**: A critical architectural shift where the backend recalculates all order totals, ignoring client-side prices to ensure transactional integrity. This is the absolute fix for pricing bugs.
+-   **URL Security Scanning**: A backend service that performs heuristic checks (SSL, TLDs, keywords) on user-submitted URLs to identify potential security threats.
+-   **Dynamic Frontend Content**: The Rewards page was converted from static to fully dynamic, fetching its configuration from an admin-configurable API endpoint.
+-   **Robust Error Handling**: Implemented a retry mechanism for failed WooCommerce order creations, improving the user experience on checkout failures.
 
 **key DB schema**
--   **users**: 
--   **products**:  (New collection for admin-created products).
--   **stock**:  (New collection).
--   **price_match_requests**:  (New collection).
--   **price_matches**:  (New collection).
--   **newsletter_subscribers**:  (New collection).
+-   **users**: No change.
+-   **products**: No change.
+-   **stock**:  (Replaced ).
+-   **price_match_requests**:  (Added fields).
+-   **orders**:  (Added for debugging WC API failures).
+-   **partners**:  (New collection).
+-   **commission_logs**:  (New collection).
+-   **partner_clicks**:  (New collection).
 
 **All files of reference**
--   **/app/backend/server.py**: Critically modified. Contains all new endpoints for product CRUD, inventory, revenue stats, rate limiting, and the entire price match system (scraping, manual queue, admin actions).
--   **/app/frontend/src/pages/ShopPage.jsx**: Major overhaul. Now fetches custom products, stock levels, and active price matches, merging them with static data and passing props down to child components.
--   **/app/frontend/src/components/ProductDetailModal.jsx**: Major overhaul. Integrates the , displays matched prices, and passes price match data to the cart.
--   **/app/frontend/src/context/CartContext.js**: Modified to accept and process price-matched items.
--   **/app/frontend/src/pages/admin/AdminInventoryPage.jsx**: Updated to manage inventory, restock dates, and price match floor prices.
--   **/app/frontend/src/pages/admin/AdminDashboard.jsx**: Updated with new revenue analytics cards.
--   **/app/frontend/src/components/ProductCard.jsx**: Updated to include a direct View Trial Data button.
--   **New Files**: , , , , , , .
+-   **/app/backend/server.py**: **Heavily modified**. Contains the entire new Partner Program logic (models, API endpoints, auth), the URL security scanner, server-side price enforcement logic, and fixes for checkout calculations.
+-   **/app/frontend/src/pages/partner/PartnerDashboardPage.jsx**: **New file**. The UI for the partner portal.
+-   **/app/frontend/src/components/admin/AdminPartnersPage.jsx**: **New file**. The admin UI for managing partners.
+-   **/app/frontend/src/context/PartnerAuthContext.js**: **New file**. State management for partner login.
+-   **/app/frontend/src/pages/RewardsPage.jsx**: Refactored to fetch tier data from the backend API.
+-   **/app/frontend/src/context/CartContext.js**: Refactored to fetch live pricing from an API, making sale prices robust.
+-   **/app/frontend/src/components/admin/AdminPriceMatchQueuePage.jsx**: Updated to show URL scan results and a High Risk button.
+-   **/app/frontend/src/pages/OrderCompletePage.jsx**: Updated with a robust retry mechanism for failed checkouts.
+-   **/app/backend/woocommerce_service.py**: Updated to fix bugs with fee lines and to force sale prices by setting both  and .
 
 **Areas that need refactoring**:
--   ****: This is now a critical priority. The monolithic file is unmanageable and must be broken down into separate FastAPI routers for maintainability and scalability.
--   ****: The component's complexity has grown significantly. The data fetching and state management logic could be extracted into custom hooks to simplify the component.
--   **Product Data Source**: The merging of static and dynamic products is a temporary solution. The frontend should fetch all product data from a unified backend source.
+-   ****: This is a **P0, URGENT** priority. The file has become unmaintainably large and complex. It must be broken down into FastAPI routers. The recent addition of the entire partner program makes this critical for the project's health.
 
 **Critical Info for New Agent**
--   **IMMEDIATE ACTION**: Your first task is to test the two most recently added features: the View Trial Data button on the  and the new  page. The code is implemented but completely untested. Follow the checklist in the All Pending/In progress Issue list section.
--   The Price Match system is complex, involving web scraping, a manual admin queue, and dynamic pricing in the cart. Be mindful of this when making changes to products, pricing, or the cart.
--   The  file is extremely fragile due to its size. Be extra cautious when editing it. The recommendation to refactor it is urgent.
+-   **IMMEDIATE ACTION**: Your first task is to run a comprehensive regression test using . The Partner Program was a massive feature, and while it was tested manually, a full regression sweep is essential before proceeding.
+-   **URGENT REFACTOR**: After validating the partner program, the absolute next priority is to refactor the monolithic  file. Do not add more features until this technical debt is addressed. Propose a plan to the user to break it into logical routers (, , , , , etc.).
 
 **documents and test reports created in this job**
--    (Continuously updated)
--   Multiple test reports in , such as , , etc.
+-    will be updated upon .
+-   A new test report will be created in  after the next test run.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: Asks for price matched price to be reflected in cart, newsletter signup bonus, high-risk price match flagging, and a weekly limit on price matches. **(DONE)**
-2.  **User**: Reports Learn More link is broken and price match emails lack product names. **(DONE)**
-3.  **User**: Reports network error for price match, requests manual verification fallback, admin queue, and a site-wide counter for successful matches. **(DONE)**
-4.  **User**: Confirms plan for price match feature. **(PROCEEDED)**
-5.  **User**: Asks for admin revenue dashboard and a complex price match feature with web scraping. **(DONE)**
-6.  **User**: Acknowledges fixes for trial data and custom products are working. **(DONE)**
-7.  **User**: Reports custom products not showing on shop page and trial data links not working correctly. **(DONE)**
-8.  **User**: Confirms plan for a large batch of 9 features. **(PROCEEDED)**
-9.  **User**: Provides list of payment icons and clarifies privacy policy and trial data requirements. **(DONE)**
-10. **User**: Requests 9 new features including payment icons, privacy page, full inventory system, admin product CRUD, and changes to the order confirmation flow. **(DONE)**
+1.  **User**: Requested the entire Partner/Affiliate program. **(DONE, PENDING REGRESSION TEST)**
+2.  **User**: Reported sale prices are still not working for some items. **(DONE - Absolute server-side fix implemented)**
+3.  **User**: Reported sale prices weren't showing at checkout. **(ATTEMPTED FIX 1, later superseded by absolute fix)**
+4.  **User**: Reported checkout fails for discounts/rewards. **(DONE - Retry mechanism and logging implemented)**
+5.  **User**: Requested URL security scanning for price match submissions. **(DONE)**
+6.  **User**: Asked for the checkout total to be accurate, including all discounts, fees, and shipping rules. **(DONE - Multiple bugs fixed)**
+7.  **User**: Asked to add a bulk-price-match option for customers. **(DONE)**
+8.  **User**: Requested separate floor prices for single and bulk items. **(DONE)**
+9.  **User**: Requested dynamic loyalty tiers on the Rewards page, accurate revenue stats, and a minor text change. **(DONE)**
+10. **User**: Requested multiple UI tweaks to the Rewards page and footer. **(DONE)**
 
 **Project Health Check:**
--   **Broken**: None known, but the last implementation is untested.
+-   **Broken**: None known.
 -   **Mocked**: None.
 
 **3rd Party Integrations**
 -   **WooCommerce**: Live integration for checkout.
 -   **SMTP (Hostinger)**: Used for all automated outgoing emails.
--   **BeautifulSoup4**: New dependency added to the backend for web scraping competitor prices.
+-   **BeautifulSoup4**: Used in the backend for web scraping competitor prices.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The agent consistently and successfully used  to validate all major feature implementations in this session.
+-   **Testing agent used after significant changes**: YES. It was used earlier in the session. The very next step is to use it again for the Partner Program feature.
 -   **Troubleshoot agent used after agent stuck in loop**: NO.
 -   **Test files created**: None.
--   **Known regressions**: None known.
+-   **Known regressions**: None known, but the risk is high due to the size of the last feature.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
+-   **Partner**: A test partner  /  was created with promo code .
 
 **What agent forgot to execute**
--   The agent wrote the code for the last two features (Trial Data button on  and the new ) but did not perform any form of testing (not even a  or ) before finishing its thought process. The immediate next step must be to validate this work.</analysis>
+-   The agent correctly identified that a full regression test is the necessary next step after implementing the large partner program and did not prematurely finish the task. No steps were forgotten.</analysis>

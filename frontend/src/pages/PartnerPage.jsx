@@ -316,6 +316,31 @@ const PartnerDashboardContent = () => {
               {paySaving ? 'Saving...' : 'Save Payment Method'}
             </Button>
             {payMsg && <p className="text-xs text-[#34C759]">{payMsg}</p>}
+
+            {/* Payment / Deposit History */}
+            <div className="border-t border-white/10 pt-6">
+              <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
+                <History className="w-3.5 h-3.5 text-[#34C759]" /> Deposit History
+              </h3>
+              {data.payouts?.length > 0 ? (
+                <div className="space-y-2">
+                  {data.payouts.map((p, i) => (
+                    <div key={i} className="flex items-center justify-between bg-[#1C1C1E] border border-white/5 p-3">
+                      <div>
+                        <p className="text-xs text-white font-bold">{p.periodLabel}</p>
+                        <p className="text-[10px] text-[#52525B]">{p.createdAt?.slice(0, 10)}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-[#34C759] font-black">${p.amount?.toFixed(2)}</p>
+                        <span className="text-[9px] text-[#34C759] bg-[#34C759]/10 px-2 py-0.5 uppercase font-bold">Paid</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[#52525B] text-center py-4">No deposits yet. Payouts are processed at the end of each pay period.</p>
+              )}
+            </div>
           </div>
         )}
 

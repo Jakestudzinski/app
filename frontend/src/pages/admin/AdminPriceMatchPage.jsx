@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Crown, Clock, Check, X, AlertTriangle, ExternalLink, Search, RefreshCw } from 'lucide-react';
+import { Crown, Clock, Check, X, AlertTriangle, ExternalLink, Search, RefreshCw, Shield, ShieldAlert } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';

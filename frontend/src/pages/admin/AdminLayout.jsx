@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { LayoutDashboard, Package, Users, MessageSquare, LogOut, ArrowLeft, Send, Tag, ShoppingCart, Share2, Star, Boxes, Award, Eye, TrendingUp, TrendingDown, Minus, X } from 'lucide-react';
+import { LayoutDashboard, Package, Users, MessageSquare, LogOut, ArrowLeft, Send, Tag, ShoppingCart, Share2, Star, Boxes, Award, Eye, TrendingUp, TrendingDown, Minus, X, PlusCircle } from 'lucide-react';
 
 const navItems = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
   { to: '/admin/orders', icon: Package, label: 'Orders' },
   { to: '/admin/inventory', icon: Boxes, label: 'Inventory' },
+  { to: '/admin/products', icon: PlusCircle, label: 'Products' },
   { to: '/admin/abandoned-carts', icon: ShoppingCart, label: 'Abandoned Carts' },
   { to: '/admin/subscribers', icon: Users, label: 'Subscribers' },
   { to: '/admin/email-blast', icon: Send, label: 'Email Blast' },

@@ -72,7 +72,22 @@ export const RewardsPage = () => {
                 <ShoppingCart className="w-5 h-5 text-[#FF3B30] flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-bold text-white">Every Purchase</p>
-                  <p className="text-xs text-[#A1A1AA]">Earn <strong className="text-white">1 point for every $1 spent</strong>. Your tier multiplier boosts this further — Platinum members earn 2 points per $1!</p>
+                  <p className="text-xs text-[#A1A1AA] mb-3">Earn <strong className="text-white">{settings.pointsPerDollar} point{settings.pointsPerDollar !== 1 ? 's' : ''} for every $1 spent</strong>. Your tier multiplier boosts this further!</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    {tiers.map(tier => {
+                      const ptsPerDollar = settings.pointsPerDollar * tier.multiplier;
+                      const dollarValue = (ptsPerDollar / settings.redemptionRate).toFixed(2);
+                      const per100 = (100 * ptsPerDollar / settings.redemptionRate).toFixed(2);
+                      return (
+                        <div key={tier.name} className="bg-[#0A0A0A] border border-white/5 p-2 text-center" style={{ borderColor: `${tier.color}30` }}>
+                          <p className="text-[10px] font-bold" style={{ color: tier.color }}>{tier.name}</p>
+                          <p className="text-sm font-black text-white">{tier.multiplier}x</p>
+                          <p className="text-[10px] text-[#A1A1AA]">{ptsPerDollar} pts/$1</p>
+                          <p className="text-[10px] font-bold" style={{ color: tier.color }}>${per100} back per $100</p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
               <div className="flex items-start gap-4 p-4 bg-[#34C759]/5 border border-[#34C759]/20">

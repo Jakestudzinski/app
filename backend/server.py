@@ -3288,6 +3288,10 @@ async def admin_partner_detail(partner_id: str, username: str = Depends(verify_t
 
 
 
+# Include router (must be after ALL route definitions)
+app.include_router(api_router)
+
+
 @app.on_event("startup")
 async def startup_tasks():
     # Process pending referral rewards on startup

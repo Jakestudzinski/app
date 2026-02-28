@@ -49,6 +49,7 @@ const PriceMatchInfoModal = ({ open, onClose }) => (
               'The competitor must be a legitimate peptide research supplier with a live product listing.',
               'The product must be the same compound, dosage, and form (e.g., lyophilized).',
               'The competitor\'s price must be currently visible on their product page.',
+            'Gold and Platinum members may submit one price match per week.',
             ].map((item, i) => (
               <li key={i} className="flex items-start gap-2">
                 <Check className="w-3.5 h-3.5 text-[#34C759] flex-shrink-0 mt-0.5" />

@@ -56,7 +56,10 @@ export default function AdminPriceMatchPage() {
   };
 
   const pendingCount = requests.filter(r => r.status === 'pending').length;
-  const filteredRequests = filter === 'all' ? requests : requests.filter(r => r.status === filter);
+  const highRiskCount = requests.filter(r => r.highRisk).length;
+  const filteredRequests = filter === 'all' ? requests : 
+    filter === 'high_risk' ? requests.filter(r => r.highRisk) :
+    requests.filter(r => r.status === filter);
 
   const statusBadge = (status) => {
     const map = {

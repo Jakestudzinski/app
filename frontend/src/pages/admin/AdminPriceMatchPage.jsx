@@ -263,7 +263,7 @@ export default function AdminPriceMatchPage() {
                       <div className="mt-3 p-3 bg-[#111] border border-white/10 space-y-3" data-testid={`response-form-${req.requestId}`}>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-white uppercase">
-                            {responseForm.action === 'approved' ? '✓ Approve' : responseForm.action === 'denied' ? '✗ Deny' : '⚠ Below Threshold'}
+                            {responseForm.action === 'approved' ? '✓ Approve' : responseForm.action === 'denied' ? '✗ Deny' : responseForm.action === 'high_risk_url' ? '⛔ High Risk URL' : '⚠ Below Threshold'}
                           </span>
                           <button onClick={() => setRespondingId(null)} className="text-[10px] text-[#52525B] hover:text-white ml-auto">Cancel</button>
                         </div>

@@ -31,6 +31,9 @@ export const ShopPage = () => {
   const [stockStatus, setStockStatus] = useState({});
   const [pricingOverrides, setPricingOverrides] = useState({});
   const [customProducts, setCustomProducts] = useState([]);
+  const [customerTier, setCustomerTier] = useState(null);
+  const [customerToken, setCustomerToken] = useState(null);
+  const [priceMatches, setPriceMatches] = useState({});
   const { viewedIds, addViewed } = useRecentlyViewed();
 
   useEffect(() => {
@@ -46,6 +49,25 @@ export const ShopPage = () => {
       .then(r => r.json())
       .then(d => setCustomProducts(d.products || []))
       .catch(() => {});
+
+    // Check if customer is logged in and get their tier
+    const token = localStorage.getItem('redpep_customer_token');
+    if (token) {
+      setCustomerToken(token);
+      fetch(`${BACKEND_URL}/api/auth/loyalty`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d) setCustomerTier(d.tier); })
+        .catch(() => {});
+      // Fetch active price matches
+      fetch(`${BACKEND_URL}/api/price-match/active`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d) setPriceMatches(d.matches || {}); })
+        .catch(() => {});
+    }
   }, []);
 
   const allProducts = [...staticProducts, ...customProducts.map(cp => ({

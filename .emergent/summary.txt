@@ -3,36 +3,37 @@
 **PRODUCT REQUIREMENTS:**
 The initial goal was to build a full-featured e-commerce and marketing site. Key requirements included: age verification, specific branding, core pages (Home, Shop, About, COA, Contact), a product catalog with detailed views, a seamless on-site cart with checkout handled by an external WooCommerce store, newsletter signup, and customer reviews.
 
-The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, and promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking, and various UI/UX enhancements requested by the user.
+The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, and promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking, an inventory management system, a price match guarantee feature with web scraping and manual admin approval, and various other UI/UX enhancements requested by the user.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A feature-rich full-stack application using React, FastAPI, and MongoDB. The site features a complete customer journey from browsing to checkout via WooCommerce. It includes a sophisticated admin panel with analytics, a customer loyalty system, a referral contest, and dynamic content/pricing controls. A visitor tracking system has been implemented to log unique and total site visits.
+A feature-rich full-stack application using React, FastAPI, and MongoDB. The site features a complete customer journey from browsing to checkout via WooCommerce. It includes a sophisticated admin panel with analytics (including YTD/Month/Week/Day revenue), user management, product/inventory management (including setting floor prices for price matching), a content management system, a manual review queue for price match requests, and an email blast tool.
+
+Key customer-facing features include: a full product catalog with dynamic sorting for out-of-stock items, a multi-tiered loyalty system, a social referral contest, a price match guarantee for Gold/Platinum members (with web scraping and a manual fallback), automatic loyalty point awards for newsletter signups, and a dedicated Rewards page explaining the loyalty program.
 
 **Last working item**:
-The agent was implementing a five-part user request. All code changes were made, but the final validation step via the testing agent failed to produce a result, leaving the status of these changes unverified.
+The agent implemented two new features requested by the user. The code has been written and added to the project, but no testing has been performed.
 
--   **Last item agent was working**: Implementing five user requests:
-    1.  Removing Third-Party Verification text from the About page.
-    2.  Removing the Florida, USA location from the footer.
-    3.  Auto-sending an email notification to users when an admin adjusts their loyalty points.
-    4.  Improving the admin Email Blast tool with a user-friendly Write mode alongside the raw HTML mode.
-    5.  Verifying loyalty points are redeemable at checkout (this was confirmed to be pre-existing).
--   **Status**: USER VERIFICATION PENDING
--   **Agent Testing Done**: N (The testing agent was called, but it returned no output, indicating a timeout or failure. The agent incorrectly assumed success.)
--   **Which testing method agent to use?**: . The agent must re-run the tests to validate the successful implementation of the 5 features listed above.
+-   **Last item agent was working**:
+    1.  Adding a View Trial Data button directly to each product card on the shop page (), so users don't have to open the details modal.
+    2.  Creating a new Rewards page () that aggregates and explains all aspects of the loyalty program (newsletter signup bonus, tier multipliers, referral rewards).
+-   **Status**: IN PROGRESS
+-   **Agent Testing Done**: N
+-   **Which testing method agent to use?**: both. First, use the screenshot tool to verify the new UI elements on the  and the new  page. Then, call the  to perform a comprehensive regression test.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0) Failed Test Validation for Recent Features**
-    -   **Description**: The agent implemented five new features/fixes but the testing agent call failed to return a report. The agent incorrectly proceeded as if the tests had passed. The immediate next step is to re-run the tests to ensure the new features are working correctly and have not introduced regressions.
-    -   **Attempted fixes**: The testing agent was called once () but the tool observation was empty.
+-   **Issue 1: (P0) Test and Verify Newly Added Features**
+    -   **Description**: The code for the View Trial Data button on  and the new  page has been written, but has not been tested at all. The application's stability and the correctness of these features are unknown.
+    -   **Attempted fixes**: None.
     -   **Next debug checklist**:
-        -   Call  again with the same parameters used in the last attempt.
-        -   Provide a detailed test plan covering all 5 implemented items: About page text, footer text, loyalty point email notification, and the Email Blast UI modes.
-        -   Check the  directory for any partial or failed reports.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is critical to confirm the stability and correctness of the last set of changes before moving on to new tasks.
+        1.  Verify the backend and frontend services are running without errors.
+        2.  Use the  tool to visually confirm the View Trial Data button appears on product cards on the Shop page.
+        3.  Use the  tool to navigate to  and confirm the new page renders correctly with all the loyalty information.
+        4.  Click the View Trial Data button to ensure it opens the correct PubMed link.
+        5.  Once visually confirmed, run  to ensure no regressions were introduced.
+    -   **Why fix this issue and what will be achieved with the fix?**: To complete the user's latest request and ensure the application remains stable before moving to new tasks.
     -   **Status**: NOT STARTED
     -   **Is recurring issue?**: N
     -   **Should Test frontend/backend/both after fix?**: Both.
@@ -46,36 +47,44 @@ The agent was implementing a five-part user request. All code changes were made,
     -   **(P1) Blog/Research Section**: Build a new section of the website for blog posts or research articles to improve SEO and user engagement.
     -   **(P1) Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch, likely for authenticity or quality assurance purposes.
 -   **Future Tasks:**
-    -   **(P2) Refactor Backend**: The main  file is monolithic and over 1500 lines. It should be refactored by splitting logic into multiple FastAPI routers (e.g., , ) to improve maintainability.
-    -   **(P2) Centralize Product Data**: The static product list is duplicated in  and . This should be moved to a single source of truth (e.g., ).
+    -   **(P2) Refactor Backend**: The main  file is now extremely large (well over 2000 lines) and complex. It urgently needs to be refactored by splitting logic into multiple FastAPI routers (e.g., , , ) to improve maintainability.
+    -   **(P2) Centralize Product Data**: The static product list in  is now merged with dynamic products from the database on the . This logic should be consolidated, and the frontend should rely on a single API endpoint as the source of truth for all products.
 
 **Completed work in this session**
--   **Critical Payment Fix**: Resolved a major bug preventing checkout by correcting a key mismatch ( vs ) between the frontend request and the backend order processing logic.
--   **Product Catalog Overhaul**: Removed the bulk purchasing system entirely and then restored it based on user clarification, adding a new Individual Only filter to the shop page.
--   **COA Data Correction**: Swapped multiple incorrect Certificate of Analysis (COA) image URLs and removed an incorrect entry as requested.
--   **Admin Visitor Tracking Widget**:
-    -   Implemented a backend system to track unique (IP-based) and total site visits.
-    -   Added an analytics endpoint to provide daily, weekly, and monthly stats with trend comparisons.
-    -   Created a live-updating widget in the admin panel header displaying  visitor counts.
--   **Free Shipping Logic**:
-    -   Implemented backend logic to apply free shipping on orders over 00.
-    -   Added a prominent banner on the shop and checkout pages to advertise the offer.
--   **UX & UI Fixes**:
-    -   Improved the login error message to be more user-friendly (Invalid email/wrong password).
-    -   Removed the location section from the Contact page and Third-party verified text from the About page.
-    -   Added a fiery text animation to the Research title on the shop page.
-    -   Increased the size of the site logo in the header by ~33%.
-    -   Added a homepage launch countdown banner.
--   **Admin & Product Enhancements**:
-    -   Enabled admins to edit product display names.
-    -   Added New and Low Stock badges to products on the shop page.
-    -   Implemented a Quick Reorder button on the customer account page.
-    -   Masked client names on the COA page (e.g., J...n D...e).
--   **Referral & Sales Analytics Update**:
-    -   Changed the referral contest prize from a credit to reward points and updated all relevant text.
-    -   Added admin tools to ban IPs and delete messages from the contact form.
-    -   Split the Top Selling Products admin widget into Single Vials and Bulk.
-    -   Updated product images as requested.
+-   **Initial Feature Validation**: Successfully validated 5 features from the previous session that had a failed test run.
+-   **Massive Feature Implementation (9 features)**:
+    -   Added payment provider icons to the homepage.
+    -   Created a working Privacy Policy page.
+    -   Built a full inventory management system in the admin panel (set quantity, restock dates, projected supply).
+    -   Built a CRUD interface for admins to create/edit/delete products.
+    -   Implemented logic to display out-of-stock items last in product listings.
+    -   Delayed order confirmation emails until after successful payment processing via WooCommerce webhook.
+    -   Resized the product detail modal and added a trial data button.
+-   **Bug Fixes**:
+    -   Fixed trial data links to generate default URLs for all products.
+    -   Fixed the shop page to correctly display admin-created custom products alongside static ones.
+-   **Price Match Guarantee System (Multi-phase implementation)**:
+    -   Implemented an admin revenue dashboard (YTD, MTD, WTD, Daily).
+    -   Built the core price match feature for Gold/Platinum users, including a Python web scraper () to verify competitor prices.
+    -   Added a manual verification flow with an admin queue page for URLs that fail scraping.
+    -   Implemented admin responses (approve/deny) and automated email notifications.
+    -   Added a site-wide counter for successful price matches displayed on marketing banners.
+    -   Fixed the content of price match emails to include the product name.
+    -   Added a Learn More informational modal explaining the feature in detail.
+-   **Loyalty & Security Enhancements**:
+    -   Implemented logic to automatically award 300 loyalty points for new newsletter signups, with IP-based abuse prevention.
+    -   Applied approved price-matched prices directly in the user's shopping cart.
+    -   Added high risk flagging in the admin panel for suspicious price match activity from the same IP.
+    -   Enforced a one-price-match-per-week limit for eligible users.
+-   **Final UI Enhancements**:
+    -   Added a View Trial Data button directly to product cards on the shop page.
+    -   Created a comprehensive Rewards page detailing the entire loyalty program.
+
+**Earlier issues found/mentioned but not fixed**
+-   None. The agent has addressed all user-reported issues in this session.
+
+**Known issue recurrence from previous fork**
+-   The previous fork's issue of a failed testing agent run was resolved. The agent in this session successfully ran the tests and validated the features.
 
 **Code Architecture**
 
@@ -84,70 +93,73 @@ The agent was implementing a five-part user request. All code changes were made,
 -   **Frontend**: React, Tailwind CSS, Shadcn UI, React Router.
 -   **Backend**: FastAPI (Python), PyJWT.
 -   **Database**: MongoDB.
--   **Visitor Tracking**: A new  collection in MongoDB stores . Backend aggregation pipelines calculate unique and total visits for different time windows (daily, weekly, monthly) and compare them to previous periods.
--   **Free Shipping**: Logic is handled in both the  on the frontend (for UI display) and the  endpoint on the backend (to ensure the correct shipping method is passed to WooCommerce).
+-   **Price Scraping**: Using  library in a backend endpoint to scrape product prices from competitor URLs. Implemented with a fallback to a manual admin review queue.
+-   **Dynamic Cart Pricing**: The  and checkout flow were modified to handle temporary, user-specific price adjustments from approved price matches.
+-   **Admin Queues**: A new UI pattern () was created for tasks requiring manual admin review and action.
+-   **Rate Limiting & IP Tracking**: Backend logic added to track user actions by IP address and timestamp (for newsletter signups and price match requests) to prevent abuse.
+-   **Complex State Management**: The  now manages a significant amount of state, merging static product data with dynamic data from multiple API calls (custom products, stock info, price matches).
 
 **key DB schema**
 -   **users**: 
--   **orders**: 
--   **pricing_overrides**: 
--   **social_referral_claims**: 
--   **banned_ips**: 
--   **visitors**:  (New)
+-   **products**:  (New collection for admin-created products).
+-   **stock**:  (New collection).
+-   **price_match_requests**:  (New collection).
+-   **price_matches**:  (New collection).
+-   **newsletter_subscribers**:  (New collection).
 
 **All files of reference**
--   **/app/backend/server.py**: Heavily modified to add visitor tracking, free shipping, loyalty point emails, and other admin features.
--   **/app/frontend/src/pages/admin/AdminEmailBlastPage.jsx**: Rewritten to support Write and HTML modes.
--   **/app/frontend/src/components/AdminLayout.jsx**: Modified to include the new visitor stats widget.
--   **/app/frontend/src/pages/AboutPage.jsx**: Text updated.
--   **/app/frontend/src/components/Footer.jsx**: Text updated.
--   **/app/frontend/src/context/CartContext.js**: Updated with free shipping logic.
--   **/app/frontend/src/pages/ShopPage.jsx**: Added Individual Only filter and free shipping banner.
--   **/app/frontend/src/pages/CheckoutPage.jsx**: Updated to display free shipping status.
--   **/app/data/coaData.js**: Data corrected.
+-   **/app/backend/server.py**: Critically modified. Contains all new endpoints for product CRUD, inventory, revenue stats, rate limiting, and the entire price match system (scraping, manual queue, admin actions).
+-   **/app/frontend/src/pages/ShopPage.jsx**: Major overhaul. Now fetches custom products, stock levels, and active price matches, merging them with static data and passing props down to child components.
+-   **/app/frontend/src/components/ProductDetailModal.jsx**: Major overhaul. Integrates the , displays matched prices, and passes price match data to the cart.
+-   **/app/frontend/src/context/CartContext.js**: Modified to accept and process price-matched items.
+-   **/app/frontend/src/pages/admin/AdminInventoryPage.jsx**: Updated to manage inventory, restock dates, and price match floor prices.
+-   **/app/frontend/src/pages/admin/AdminDashboard.jsx**: Updated with new revenue analytics cards.
+-   **/app/frontend/src/components/ProductCard.jsx**: Updated to include a direct View Trial Data button.
+-   **New Files**: , , , , , , .
 
 **Areas that need refactoring**:
--   ****: This file is now critically oversized and complex. Refactoring it into FastAPI routers is a high-priority technical debt item.
--   **Product Data Source**: Product definitions are still duplicated across the frontend. Centralizing this data is necessary to prevent future inconsistencies.
+-   ****: This is now a critical priority. The monolithic file is unmanageable and must be broken down into separate FastAPI routers for maintainability and scalability.
+-   ****: The component's complexity has grown significantly. The data fetching and state management logic could be extracted into custom hooks to simplify the component.
+-   **Product Data Source**: The merging of static and dynamic products is a temporary solution. The frontend should fetch all product data from a unified backend source.
 
 **Critical Info for New Agent**
--   **IMMEDIATE ACTION**: Your first task is to re-run the  for the last 5 features implemented. The previous agent's test call failed, and it incorrectly assumed the features were validated. Do not proceed with any new tasks until you have a successful test report for the changes made to the About page, footer, loyalty emails, and Email Blast UI.
--   The critical payment bug was due to a key mismatch ( vs. ) in  when creating an order. The fix has been applied and verified.
--   The user is very particular about UI/UX details. Pay close attention to requests regarding text, layout, and visual effects.
+-   **IMMEDIATE ACTION**: Your first task is to test the two most recently added features: the View Trial Data button on the  and the new  page. The code is implemented but completely untested. Follow the checklist in the All Pending/In progress Issue list section.
+-   The Price Match system is complex, involving web scraping, a manual admin queue, and dynamic pricing in the cart. Be mindful of this when making changes to products, pricing, or the cart.
+-   The  file is extremely fragile due to its size. Be extra cautious when editing it. The recommendation to refactor it is urgent.
 
 **documents and test reports created in this job**
 -    (Continuously updated)
--   Multiple test reports in , such as . Note: The test report for the very last set of changes was not generated due to a tool failure.
+-   Multiple test reports in , such as , , etc.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: Asks to add unique/all visitor counts to the admin widget. **(DONE)**
-2.  **User**: Requests 5 changes: Visitor widget, About page text, free shipping over 00, better login error, remove contact location. **(DONE)**
-3.  **User**: Clarifies that Individual only was meant as a filter, and asks to restore bulk pricing/badges. **(DONE)**
-4.  **User**: Reports critical payment failure and several incorrect COA image links. **(DONE)**
-5.  **User**: Acknowledges countdown banner is perfect. **(DONE)**
-6.  **User**: Asks for a homepage launch countdown banner. **(DONE)**
-7.  **User**: Asks for billing clarification regarding forked projects. **(DONE)**
-8.  **User**: Asks to make the logo bigger. **(DONE)**
-9.  **User**: Likes the fiery text effect and asks if it can be enhanced. **(DONE)**
-10. **User**: Provides product images and requests 5 new features/enhancements. **(DONE)**
+1.  **User**: Asks for price matched price to be reflected in cart, newsletter signup bonus, high-risk price match flagging, and a weekly limit on price matches. **(DONE)**
+2.  **User**: Reports Learn More link is broken and price match emails lack product names. **(DONE)**
+3.  **User**: Reports network error for price match, requests manual verification fallback, admin queue, and a site-wide counter for successful matches. **(DONE)**
+4.  **User**: Confirms plan for price match feature. **(PROCEEDED)**
+5.  **User**: Asks for admin revenue dashboard and a complex price match feature with web scraping. **(DONE)**
+6.  **User**: Acknowledges fixes for trial data and custom products are working. **(DONE)**
+7.  **User**: Reports custom products not showing on shop page and trial data links not working correctly. **(DONE)**
+8.  **User**: Confirms plan for a large batch of 9 features. **(PROCEEDED)**
+9.  **User**: Provides list of payment icons and clarifies privacy policy and trial data requirements. **(DONE)**
+10. **User**: Requests 9 new features including payment icons, privacy page, full inventory system, admin product CRUD, and changes to the order confirmation flow. **(DONE)**
 
 **Project Health Check:**
--   **Broken**: None. The critical payment issue has been resolved.
+-   **Broken**: None known, but the last implementation is untested.
 -   **Mocked**: None.
 
 **3rd Party Integrations**
--   **WooCommerce**: Live integration for checkout. Credentials are now correctly configured in the database.
+-   **WooCommerce**: Live integration for checkout.
 -   **SMTP (Hostinger)**: Used for all automated outgoing emails.
+-   **BeautifulSoup4**: New dependency added to the backend for web scraping competitor prices.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The agent has consistently used  to validate features.
+-   **Testing agent used after significant changes**: YES. The agent consistently and successfully used  to validate all major feature implementations in this session.
 -   **Troubleshoot agent used after agent stuck in loop**: NO.
 -   **Test files created**: None.
--   **Known regressions**: None known, but the last batch of changes is unverified.
--   **CRITICAL NOTE**: The very last call to  failed to return a result. The next agent must re-run these tests.
+-   **Known regressions**: None known.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
 
 **What agent forgot to execute**
--   The agent did not properly handle the empty observation from the final  call. It incorrectly assumed the tests passed and was about to finish the job without verification. This is a process error that the next agent must correct by re-running the tests as the first action.</analysis>
+-   The agent wrote the code for the last two features (Trial Data button on  and the new ) but did not perform any form of testing (not even a  or ) before finishing its thought process. The immediate next step must be to validate this work.</analysis>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink, Check } from 'lucide-react';
+import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink, Check, BookOpen, Clock } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   Select,
@@ -19,7 +19,7 @@ import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
-export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts = [], onViewRelated, outOfStock = false, priceOverride }) => {
+export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts = [], onViewRelated, outOfStock = false, priceOverride, stockInfo }) => {
   const [purchaseMode, setPurchaseMode] = useState('single');
   const [bulkQuantity, setBulkQuantity] = useState('10');
   const [addedToCart, setAddedToCart] = useState(false);

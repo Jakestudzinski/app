@@ -44,6 +44,11 @@ import AdminInventoryPage from "./pages/admin/AdminInventoryPage";
 import AdminLoyaltyPage from "./pages/admin/AdminLoyaltyPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminPriceMatchPage from "./pages/admin/AdminPriceMatchPage";
+import AdminPartnersPage from "./pages/admin/AdminPartnersPage";
+
+// Partner
+import { PartnerAuthProvider } from "./context/PartnerAuthContext";
+import PartnerPage from "./pages/PartnerPage";
 
 function AdminGuard() {
   const { isAuthenticated, loading } = useAdminAuth();

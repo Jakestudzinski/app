@@ -14,6 +14,7 @@ Build a professional and trustworthy peptide research supply website named "Red 
 ### Core Pages
 - Age verification, Home (with launch countdown banner), Shop, COA, Track Order, About, Contact
 - Customer accounts (register, login, profile, order history)
+- Privacy Policy page (separate from Terms)
 - Fiery flame text animation on Shop "RESEARCH" heading
 
 ### E-commerce
@@ -22,11 +23,24 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - **Free shipping on orders over $200** (displayed on shop page + checkout hints)
 - Promo codes, dynamic pricing overrides (admin-controlled sales)
 - Quick reorder button on Account page
+- **Payment method icons** on shop page: Visa, Mastercard, Amex, Discover, Apple Pay, Google Pay, WooPay, Klarna, Affirm, Afterpay
+- **OOS items sorted last** within their purchase type category
+- **Confirmation email sent after payment processed** (via WooCommerce webhook, not before)
+
+### Product Details
+- Modal 12% smaller (max-w-[590px]) with visible X close button
+- Trial data button (links to research data or shows "No trial data available")
+- Restock date shown for out-of-stock items
+- Related products, recently viewed, COA indicator
 
 ### Admin Panel
 - **Unique Visitor tracking** -- total/day/week/month with trend comparisons + clickable daily log
 - Dashboard with split analytics: Top Single Vials & Top Bulk Orders
 - Order management, product inventory & pricing control (with display name editing)
+- **Inventory management**: quantity tracking, projected days of supply, reorder alerts (< 14 days)
+- **Product Management (CRUD)**: Add new products with name, picture, description, pricing, trial data URL
+- **Trial data URL** per product with suggested PubMed link
+- **Restock date** for OOS items (visible to customers)
 - Low-stock toggle, subscriber management, email blast (Write + HTML modes), promo codes
 - Review moderation, contact message management with IP ban & delete
 - Abandoned cart tracking
@@ -72,11 +86,21 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - [x] Admin loyalty points adjustment auto-sends email notification
 - [x] Email Blast tool: Write mode + HTML mode toggle
 - [x] Loyalty points redeemable at checkout (verified)
+- [x] Payment method icons on shop page (10 methods)
+- [x] Privacy Policy page (separate from Terms, footer link fixed)
+- [x] Product detail modal: 12% smaller + X close button
+- [x] OOS items sorted last in shop listing
+- [x] Admin restock date for OOS items (customer-facing)
+- [x] Admin inventory quantities with projected days of supply + reorder alerts
+- [x] Admin Product Management (CRUD) - add new products with picture/description
+- [x] Trial data button in product details (admin-configurable URL per product)
+- [x] Confirmation email moved to WooCommerce webhook (after payment)
 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement
 - [ ] Batch Number Lookup Tool for product authenticity
 
 ## Backlog (P2)
-- [ ] Refactor server.py into multiple FastAPI routers (~1900 lines)
+- [ ] Refactor server.py into multiple FastAPI routers (~2000 lines)
 - [ ] Centralize product data (single source of truth)
+- [ ] Custom products from admin should appear in shop page (currently only in DB)

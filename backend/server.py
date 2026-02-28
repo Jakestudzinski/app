@@ -2280,9 +2280,9 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
         # Fallback: we don't have an override
         raise HTTPException(status_code=400, detail="Product price not configured for matching")
 
-    # Get floor price
+    # Get floor price (single by default for price match)
     floor_doc = await db.price_match_floors.find_one({"productId": product_id}, {"_id": 0})
-    floor_price = floor_doc.get("floorPrice", 0) if floor_doc else 0
+    floor_price = floor_doc.get("floorPriceSingle", floor_doc.get("floorPrice", 0)) if floor_doc else 0
 
     # Scrape competitor price
     loop = asyncio.get_event_loop()

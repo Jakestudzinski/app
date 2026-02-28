@@ -148,7 +148,15 @@ const PartnerDashboardContent = () => {
                 {data.partner.name}
                 <span className="ml-2 text-[10px] font-mono bg-[#FF3B30]/20 text-[#FF3B30] px-2 py-0.5">{rate}% REV SHARE</span>
               </h1>
-              <p className="text-[10px] text-[#52525B] font-mono">CODE: <span className="text-[#FFD700]">{data.partner.promoCode}</span></p>
+              <p className="text-[10px] text-[#52525B] font-mono flex items-center gap-2">
+                CODE: <span className="text-[#FFD700]">{data.partner.promoCode}</span>
+                <button onClick={copyPromoCode}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#FFD700]/10 hover:bg-[#FFD700]/20 text-[#FFD700] transition-colors"
+                  data-testid="copy-promo-btn">
+                  {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  <span className="text-[9px]">{copied ? 'Copied!' : 'Copy'}</span>
+                </button>
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-3">

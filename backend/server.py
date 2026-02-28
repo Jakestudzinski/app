@@ -2396,7 +2396,7 @@ async def get_price_match_count():
 
 
 @api_router.post("/price-match/manual-request")
-async def price_match_manual_request(body: dict, email: str = Depends(verify_customer_token)):
+async def price_match_manual_request(body: dict, request: Request, email: str = Depends(verify_customer_token)):
     """Submit a price match for manual review."""
     url = body.get("url", "").strip()
     product_id = body.get("productId", "")
@@ -2408,7 +2408,10 @@ async def price_match_manual_request(body: dict, email: str = Depends(verify_cus
     if not re.match(r'^https?://', url):
         raise HTTPException(status_code=400, detail="Please enter a valid URL")
 
-    # Check customer tier
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "unknown")
+    if client_ip and "," in client_ip:
+        client_ip = client_ip.split(",")[0].strip()
+
     customer = await db.customers.find_one({"email": email}, {"_id": 0})
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -2421,6 +2424,20 @@ async def price_match_manual_request(body: dict, email: str = Depends(verify_cus
     if tier["name"] not in ("Gold", "Platinum"):
         raise HTTPException(status_code=403, detail="Price Match is exclusive to Gold & Platinum members")
 
+    # Rate limit: 1 per week (combined auto + manual)
+    one_week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    recent_checks = await db.price_match_log.count_documents({
+        "email": email,
+        "createdAt": {"$gte": one_week_ago},
+        "status": {"$in": ["matched", "manual_approved"]}
+    })
+    recent_manual = await db.price_match_requests.count_documents({
+        "email": email,
+        "createdAt": {"$gte": one_week_ago},
+    })
+    if recent_checks + recent_manual >= 1:
+        raise HTTPException(status_code=429, detail="You can submit one price match per week. Please try again next week.")
+
     request_id = str(uuid.uuid4())[:12]
     await db.price_match_requests.insert_one({
         "requestId": request_id,
@@ -2432,6 +2449,7 @@ async def price_match_manual_request(body: dict, email: str = Depends(verify_cus
         "claimedPrice": float(claimed_price),
         "status": "pending",
         "adminResponse": None,
+        "ip_address": client_ip,
         "createdAt": datetime.now(timezone.utc).isoformat(),
     })
 

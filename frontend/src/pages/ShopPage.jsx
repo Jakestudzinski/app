@@ -17,8 +17,7 @@ import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import ProductImage from '../components/ProductImage';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const allProducts = getAllProducts();
-const categories = getCategories();
+const staticProducts = getAllProducts();
 
 export const ShopPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -30,6 +29,7 @@ export const ShopPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [stockStatus, setStockStatus] = useState({});
   const [pricingOverrides, setPricingOverrides] = useState({});
+  const [customProducts, setCustomProducts] = useState([]);
   const { viewedIds, addViewed } = useRecentlyViewed();
 
   useEffect(() => {
@@ -41,7 +41,20 @@ export const ShopPage = () => {
       .then(r => r.json())
       .then(d => setPricingOverrides(d || {}))
       .catch(() => {});
+    fetch(`${BACKEND_URL}/api/products/custom`)
+      .then(r => r.json())
+      .then(d => setCustomProducts(d.products || []))
+      .catch(() => {});
   }, []);
+
+  const allProducts = [...staticProducts, ...customProducts.map(cp => ({
+    ...cp,
+    purchaseType: cp.purchaseType || 'individual',
+    singlePrice: cp.singlePrice,
+    bulkPrice: cp.bulkPrice,
+    bulkQty: cp.bulkQty || 10,
+    isCustom: true,
+  }))];
 
   const isOutOfStock = (id) => {
     const s = stockStatus[id];

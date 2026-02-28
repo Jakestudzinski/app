@@ -104,12 +104,12 @@ export const RewardsPage = () => {
                     <Star className="w-5 h-5" style={{ color: tier.color }} />
                   </div>
                   <p className="text-sm font-black" style={{ color: tier.color }}>{tier.name}</p>
-                  <p className="text-2xl font-black text-white my-1">{tier.multiplier}</p>
+                  <p className="text-2xl font-black text-white my-1">{tier.multiplier}x</p>
                   <p className="text-[10px] text-[#52525B]">point multiplier</p>
                   <div className="h-px bg-white/10 my-3" />
-                  <p className="text-[10px] text-[#52525B]">{typeof tier.min === 'number' ? tier.min : tier.min}+ lifetime pts</p>
+                  <p className="text-[10px] text-[#52525B]">{formatMin(tier.minPoints)}+ lifetime pts</p>
                   <ul className="mt-3 space-y-1.5 text-left">
-                    {tier.perks.map((perk, i) => (
+                    {(tier.perks || []).map((perk, i) => (
                       <li key={i} className="flex items-start gap-1.5">
                         <Check className="w-3 h-3 flex-shrink-0 mt-0.5" style={{ color: tier.color }} />
                         <span className="text-[10px] text-[#A1A1AA]">{perk}</span>

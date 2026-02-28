@@ -1,0 +1,1168 @@
+from fastapi import APIRouter, HTTPException, Depends, Query
+from database import db
+from auth import verify_token, create_token, ADMIN_USERNAME, ADMIN_PASSWORD
+from models import (
+    AdminLoginRequest, TrackingRequest, OrderStatusUpdate, AdminNoteRequest,
+    EmailBlastRequest, EmailTemplateRequest, PromoCodeRequest, BanIPRequest,
+    LoyaltySettingsRequest, LoyaltyAdjustRequest, GenerateWinnerCodeRequest,
+)
+from helpers import (
+    get_loyalty_settings, get_customer_tier, get_current_contest_cycle,
+    DEFAULT_TIERS,
+)
+from email_service import (
+    send_order_confirmation, send_tracking_email, send_blast_email,
+    send_abandoned_cart_email, _send_email,
+)
+from referral_service import (
+    check_and_issue_rewards, send_referral_program_notification,
+)
+from datetime import datetime, timezone, timedelta
+import uuid
+import asyncio
+import os
+import logging
+import pymongo
+
+logger = logging.getLogger(__name__)
+router = APIRouter()
+
+
+# --- Admin Auth ---
+
+@router.post("/admin/login")
+async def admin_login(request: AdminLoginRequest):
+    if request.username == ADMIN_USERNAME and request.password == ADMIN_PASSWORD:
+        token = create_token(request.username)
+        return {"success": True, "token": token}
+    raise HTTPException(status_code=401, detail="Invalid credentials")
+
+
+@router.get("/admin/verify")
+async def verify_admin(username: str = Depends(verify_token)):
+    return {"success": True, "username": username}
+
+
+@router.post("/admin/wc-config")
+async def admin_set_wc_config(body: dict, username: str = Depends(verify_token)):
+    config = {
+        "url": body.get("url", ""),
+        "key": body.get("key", ""),
+        "secret": body.get("secret", ""),
+    }
+    await db.app_settings.update_one(
+        {"key": "wc_config"},
+        {"$set": {"config": config, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True}
+
+
+# --- Admin: Visitors ---
+
+@router.get("/admin/visitors")
+async def admin_get_visitors(username: str = Depends(verify_token)):
+    """Visitor analytics: total unique, today, this week, this month, with comparisons."""
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    yesterday = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+
+    week_start = (now - timedelta(days=now.weekday())).strftime("%Y-%m-%d")
+    prev_week_start = (now - timedelta(days=now.weekday() + 7)).strftime("%Y-%m-%d")
+    prev_week_end = (now - timedelta(days=now.weekday() + 1)).strftime("%Y-%m-%d")
+
+    month_start = now.strftime("%Y-%m-01")
+    prev_month_end = (now.replace(day=1) - timedelta(days=1))
+    prev_month_start = prev_month_end.strftime("%Y-%m-01")
+    prev_month_end_str = prev_month_end.strftime("%Y-%m-%d")
+
+    async def count_unique(date_filter):
+        pipeline = [{"$match": date_filter}, {"$group": {"_id": "$ip"}}, {"$count": "total"}]
+        result = await db.visitor_logs.aggregate(pipeline).to_list(1)
+        return result[0]["total"] if result else 0
+
+    async def count_hits(date_filter):
+        pipeline = [{"$match": date_filter}, {"$group": {"_id": None, "total": {"$sum": "$hits"}}}]
+        result = await db.visitor_logs.aggregate(pipeline).to_list(1)
+        return result[0]["total"] if result else 0
+
+    total_unique = await count_unique({})
+    total_hits = await count_hits({})
+    today_count = await count_unique({"date": today})
+    today_hits = await count_hits({"date": today})
+    yesterday_count = await count_unique({"date": yesterday})
+    yesterday_hits = await count_hits({"date": yesterday})
+    week_count = await count_unique({"date": {"$gte": week_start}})
+    week_hits = await count_hits({"date": {"$gte": week_start}})
+    prev_week_count = await count_unique({"date": {"$gte": prev_week_start, "$lte": prev_week_end}})
+    prev_week_hits = await count_hits({"date": {"$gte": prev_week_start, "$lte": prev_week_end}})
+    month_count = await count_unique({"date": {"$gte": month_start}})
+    month_hits = await count_hits({"date": {"$gte": month_start}})
+    prev_month_count = await count_unique({"date": {"$gte": prev_month_start, "$lte": prev_month_end_str}})
+    prev_month_hits = await count_hits({"date": {"$gte": prev_month_start, "$lte": prev_month_end_str}})
+
+    return {
+        "totalUnique": total_unique, "totalHits": total_hits,
+        "today": today_count, "todayHits": today_hits,
+        "yesterday": yesterday_count, "yesterdayHits": yesterday_hits,
+        "thisWeek": week_count, "thisWeekHits": week_hits,
+        "prevWeek": prev_week_count, "prevWeekHits": prev_week_hits,
+        "thisMonth": month_count, "thisMonthHits": month_hits,
+        "prevMonth": prev_month_count, "prevMonthHits": prev_month_hits,
+    }
+
+
+@router.get("/admin/visitor-log")
+async def admin_get_visitor_log(username: str = Depends(verify_token)):
+    """Detailed visitor log grouped by date."""
+    pipeline = [
+        {"$group": {"_id": "$date", "uniqueIPs": {"$addToSet": "$ip"}, "totalHits": {"$sum": "$hits"}}},
+        {"$project": {"_id": 0, "date": "$_id", "uniqueVisitors": {"$size": "$uniqueIPs"}, "totalHits": 1}},
+        {"$sort": {"date": -1}},
+        {"$limit": 60},
+    ]
+    log = await db.visitor_logs.aggregate(pipeline).to_list(60)
+    return {"log": log}
+
+
+# --- Admin: Stock & Inventory ---
+
+@router.get("/admin/stock")
+async def admin_get_stock(username: str = Depends(verify_token)):
+    items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
+    stock = {}
+    low_stock = {}
+    quantities = {}
+    restock_dates = {}
+    for item in items:
+        pid = item["productId"]
+        stock[pid] = item["inStock"]
+        low_stock[pid] = item.get("lowStock", False)
+        if "quantity" in item:
+            quantities[pid] = item["quantity"]
+        if item.get("restockDate"):
+            restock_dates[pid] = item["restockDate"]
+    return {"stock": stock, "lowStock": low_stock, "quantities": quantities, "restockDates": restock_dates}
+
+
+@router.get("/admin/pricing")
+async def admin_get_pricing(username: str = Depends(verify_token)):
+    items = await db.product_pricing.find({}, {"_id": 0}).to_list(200)
+    return {"pricing": {item["productId"]: item for item in items}}
+
+
+@router.post("/admin/pricing/{product_id}")
+async def admin_update_pricing(product_id: str, body: dict, username: str = Depends(verify_token)):
+    update = {
+        "productId": product_id,
+        "singlePrice": body.get("singlePrice"),
+        "bulkPrice": body.get("bulkPrice"),
+        "onSale": body.get("onSale", False),
+        "displayName": body.get("displayName"),
+        "trialDataUrl": body.get("trialDataUrl"),
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "updatedBy": username,
+    }
+    await db.product_pricing.update_one(
+        {"productId": product_id},
+        {"$set": update},
+        upsert=True,
+    )
+    return {"success": True, "productId": product_id}
+
+
+@router.post("/admin/stock/{product_id}")
+async def admin_toggle_stock(product_id: str, body: dict, username: str = Depends(verify_token)):
+    in_stock = body.get("inStock", True)
+    low_stock = body.get("lowStock", False)
+    update_fields = {
+        "inStock": in_stock,
+        "lowStock": low_stock,
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    if "quantity" in body:
+        update_fields["quantity"] = body["quantity"]
+    if "restockDate" in body:
+        update_fields["restockDate"] = body["restockDate"]
+    elif not in_stock and "restockDate" not in body:
+        pass
+    await db.product_stock.update_one(
+        {"productId": product_id},
+        {"$set": update_fields},
+        upsert=True,
+    )
+    return {"success": True, "productId": product_id, "inStock": in_stock, "lowStock": low_stock}
+
+
+@router.get("/admin/inventory/projections")
+async def admin_inventory_projections(username: str = Depends(verify_token)):
+    now = datetime.now(timezone.utc)
+    thirty_days_ago = (now - timedelta(days=30)).isoformat()
+
+    orders = await db.orders.find(
+        {"createdAt": {"$gte": thirty_days_ago}},
+        {"_id": 0, "items": 1, "createdAt": 1}
+    ).to_list(1000)
+
+    sales = {}
+    for order in orders:
+        for item in (order.get("items") or []):
+            pid = item.get("id") or item.get("productId", "")
+            qty = item.get("quantity", 1)
+            if item.get("isBulk"):
+                qty = item.get("bulkQuantity", qty)
+            sales[pid] = sales.get(pid, 0) + qty
+
+    stock_items = await db.product_stock.find({}, {"_id": 0}).to_list(200)
+    stock_map = {item["productId"]: item for item in stock_items}
+
+    projections = {}
+    for pid, item in stock_map.items():
+        qty = item.get("quantity", 0)
+        sold_30d = sales.get(pid, 0)
+        avg_daily = sold_30d / 30 if sold_30d > 0 else 0
+        days_supply = round(qty / avg_daily, 1) if avg_daily > 0 else None
+        projections[pid] = {
+            "quantity": qty,
+            "sold30d": sold_30d,
+            "avgDaily": round(avg_daily, 2),
+            "daysOfSupply": days_supply,
+            "needsReorder": days_supply is not None and days_supply < 14,
+        }
+
+    return {"projections": projections}
+
+
+@router.post("/admin/inventory/{product_id}")
+async def admin_update_inventory(product_id: str, body: dict, username: str = Depends(verify_token)):
+    quantity = body.get("quantity", 0)
+    await db.product_stock.update_one(
+        {"productId": product_id},
+        {"$set": {"quantity": quantity, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True, "productId": product_id, "quantity": quantity}
+
+
+# --- Admin: Products CRUD ---
+
+@router.get("/admin/products")
+async def admin_get_products(username: str = Depends(verify_token)):
+    products = await db.custom_products.find({}, {"_id": 0}).to_list(200)
+    return {"products": products}
+
+
+@router.post("/admin/products")
+async def admin_create_product(body: dict, username: str = Depends(verify_token)):
+    product_id = body.get("id") or f"custom-{uuid.uuid4().hex[:8]}"
+    product = {
+        "id": product_id,
+        "name": body.get("name", ""),
+        "dosage": body.get("dosage", ""),
+        "category": body.get("category", "Peptide"),
+        "singlePrice": body.get("singlePrice"),
+        "bulkPrice": body.get("bulkPrice"),
+        "bulkQty": body.get("bulkQty", 10),
+        "description": body.get("description", ""),
+        "form": body.get("form", "Lyophilized"),
+        "imageUrl": body.get("imageUrl", ""),
+        "purchaseType": body.get("purchaseType", "individual"),
+        "woocommerceSlug": body.get("woocommerceSlug"),
+        "trialDataUrl": body.get("trialDataUrl"),
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "createdBy": username,
+        "isCustom": True,
+    }
+    await db.custom_products.insert_one(product)
+    return {"success": True, "product": {k: v for k, v in product.items() if k != "_id"}}
+
+
+@router.put("/admin/products/{product_id}")
+async def admin_update_product(product_id: str, body: dict, username: str = Depends(verify_token)):
+    body.pop("_id", None)
+    body.pop("id", None)
+    body["updatedAt"] = datetime.now(timezone.utc).isoformat()
+    body["updatedBy"] = username
+    result = await db.custom_products.update_one(
+        {"id": product_id},
+        {"$set": body},
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"success": True, "productId": product_id}
+
+
+@router.delete("/admin/products/{product_id}")
+async def admin_delete_product(product_id: str, username: str = Depends(verify_token)):
+    result = await db.custom_products.delete_one({"id": product_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"success": True, "productId": product_id}
+
+
+# --- Admin: Orders ---
+
+@router.get("/admin/orders")
+async def admin_get_orders(
+    username: str = Depends(verify_token),
+    search: str = Query(default=""),
+    status: str = Query(default=""),
+    dateFrom: str = Query(default=""),
+    dateTo: str = Query(default=""),
+):
+    query = {}
+    if status:
+        query["status"] = status
+    if dateFrom:
+        query["createdAt"] = query.get("createdAt", {})
+        query["createdAt"]["$gte"] = dateFrom
+    if dateTo:
+        query["createdAt"] = query.get("createdAt", {})
+        query["createdAt"]["$lte"] = dateTo + "T23:59:59"
+
+    orders = await db.orders.find(query, {"_id": 0}).sort("createdAt", -1).to_list(1000)
+
+    if search:
+        s = search.lower()
+        orders = [o for o in orders if
+            s in o.get("orderId", "").lower() or
+            s in o.get("customer", {}).get("email", "").lower() or
+            s in o.get("customer", {}).get("firstName", "").lower() or
+            s in o.get("customer", {}).get("lastName", "").lower()
+        ]
+
+    return {"count": len(orders), "orders": orders}
+
+
+@router.get("/admin/orders/{order_id}")
+async def admin_get_order(order_id: str, username: str = Depends(verify_token)):
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return order
+
+
+@router.patch("/admin/orders/{order_id}/status")
+async def admin_update_order_status(order_id: str, body: OrderStatusUpdate, username: str = Depends(verify_token)):
+    update_fields = {}
+    if body.status:
+        update_fields["status"] = body.status
+    if body.paymentStatus:
+        update_fields["paymentStatus"] = body.paymentStatus
+    if not update_fields:
+        raise HTTPException(status_code=400, detail="No fields to update")
+
+    result = await db.orders.update_one({"orderId": order_id}, {"$set": update_fields})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"success": True}
+
+
+@router.post("/admin/orders/{order_id}/tracking")
+async def admin_add_tracking(order_id: str, body: TrackingRequest, username: str = Depends(verify_token)):
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    await db.orders.update_one(
+        {"orderId": order_id},
+        {"$set": {
+            "trackingNumber": body.trackingNumber,
+            "carrier": body.carrier,
+            "status": "shipped",
+        }}
+    )
+
+    order["trackingNumber"] = body.trackingNumber
+    order["carrier"] = body.carrier
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, send_tracking_email, order, body.trackingNumber, body.carrier)
+
+    return {"success": True, "message": "Tracking added and email sent"}
+
+
+@router.post("/admin/orders/{order_id}/resend-confirmation")
+async def admin_resend_confirmation(order_id: str, username: str = Depends(verify_token)):
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    loop = asyncio.get_event_loop()
+    result = await loop.run_in_executor(None, send_order_confirmation, order)
+
+    if result:
+        return {"success": True, "message": "Confirmation email resent"}
+    raise HTTPException(status_code=500, detail="Failed to send email")
+
+
+@router.post("/admin/orders/{order_id}/notes")
+async def admin_add_note(order_id: str, body: AdminNoteRequest, username: str = Depends(verify_token)):
+    note = {
+        "text": body.note,
+        "author": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    result = await db.orders.update_one(
+        {"orderId": order_id},
+        {"$push": {"notes": note}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"success": True}
+
+
+# --- Admin: Newsletter ---
+
+@router.get("/admin/subscribers")
+async def admin_get_subscribers(username: str = Depends(verify_token)):
+    subscribers = await db.newsletter_subscribers.find({}, {"_id": 0}).sort("subscribed_at", -1).to_list(10000)
+    active = [s for s in subscribers if s.get("is_active")]
+    return {"total": len(subscribers), "active": len(active), "subscribers": subscribers}
+
+
+# --- Admin: Contact messages ---
+
+@router.get("/admin/messages")
+async def admin_get_messages(username: str = Depends(verify_token)):
+    messages = await db.contact_messages.find({}, {"_id": 0}).sort("createdAt", -1).to_list(1000)
+    return {"count": len(messages), "messages": messages}
+
+
+@router.delete("/admin/messages/{msg_id}")
+async def admin_delete_message(msg_id: str, username: str = Depends(verify_token)):
+    result = await db.contact_messages.delete_one({"id": msg_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Message not found")
+    return {"success": True}
+
+
+@router.get("/admin/banned-ips")
+async def admin_get_banned_ips(username: str = Depends(verify_token)):
+    ips = await db.banned_ips.find({}, {"_id": 0}).sort("createdAt", -1).to_list(500)
+    return {"bannedIps": ips}
+
+
+@router.post("/admin/ban-ip")
+async def admin_ban_ip(body: BanIPRequest, username: str = Depends(verify_token)):
+    existing = await db.banned_ips.find_one({"ip_address": body.ip_address})
+    if existing:
+        raise HTTPException(status_code=400, detail="IP already banned")
+    doc = {
+        "id": str(uuid.uuid4()),
+        "ip_address": body.ip_address,
+        "reason": body.reason,
+        "bannedBy": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.banned_ips.insert_one(doc)
+    return {"success": True}
+
+
+@router.delete("/admin/banned-ips/{ban_id}")
+async def admin_unban_ip(ban_id: str, username: str = Depends(verify_token)):
+    result = await db.banned_ips.delete_one({"id": ban_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Ban record not found")
+    return {"success": True}
+
+
+# --- Admin: Dashboard stats ---
+
+@router.get("/admin/stats")
+async def admin_get_stats(username: str = Depends(verify_token)):
+    total_orders = await db.orders.count_documents({})
+    pending_orders = await db.orders.count_documents({"status": "pending"})
+    shipped_orders = await db.orders.count_documents({"status": "shipped"})
+    completed_orders = await db.orders.count_documents({"status": "completed"})
+    total_subscribers = await db.newsletter_subscribers.count_documents({"is_active": True})
+    total_messages = await db.contact_messages.count_documents({"status": "new"})
+    abandoned_carts = await db.abandoned_carts.count_documents({"status": "abandoned"})
+
+    pipeline = [{"$match": {"paymentStatus": "paid"}}, {"$group": {"_id": None, "total": {"$sum": "$total"}}}]
+    revenue_result = await db.orders.aggregate(pipeline).to_list(1)
+    total_revenue = revenue_result[0]["total"] if revenue_result else 0
+
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    week_start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
+    year_start = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
+
+    async def revenue_since(since):
+        p = [{"$match": {"createdAt": {"$gte": since}, "paymentStatus": "paid"}}, {"$group": {"_id": None, "total": {"$sum": "$total"}}}]
+        r = await db.orders.aggregate(p).to_list(1)
+        return r[0]["total"] if r else 0
+
+    rev_day = await revenue_since(today_start)
+    rev_week = await revenue_since(week_start)
+    rev_month = await revenue_since(month_start)
+    rev_ytd = await revenue_since(year_start)
+
+    total_loyalty_customers = await db.customers.count_documents({"loyaltyPoints": {"$gt": 0}})
+    loyalty_pipeline = [{"$match": {"loyaltyPoints": {"$gt": 0}}}, {"$group": {"_id": None, "total": {"$sum": "$loyaltyPoints"}}}]
+    loyalty_result = await db.customers.aggregate(loyalty_pipeline).to_list(1)
+    total_loyalty_points = loyalty_result[0]["total"] if loyalty_result else 0
+
+    price_match_count = await db.price_match_log.count_documents({})
+
+    return {
+        "totalOrders": total_orders,
+        "pendingOrders": pending_orders,
+        "shippedOrders": shipped_orders,
+        "completedOrders": completed_orders,
+        "totalSubscribers": total_subscribers,
+        "newMessages": total_messages,
+        "abandonedCarts": abandoned_carts,
+        "totalRevenue": total_revenue,
+        "revenueDay": rev_day,
+        "revenueWeek": rev_week,
+        "revenueMonth": rev_month,
+        "revenueYTD": rev_ytd,
+        "loyaltyCustomers": total_loyalty_customers,
+        "totalLoyaltyPoints": total_loyalty_points,
+        "priceMatchCount": price_match_count,
+    }
+
+
+# --- Admin: Analytics ---
+
+@router.get("/admin/analytics")
+async def admin_get_analytics(username: str = Depends(verify_token)):
+    single_pipeline = [
+        {"$match": {"paymentStatus": "paid"}},
+        {"$unwind": "$items"},
+        {"$match": {"$or": [{"items.isBulk": False}, {"items.isBulk": {"$exists": False}}]}},
+        {"$group": {"_id": "$items.name", "totalQty": {"$sum": "$items.quantity"}, "totalRevenue": {"$sum": "$items.price"}}},
+        {"$sort": {"totalQty": -1}},
+        {"$limit": 5},
+    ]
+    top_single = await db.orders.aggregate(single_pipeline).to_list(5)
+    top_single = [{"name": p["_id"], "totalQty": p["totalQty"], "totalRevenue": p["totalRevenue"]} for p in top_single]
+
+    bulk_pipeline = [
+        {"$match": {"paymentStatus": "paid"}},
+        {"$unwind": "$items"},
+        {"$match": {"items.isBulk": True}},
+        {"$group": {"_id": "$items.name", "totalQty": {"$sum": "$items.quantity"}, "totalRevenue": {"$sum": "$items.price"}}},
+        {"$sort": {"totalQty": -1}},
+        {"$limit": 5},
+    ]
+    top_bulk = await db.orders.aggregate(bulk_pipeline).to_list(5)
+    top_bulk = [{"name": p["_id"], "totalQty": p["totalQty"], "totalRevenue": p["totalRevenue"]} for p in top_bulk]
+
+    thirty_days_ago = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+    day_pipeline = [
+        {"$match": {"createdAt": {"$gte": thirty_days_ago}, "paymentStatus": "paid"}},
+        {"$group": {
+            "_id": {"$substr": ["$createdAt", 0, 10]},
+            "count": {"$sum": 1},
+            "revenue": {"$sum": "$total"},
+        }},
+        {"$sort": {"_id": 1}},
+    ]
+    daily_stats = await db.orders.aggregate(day_pipeline).to_list(30)
+    daily_stats = [{"date": d["_id"], "count": d["count"], "revenue": d["revenue"]} for d in daily_stats]
+
+    status_pipeline = [
+        {"$group": {"_id": "$status", "count": {"$sum": 1}}},
+    ]
+    status_counts = await db.orders.aggregate(status_pipeline).to_list(10)
+    status_counts = {s["_id"]: s["count"] for s in status_counts}
+
+    return {
+        "topSingleProducts": top_single,
+        "topBulkProducts": top_bulk,
+        "dailyStats": daily_stats,
+        "statusBreakdown": status_counts,
+    }
+
+
+# --- Admin: Email blast ---
+
+@router.post("/admin/email-blast")
+async def admin_send_blast(body: EmailBlastRequest, username: str = Depends(verify_token)):
+    subscribers = await db.newsletter_subscribers.find({"is_active": True}, {"_id": 0}).to_list(10000)
+    emails = [s["email"] for s in subscribers]
+
+    if not emails:
+        raise HTTPException(status_code=400, detail="No active subscribers")
+
+    blast_doc = {
+        "id": str(uuid.uuid4()),
+        "subject": body.subject,
+        "recipientCount": len(emails),
+        "sentBy": username,
+        "sentAt": datetime.now(timezone.utc).isoformat(),
+        "status": "sending",
+    }
+    await db.email_blasts.insert_one(blast_doc)
+
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, _send_blast_background, emails, body.subject, body.htmlBody, blast_doc["id"])
+
+    return {"success": True, "recipientCount": len(emails), "message": f"Sending to {len(emails)} subscribers"}
+
+
+def _send_blast_background(emails, subject, html_body, blast_id):
+    sent = 0
+    for email in emails:
+        if send_blast_email(email, subject, html_body):
+            sent += 1
+    sync_client = pymongo.MongoClient(os.environ['MONGO_URL'])
+    sync_db = sync_client[os.environ['DB_NAME']]
+    sync_db.email_blasts.update_one({"id": blast_id}, {"$set": {"status": "sent", "sentCount": sent}})
+    sync_client.close()
+
+
+@router.get("/admin/email-blasts")
+async def admin_get_blasts(username: str = Depends(verify_token)):
+    blasts = await db.email_blasts.find({}, {"_id": 0}).sort("sentAt", -1).to_list(100)
+    return {"blasts": blasts}
+
+
+# --- Admin: Email templates ---
+
+@router.get("/admin/email-templates")
+async def admin_get_templates(username: str = Depends(verify_token)):
+    templates = await db.email_templates.find({}, {"_id": 0}).sort("createdAt", -1).to_list(100)
+    return {"templates": templates}
+
+
+@router.post("/admin/email-templates")
+async def admin_save_template(body: EmailTemplateRequest, username: str = Depends(verify_token)):
+    doc = {
+        "id": str(uuid.uuid4()),
+        "name": body.name,
+        "subject": body.subject,
+        "htmlBody": body.htmlBody,
+        "createdBy": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.email_templates.insert_one(doc)
+    return {"success": True, "id": doc["id"]}
+
+
+@router.delete("/admin/email-templates/{template_id}")
+async def admin_delete_template(template_id: str, username: str = Depends(verify_token)):
+    result = await db.email_templates.delete_one({"id": template_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return {"success": True}
+
+
+# --- Admin: Promo codes ---
+
+@router.get("/admin/promo-codes")
+async def admin_get_promo_codes(username: str = Depends(verify_token)):
+    codes = await db.promo_codes.find({}, {"_id": 0}).sort("createdAt", -1).to_list(100)
+    for code in codes:
+        orders = await db.orders.find(
+            {"promoCode": code["code"], "paymentStatus": "paid"},
+            {"_id": 0, "total": 1, "discount": 1, "orderId": 1}
+        ).to_list(10000)
+        code["salesCount"] = len(orders)
+        code["totalRevenue"] = round(sum(o.get("total", 0) for o in orders), 2)
+        code["totalDiscountGiven"] = round(sum(o.get("discount", 0) for o in orders), 2)
+    return {"codes": codes}
+
+
+@router.post("/admin/promo-codes")
+async def admin_create_promo_code(body: PromoCodeRequest, username: str = Depends(verify_token)):
+    existing = await db.promo_codes.find_one({"code": body.code.upper()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Promo code already exists")
+
+    doc = {
+        "id": str(uuid.uuid4()),
+        "code": body.code.upper(),
+        "discountType": body.discountType,
+        "discountValue": body.discountValue,
+        "minOrder": body.minOrder,
+        "maxUses": body.maxUses,
+        "usedCount": 0,
+        "isActive": True,
+        "expiresAt": body.expiresAt,
+        "createdBy": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.promo_codes.insert_one(doc)
+    return {"success": True, "id": doc["id"]}
+
+
+@router.delete("/admin/promo-codes/{code_id}")
+async def admin_delete_promo_code(code_id: str, username: str = Depends(verify_token)):
+    result = await db.promo_codes.update_one({"id": code_id}, {"$set": {"isActive": False}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Promo code not found")
+    return {"success": True}
+
+
+# --- Admin: Abandoned Carts ---
+
+@router.get("/admin/abandoned-carts")
+async def admin_get_abandoned_carts(username: str = Depends(verify_token)):
+    carts = await db.abandoned_carts.find(
+        {"status": "abandoned"},
+        {"_id": 0}
+    ).sort("updatedAt", -1).to_list(500)
+    total_value = sum(c.get("subtotal", 0) for c in carts)
+    return {"count": len(carts), "totalValue": round(total_value, 2), "carts": carts}
+
+
+@router.post("/admin/abandoned-carts/{cart_id}/send-reminder")
+async def admin_send_cart_reminder(cart_id: str, username: str = Depends(verify_token)):
+    cart = await db.abandoned_carts.find_one({"id": cart_id, "status": "abandoned"}, {"_id": 0})
+    if not cart:
+        raise HTTPException(status_code=404, detail="Abandoned cart not found")
+
+    loop = asyncio.get_event_loop()
+    result = await loop.run_in_executor(None, send_abandoned_cart_email, cart)
+
+    if result:
+        await db.abandoned_carts.update_one(
+            {"id": cart_id},
+            {"$set": {"reminderSent": True, "lastReminderAt": datetime.now(timezone.utc).isoformat()},
+             "$inc": {"reminderCount": 1}}
+        )
+        return {"success": True, "message": "Reminder sent"}
+    raise HTTPException(status_code=500, detail="Failed to send reminder")
+
+
+@router.post("/admin/abandoned-carts/send-all-reminders")
+async def admin_send_all_reminders(username: str = Depends(verify_token)):
+    one_hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    one_day_ago = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+
+    carts = await db.abandoned_carts.find({
+        "status": "abandoned",
+        "updatedAt": {"$lte": one_hour_ago},
+        "$or": [
+            {"lastReminderAt": {"$exists": False}},
+            {"lastReminderAt": {"$lte": one_day_ago}},
+        ],
+        "reminderCount": {"$lt": 3},
+    }, {"_id": 0}).to_list(100)
+
+    if not carts:
+        return {"success": True, "sent": 0, "message": "No eligible abandoned carts"}
+
+    sent = 0
+    loop = asyncio.get_event_loop()
+    for cart in carts:
+        result = await loop.run_in_executor(None, send_abandoned_cart_email, cart)
+        if result:
+            sent += 1
+            await db.abandoned_carts.update_one(
+                {"id": cart["id"]},
+                {"$set": {"reminderSent": True, "lastReminderAt": datetime.now(timezone.utc).isoformat()},
+                 "$inc": {"reminderCount": 1}}
+            )
+
+    return {"success": True, "sent": sent, "message": f"Sent {sent} reminder(s)"}
+
+
+@router.delete("/admin/abandoned-carts/{cart_id}")
+async def admin_delete_abandoned_cart(cart_id: str, username: str = Depends(verify_token)):
+    result = await db.abandoned_carts.delete_one({"id": cart_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Cart not found")
+    return {"success": True}
+
+
+# --- Admin: Reviews ---
+
+@router.get("/admin/reviews")
+async def admin_get_reviews(username: str = Depends(verify_token)):
+    reviews = await db.reviews.find({}, {"_id": 0}).sort("createdAt", -1).to_list(500)
+    settings = await db.app_settings.find_one({"key": "reviews_display"}, {"_id": 0})
+    display_enabled = settings.get("enabled", True) if settings else True
+    all_active = [r for r in reviews if r.get("status") == "active" and r.get("rating", 0) >= 3]
+    ratings = [r["rating"] for r in all_active]
+    avg = round(sum(ratings) / len(ratings), 1) if ratings else 0
+    return {"reviews": reviews, "displayEnabled": display_enabled, "averageRating": avg}
+
+
+@router.patch("/admin/reviews/{review_id}/toggle")
+async def admin_toggle_review(review_id: str, username: str = Depends(verify_token)):
+    review = await db.reviews.find_one({"id": review_id}, {"_id": 0})
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    new_status = "paused" if review["status"] == "active" else "active"
+    await db.reviews.update_one({"id": review_id}, {"$set": {"status": new_status}})
+    return {"success": True, "status": new_status}
+
+
+@router.delete("/admin/reviews/{review_id}")
+async def admin_delete_review(review_id: str, username: str = Depends(verify_token)):
+    result = await db.reviews.delete_one({"id": review_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Review not found")
+    return {"success": True}
+
+
+@router.post("/admin/reviews/toggle-display")
+async def admin_toggle_reviews_display(body: dict, username: str = Depends(verify_token)):
+    enabled = body.get("enabled", True)
+    await db.app_settings.update_one(
+        {"key": "reviews_display"},
+        {"$set": {"enabled": enabled, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True, "enabled": enabled}
+
+
+# --- Admin: Referral Program ---
+
+@router.post("/admin/referral-program/toggle")
+async def admin_toggle_referral_program(body: dict, username: str = Depends(verify_token)):
+    enabled = body.get("enabled", False)
+    await db.app_settings.update_one(
+        {"key": "referral_program"},
+        {"$set": {"enabled": enabled, "updatedAt": datetime.now(timezone.utc).isoformat(), "updatedBy": username}},
+        upsert=True,
+    )
+
+    if body.get("notifySubscribers", False):
+        subscribers = await db.newsletter_subscribers.find({"is_active": True}, {"_id": 0}).to_list(10000)
+        emails = [s["email"] for s in subscribers]
+        if emails:
+            loop = asyncio.get_event_loop()
+            loop.run_in_executor(None, send_referral_program_notification, emails, enabled)
+
+    await db.referral_logs.insert_one({
+        "id": str(uuid.uuid4()),
+        "event": "program_toggled",
+        "data": {"enabled": enabled, "by": username, "notified": body.get("notifySubscribers", False)},
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    })
+
+    return {"success": True, "enabled": enabled}
+
+
+@router.get("/admin/referrals")
+async def admin_get_referrals(username: str = Depends(verify_token)):
+    referrals = await db.referrals.find({}, {"_id": 0}).sort("createdAt", -1).to_list(500)
+    return {"count": len(referrals), "referrals": referrals}
+
+
+@router.get("/admin/referral-logs")
+async def admin_get_referral_logs(username: str = Depends(verify_token)):
+    logs = await db.referral_logs.find({}, {"_id": 0}).sort("createdAt", -1).to_list(200)
+    return {"logs": logs}
+
+
+@router.post("/admin/referrals/process-rewards")
+async def admin_process_rewards(username: str = Depends(verify_token)):
+    issued = await check_and_issue_rewards(db)
+    return {"success": True, "issued": issued}
+
+
+# --- Admin: Loyalty ---
+
+@router.get("/admin/loyalty/settings")
+async def admin_get_loyalty_settings(username: str = Depends(verify_token)):
+    config = await get_loyalty_settings()
+    return config
+
+
+@router.post("/admin/loyalty/settings")
+async def admin_update_loyalty_settings(body: LoyaltySettingsRequest, username: str = Depends(verify_token)):
+    config = {
+        "pointsPerDollar": body.pointsPerDollar,
+        "redemptionRate": body.redemptionRate,
+        "minRedemption": body.minRedemption,
+        "enabled": body.enabled,
+        "tiers": body.tiers or DEFAULT_TIERS,
+    }
+    await db.app_settings.update_one(
+        {"key": "loyalty_config"},
+        {"$set": {"config": config, "updatedAt": datetime.now(timezone.utc).isoformat(), "updatedBy": username}},
+        upsert=True,
+    )
+    return {"success": True, "config": config}
+
+
+@router.get("/admin/loyalty/customers")
+async def admin_get_loyalty_customers(username: str = Depends(verify_token)):
+    config = await get_loyalty_settings()
+    tiers = config.get("tiers", DEFAULT_TIERS)
+    customers = await db.customers.find(
+        {}, {"_id": 0, "passwordHash": 0}
+    ).sort("loyaltyPoints", -1).to_list(500)
+    for c in customers:
+        lifetime = c.get("lifetimePoints", c.get("loyaltyPoints", 0))
+        c["tier"] = get_customer_tier(lifetime, tiers)
+    return {"customers": customers, "tiers": tiers}
+
+
+@router.post("/admin/loyalty/adjust")
+async def admin_adjust_loyalty(body: LoyaltyAdjustRequest, username: str = Depends(verify_token)):
+    customer = await db.customers.find_one({"email": body.email.lower()}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    tx = {
+        "id": str(uuid.uuid4()),
+        "email": body.email.lower(),
+        "type": "adjust",
+        "points": body.points,
+        "orderId": None,
+        "note": body.note or f"Adjusted by admin ({username})",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.loyalty_transactions.insert_one(tx)
+    await db.customers.update_one({"email": body.email.lower()}, {"$inc": {"loyaltyPoints": body.points}})
+    updated = await db.customers.find_one({"email": body.email.lower()}, {"_id": 0, "passwordHash": 0})
+    new_balance = updated.get("loyaltyPoints", 0)
+
+    action = "added to" if body.points > 0 else "deducted from"
+    abs_points = abs(body.points)
+    note = body.note or f"Adjusted by admin"
+    _send_loyalty_adjustment_email(body.email.lower(), abs_points, action, new_balance, note)
+
+    return {"success": True, "newBalance": new_balance}
+
+
+# --- Admin: Referral Analytics & Contest ---
+
+@router.get("/admin/referral-analytics")
+async def admin_referral_analytics(username: str = Depends(verify_token)):
+    cycle = get_current_contest_cycle()
+
+    total_claims = await db.social_referral_claims.count_documents({})
+    pending_claims = await db.social_referral_claims.count_documents({"status": "pending"})
+    approved_claims = await db.social_referral_claims.count_documents({"status": "approved"})
+    cycle_claims = await db.social_referral_claims.count_documents({"contestCycleId": cycle["cycleId"]})
+
+    cycle_pipeline = [
+        {"$match": {"contestCycleId": cycle["cycleId"], "status": "approved"}},
+        {"$group": {"_id": None, "totalBuys": {"$sum": "$referredBuys"}}},
+    ]
+    buys_result = await db.social_referral_claims.aggregate(cycle_pipeline).to_list(1)
+    total_buys = buys_result[0]["totalBuys"] if buys_result else 0
+
+    platform_pipeline = [
+        {"$group": {"_id": "$platform", "count": {"$sum": 1}}},
+    ]
+    platform_data = await db.social_referral_claims.aggregate(platform_pipeline).to_list(10)
+    platforms = {p["_id"]: p["count"] for p in platform_data if p["_id"]}
+
+    return {
+        "totalClaims": total_claims,
+        "pendingClaims": pending_claims,
+        "approvedClaims": approved_claims,
+        "cycleClaims": cycle_claims,
+        "cycleBuys": total_buys,
+        "currentCycle": cycle,
+        "platforms": platforms,
+    }
+
+
+@router.get("/admin/referral-contest")
+async def admin_referral_contest(username: str = Depends(verify_token)):
+    cycle = get_current_contest_cycle()
+
+    standings = await db.social_referral_claims.find(
+        {"contestCycleId": cycle["cycleId"], "status": "approved"},
+        {"_id": 0}
+    ).sort("referredBuys", -1).to_list(50)
+
+    all_claims = await db.social_referral_claims.find(
+        {"contestCycleId": cycle["cycleId"]},
+        {"_id": 0}
+    ).sort("createdAt", -1).to_list(100)
+
+    return {
+        "currentCycle": cycle,
+        "standings": standings,
+        "allClaims": all_claims,
+    }
+
+
+@router.get("/admin/referral-contest/winners")
+async def admin_get_contest_winners(username: str = Depends(verify_token)):
+    winners = await db.contest_winners.find(
+        {}, {"_id": 0}
+    ).sort("awardedAt", -1).to_list(50)
+    return {"winners": winners}
+
+
+@router.post("/admin/referral-contest/generate-winner-code")
+async def admin_generate_winner_code(body: GenerateWinnerCodeRequest, username: str = Depends(verify_token)):
+    config = await get_loyalty_settings()
+    redemption_rate = config.get("redemptionRate", 100.0)
+    points_to_award = int(200 * redemption_rate)
+
+    customer = await db.customers.find_one({"email": body.email})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found. They must have an account to receive reward points.")
+
+    tx = {
+        "id": str(uuid.uuid4()),
+        "email": body.email,
+        "type": "earn",
+        "points": points_to_award,
+        "note": f"Referral contest winner - Cycle {body.contestCycleId}",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.loyalty_transactions.insert_one(tx)
+    await db.customers.update_one(
+        {"email": body.email},
+        {"$inc": {"loyaltyPoints": points_to_award, "lifetimePoints": points_to_award}},
+    )
+
+    winner = {
+        "id": str(uuid.uuid4()),
+        "email": body.email,
+        "contestCycleId": body.contestCycleId,
+        "pointsAwarded": points_to_award,
+        "awardedBy": username,
+        "awardedAt": datetime.now(timezone.utc).isoformat(),
+        "year": datetime.now(timezone.utc).year,
+    }
+    await db.contest_winners.insert_one(winner)
+
+    _send_contest_winner_email(body.email, points_to_award)
+
+    return {"success": True, "pointsAwarded": points_to_award, "winner": body.email}
+
+
+@router.post("/admin/social-referral-claims/{claim_id}/approve")
+async def admin_approve_claim(claim_id: str, username: str = Depends(verify_token)):
+    claim = await db.social_referral_claims.find_one({"id": claim_id}, {"_id": 0})
+    if not claim:
+        raise HTTPException(status_code=404, detail="Claim not found")
+    if claim.get("status") == "approved":
+        raise HTTPException(status_code=400, detail="Already approved")
+
+    code = f"SOCIAL33-{uuid.uuid4().hex[:6].upper()}"
+    promo = {
+        "id": str(uuid.uuid4()),
+        "code": code,
+        "discountType": "percentage",
+        "discountValue": 33,
+        "minOrder": 0,
+        "maxUses": 1,
+        "usedCount": 0,
+        "isActive": True,
+        "singleVialOnly": True,
+        "expiresAt": (datetime.now(timezone.utc) + timedelta(days=90)).isoformat(),
+        "createdBy": f"social_referral_{username}",
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.promo_codes.insert_one(promo)
+
+    await db.social_referral_claims.update_one(
+        {"id": claim_id},
+        {"$set": {"status": "approved", "promoCode": code, "approvedBy": username, "approvedAt": datetime.now(timezone.utc).isoformat()}}
+    )
+
+    _send_social_referral_approved_email(claim.get("email", ""), code, claim.get("platform", ""))
+
+    return {"success": True, "promoCode": code}
+
+
+@router.post("/admin/social-referral-claims/{claim_id}/reject")
+async def admin_reject_claim(claim_id: str, username: str = Depends(verify_token)):
+    await db.social_referral_claims.update_one(
+        {"id": claim_id},
+        {"$set": {"status": "rejected", "rejectedAt": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"success": True}
+
+
+@router.post("/admin/social-referral-claims/{claim_id}/add-buy")
+async def admin_add_referral_buy(claim_id: str, username: str = Depends(verify_token)):
+    await db.social_referral_claims.update_one(
+        {"id": claim_id},
+        {"$inc": {"referredBuys": 1}}
+    )
+    return {"success": True}
+
+
+# --- Email helpers ---
+
+def _send_social_referral_approved_email(email: str, code: str, platform: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
+            <h1 style="color:#fff;font-size:22px;margin:0 0 8px;">Your Referral Claim is Approved!</h1>
+            <p style="color:#A1A1AA;font-size:14px;line-height:1.6;margin:0 0 24px;">
+                Your {platform} post has been verified. Here's your <strong style="color:#FF3B30;">33% off</strong> code for any single vial:
+            </p>
+            <div style="background:#111;border:2px solid #34C759;padding:24px;margin-bottom:24px;text-align:center;">
+                <p style="color:#34C759;font-size:28px;font-weight:bold;margin:0;letter-spacing:3px;">{code}</p>
+                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">33% off a single vial | Valid for 90 days | One-time use</p>
+            </div>
+            <div style="background:#111;border:1px solid #FFD700;padding:16px;margin-bottom:24px;">
+                <p style="color:#FFD700;font-size:13px;font-weight:bold;margin:0 0 4px;">Don't forget the 90-Day Contest!</p>
+                <p style="color:#A1A1AA;font-size:12px;margin:0;line-height:1.5;">
+                    The more referral purchases you generate, the higher you climb on the leaderboard.
+                    The top referrer each cycle wins a <strong style="color:#34C759;">free vial of their choice</strong> (shipping only)!
+                </p>
+            </div>
+            <p style="color:#52525B;font-size:11px;text-align:center;">
+                Cannot be combined with other promotions.<br>
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+    return _send_email(email, "Your 33% Referral Code is Ready!", html)
+
+
+def _send_contest_winner_email(email: str, points: int):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FFD700,#FF9500);padding:4px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
+            <h1 style="color:#FFD700;font-size:24px;margin:0 0 8px;">You Won the Referral Contest!</h1>
+            <p style="color:#A1A1AA;font-size:14px;line-height:1.6;margin:0 0 24px;">
+                Congratulations! You generated the most referral purchases this cycle and earned
+                <strong style="color:#34C759;">{points:,} reward points ($200 value)</strong>.
+            </p>
+            <div style="background:#111;border:2px solid #FFD700;padding:24px;margin-bottom:24px;text-align:center;">
+                <p style="color:#FFD700;font-size:10px;letter-spacing:2px;margin:0 0 8px;">REWARD POINTS ADDED</p>
+                <p style="color:#34C759;font-size:32px;font-weight:bold;margin:0;letter-spacing:3px;">{points:,} pts</p>
+                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">$200 in reward points | Added to your account</p>
+            </div>
+            <p style="color:#A1A1AA;font-size:13px;line-height:1.6;margin:0 0 24px;">
+                Your points have been added to your account. Use them at checkout to save on your next order. Keep sharing to stay on top next cycle!
+            </p>
+            <p style="color:#52525B;font-size:11px;text-align:center;">
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+    return _send_email(email, "You Won $200 in Reward Points! - Red Pepper Labs Referral Contest", html)
+
+
+def _send_loyalty_adjustment_email(email: str, points: int, action: str, new_balance: int, note: str):
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF9500,#FFD700);padding:4px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:48px;width:48px;margin-bottom:16px;" />
+            <h1 style="color:#FF9500;font-size:22px;margin:0 0 8px;">Loyalty Points Update</h1>
+            <p style="color:#A1A1AA;font-size:14px;margin:0 0 20px;">
+                <strong style="color:#fff;">{points:,} points</strong> have been {action} your account.
+            </p>
+            <div style="background:#111;border:1px solid #FF9500;padding:20px;margin-bottom:20px;text-align:center;">
+                <p style="color:#FF9500;font-size:10px;letter-spacing:2px;margin:0 0 6px;">YOUR NEW BALANCE</p>
+                <p style="color:#FFD700;font-size:36px;font-weight:bold;margin:0;">{new_balance:,} pts</p>
+            </div>
+            {f'<p style="color:#52525B;font-size:12px;margin:0 0 16px;">Reason: {note}</p>' if note else ''}
+            <p style="color:#A1A1AA;font-size:13px;">
+                Redeem your points at checkout to save on your next order!
+            </p>
+            <p style="color:#52525B;font-size:11px;text-align:center;margin-top:24px;">
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, _send_email, email, "Loyalty Points Update - Red Pepper Labs", html)

@@ -942,16 +942,36 @@ async def admin_get_stats(username: str = Depends(verify_token)):
     total_messages = await db.contact_messages.count_documents({"status": "new"})
     abandoned_carts = await db.abandoned_carts.count_documents({"status": "abandoned"})
 
-    # Revenue
+    # Revenue - Total
     pipeline = [{"$group": {"_id": None, "total": {"$sum": "$total"}}}]
     revenue_result = await db.orders.aggregate(pipeline).to_list(1)
     total_revenue = revenue_result[0]["total"] if revenue_result else 0
+
+    # Revenue - Time-based breakdowns
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    week_start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
+    year_start = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
+
+    async def revenue_since(since):
+        p = [{"$match": {"createdAt": {"$gte": since}}}, {"$group": {"_id": None, "total": {"$sum": "$total"}}}]
+        r = await db.orders.aggregate(p).to_list(1)
+        return r[0]["total"] if r else 0
+
+    rev_day = await revenue_since(today_start)
+    rev_week = await revenue_since(week_start)
+    rev_month = await revenue_since(month_start)
+    rev_ytd = await revenue_since(year_start)
 
     # Loyalty stats
     total_loyalty_customers = await db.customers.count_documents({"loyaltyPoints": {"$gt": 0}})
     loyalty_pipeline = [{"$match": {"loyaltyPoints": {"$gt": 0}}}, {"$group": {"_id": None, "total": {"$sum": "$loyaltyPoints"}}}]
     loyalty_result = await db.customers.aggregate(loyalty_pipeline).to_list(1)
     total_loyalty_points = loyalty_result[0]["total"] if loyalty_result else 0
+
+    # Price match count
+    price_match_count = await db.price_match_log.count_documents({})
 
     return {
         "totalOrders": total_orders,
@@ -962,8 +982,13 @@ async def admin_get_stats(username: str = Depends(verify_token)):
         "newMessages": total_messages,
         "abandonedCarts": abandoned_carts,
         "totalRevenue": total_revenue,
+        "revenueDay": rev_day,
+        "revenueWeek": rev_week,
+        "revenueMonth": rev_month,
+        "revenueYTD": rev_ytd,
         "loyaltyCustomers": total_loyalty_customers,
         "totalLoyaltyPoints": total_loyalty_points,
+        "priceMatchCount": price_match_count,
     }
 
 

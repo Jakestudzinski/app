@@ -32,6 +32,21 @@ const Section = ({ icon: Icon, iconColor, title, children, delay = 0 }) => (
 );
 
 export const RewardsPage = () => {
+  const [tiers, setTiers] = useState(DEFAULT_TIERS);
+  const [settings, setSettings] = useState({ pointsPerDollar: 1, redemptionRate: 100, minRedemption: 100 });
+
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/loyalty/tiers`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.tiers?.length) setTiers(data.tiers);
+        setSettings({ pointsPerDollar: data.pointsPerDollar || 1, redemptionRate: data.redemptionRate || 100, minRedemption: data.minRedemption || 100 });
+      })
+      .catch(() => {});
+  }, []);
+
+  const formatMin = (val) => typeof val === 'number' ? val.toLocaleString() : val;
+
   return (
     <div className="min-h-screen py-12" data-testid="rewards-page">
       <div className="max-w-4xl mx-auto px-4 md:px-8">

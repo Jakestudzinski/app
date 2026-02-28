@@ -1,0 +1,260 @@
+import { useState, useEffect } from 'react';
+import { useAdminAuth } from '../../context/AdminAuthContext';
+import { Crown, Clock, Check, X, AlertTriangle, ExternalLink, Search, RefreshCw } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Textarea } from '../../components/ui/textarea';
+
+const PRELOADED_RESPONSES = {
+  approved: "Your price match request has been approved! We've verified the competitor's price and beaten it by $1. Your new price has been applied and is valid for 24 hours.",
+  denied: "After careful review, we were unable to verify the competitor's price from the URL provided. This may be due to a temporary listing, a different product variant, or the URL no longer being active. Please try submitting again with a direct product page link.",
+  below_threshold: "We appreciate you bringing this to our attention! Unfortunately, the verified price falls below our minimum match threshold for this product. We suggest using your reward points to bring the price down further — your loyalty deserves to be rewarded!",
+};
+
+export default function AdminPriceMatchPage() {
+  const { token } = useAdminAuth();
+  const [requests, setRequests] = useState([]);
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState('requests');
+  const [respondingId, setRespondingId] = useState(null);
+  const [responseForm, setResponseForm] = useState({ action: '', verifiedPrice: '', adminNote: '' });
+  const [filter, setFilter] = useState('pending');
+  const API = process.env.REACT_APP_BACKEND_URL;
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+  const fetchData = async () => {
+    setLoading(true);
+    const [reqRes, logRes] = await Promise.all([
+      fetch(`${API}/api/admin/price-match/requests`, { headers }).then(r => r.json()),
+      fetch(`${API}/api/admin/price-match/log`, { headers }).then(r => r.json()),
+    ]);
+    setRequests(reqRes.requests || []);
+    setLogs(logRes.logs || []);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchData(); }, [token]);
+
+  const startRespond = (req, action) => {
+    setRespondingId(req.requestId);
+    setResponseForm({
+      action,
+      verifiedPrice: action === 'approved' ? req.claimedPrice?.toString() || '' : '',
+      adminNote: PRELOADED_RESPONSES[action],
+    });
+  };
+
+  const submitResponse = async (requestId) => {
+    await fetch(`${API}/api/admin/price-match/requests/${requestId}/respond`, {
+      method: 'POST', headers,
+      body: JSON.stringify(responseForm),
+    });
+    setRespondingId(null);
+    setResponseForm({ action: '', verifiedPrice: '', adminNote: '' });
+    fetchData();
+  };
+
+  const pendingCount = requests.filter(r => r.status === 'pending').length;
+  const filteredRequests = filter === 'all' ? requests : requests.filter(r => r.status === filter);
+
+  const statusBadge = (status) => {
+    const map = {
+      pending: { bg: 'bg-[#FF9500]/20', text: 'text-[#FF9500]', label: 'Pending' },
+      approved: { bg: 'bg-[#34C759]/20', text: 'text-[#34C759]', label: 'Approved' },
+      denied: { bg: 'bg-[#FF3B30]/20', text: 'text-[#FF3B30]', label: 'Denied' },
+      below_threshold: { bg: 'bg-[#FF9500]/20', text: 'text-[#FF9500]', label: 'Below Threshold' },
+    };
+    const s = map[status] || map.pending;
+    return <span className={`${s.bg} ${s.text} px-2 py-0.5 text-[10px] font-bold uppercase`}>{s.label}</span>;
+  };
+
+  return (
+    <div data-testid="admin-price-match-page">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+            <Crown className="w-5 h-5 text-[#FFD700]" /> Price Match Requests
+          </h1>
+          <p className="text-sm text-[#A1A1AA] mt-1">
+            {pendingCount > 0 ? <span className="text-[#FF9500]">{pendingCount} pending</span> : 'No pending requests'}
+            {' | '}{requests.length} total requests | {logs.length} total matches
+          </p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={fetchData} className="text-[#A1A1AA]">
+          <RefreshCw className="w-4 h-4" />
+        </Button>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 mb-6 border-b border-white/10 pb-1">
+        <button
+          onClick={() => setTab('requests')}
+          className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${tab === 'requests' ? 'text-[#FFD700] border-b-2 border-[#FFD700]' : 'text-[#52525B]'}`}
+        >
+          Requests {pendingCount > 0 && <span className="bg-[#FF3B30] text-white px-1.5 py-0.5 text-[9px] ml-1">{pendingCount}</span>}
+        </button>
+        <button
+          onClick={() => setTab('log')}
+          className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${tab === 'log' ? 'text-[#FFD700] border-b-2 border-[#FFD700]' : 'text-[#52525B]'}`}
+        >
+          Match Log
+        </button>
+      </div>
+
+      {loading ? (
+        <p className="text-[#A1A1AA]">Loading...</p>
+      ) : tab === 'requests' ? (
+        <>
+          {/* Filter */}
+          <div className="flex gap-2 mb-4">
+            {['pending', 'approved', 'denied', 'below_threshold', 'all'].map(f => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`text-[10px] font-bold uppercase px-3 py-1 ${filter === f ? 'bg-white/10 text-white' : 'text-[#52525B] hover:text-white'}`}
+              >
+                {f === 'below_threshold' ? 'Below Min' : f}
+              </button>
+            ))}
+          </div>
+
+          {filteredRequests.length === 0 ? (
+            <div className="text-center py-12 bg-[#0A0A0A] border border-white/5">
+              <Crown className="w-8 h-8 text-[#52525B] mx-auto mb-3" />
+              <p className="text-[#A1A1AA] text-sm">No {filter === 'all' ? '' : filter} requests</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {filteredRequests.map(req => (
+                <div key={req.requestId} className="bg-[#0A0A0A] border border-white/5" data-testid={`request-${req.requestId}`}>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-3">
+                        {statusBadge(req.status)}
+                        <span className="text-sm font-semibold text-white">{req.productId}</span>
+                        <span className="text-[10px] text-[#52525B]">#{req.requestId}</span>
+                      </div>
+                      <span className="text-[10px] text-[#52525B]">
+                        {new Date(req.createdAt).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-4 text-xs mb-2">
+                      <div>
+                        <p className="text-[10px] text-[#52525B]">Customer</p>
+                        <p className="text-white">{req.customerName || req.email}</p>
+                        <p className="text-[10px] text-[#52525B]">{req.email}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-[#52525B]">Tier</p>
+                        <p className="text-[#FFD700] font-bold">{req.tier}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-[#52525B]">Claimed Price</p>
+                        <p className="text-white font-bold">${req.claimedPrice?.toFixed(2)}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-[#52525B]">Competitor URL</p>
+                        <a href={req.competitorUrl} target="_blank" rel="noopener noreferrer"
+                          className="text-[#007AFF] hover:underline flex items-center gap-1 text-xs truncate">
+                          <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                          {req.competitorUrl?.replace(/^https?:\/\//, '').substring(0, 40)}...
+                        </a>
+                      </div>
+                    </div>
+
+                    {req.adminResponse && (
+                      <div className="mt-2 p-2 bg-[#111] border border-white/5 text-xs text-[#A1A1AA]">
+                        <p className="text-[10px] text-[#52525B] mb-1">Response: {req.respondedAt && new Date(req.respondedAt).toLocaleString()}</p>
+                        {req.adminResponse}
+                      </div>
+                    )}
+
+                    {/* Action buttons for pending */}
+                    {req.status === 'pending' && respondingId !== req.requestId && (
+                      <div className="flex gap-2 mt-3">
+                        <Button size="sm" onClick={() => startRespond(req, 'approved')}
+                          className="bg-[#34C759] hover:bg-[#2da84c] text-white rounded-none h-7 text-[10px]"
+                          data-testid={`approve-${req.requestId}`}>
+                          <Check className="w-3 h-3 mr-1" /> Approve
+                        </Button>
+                        <Button size="sm" onClick={() => startRespond(req, 'denied')}
+                          className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-7 text-[10px]"
+                          data-testid={`deny-${req.requestId}`}>
+                          <X className="w-3 h-3 mr-1" /> Deny
+                        </Button>
+                        <Button size="sm" onClick={() => startRespond(req, 'below_threshold')}
+                          className="bg-[#FF9500] hover:bg-[#E08800] text-white rounded-none h-7 text-[10px]"
+                          data-testid={`threshold-${req.requestId}`}>
+                          <AlertTriangle className="w-3 h-3 mr-1" /> Below Threshold
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* Response form */}
+                    {respondingId === req.requestId && (
+                      <div className="mt-3 p-3 bg-[#111] border border-white/10 space-y-3" data-testid={`response-form-${req.requestId}`}>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-white uppercase">
+                            {responseForm.action === 'approved' ? '✓ Approve' : responseForm.action === 'denied' ? '✗ Deny' : '⚠ Below Threshold'}
+                          </span>
+                          <button onClick={() => setRespondingId(null)} className="text-[10px] text-[#52525B] hover:text-white ml-auto">Cancel</button>
+                        </div>
+                        {responseForm.action === 'approved' && (
+                          <div>
+                            <label className="text-[10px] text-[#52525B] uppercase mb-1 block">Verified Price ($)</label>
+                            <Input type="number" step="0.01" value={responseForm.verifiedPrice}
+                              onChange={e => setResponseForm(f => ({ ...f, verifiedPrice: e.target.value }))}
+                              className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-7 w-40"
+                              data-testid={`verified-price-${req.requestId}`} />
+                            <p className="text-[9px] text-[#52525B] mt-1">Customer will get this - $1</p>
+                          </div>
+                        )}
+                        <div>
+                          <label className="text-[10px] text-[#52525B] uppercase mb-1 block">Response to Customer</label>
+                          <Textarea value={responseForm.adminNote}
+                            onChange={e => setResponseForm(f => ({ ...f, adminNote: e.target.value }))}
+                            className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs min-h-[60px]"
+                            data-testid={`admin-note-${req.requestId}`} />
+                        </div>
+                        <Button size="sm" onClick={() => submitResponse(req.requestId)}
+                          className="bg-[#FFD700] hover:bg-[#E6C200] text-black rounded-none h-8 text-xs font-bold"
+                          data-testid={`send-response-${req.requestId}`}>
+                          Send Response & Email Customer
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        /* Match Log Tab */
+        <div className="space-y-1">
+          <div className="grid grid-cols-6 gap-3 px-4 py-2 text-[10px] text-[#52525B] uppercase tracking-wider">
+            <div>Date</div>
+            <div>Customer</div>
+            <div>Product</div>
+            <div>Competitor $</div>
+            <div>Matched $</div>
+            <div>Type</div>
+          </div>
+          {logs.length === 0 ? (
+            <p className="text-[#52525B] text-sm text-center py-8">No matches logged yet</p>
+          ) : logs.map((log, i) => (
+            <div key={i} className="grid grid-cols-6 gap-3 px-4 py-3 bg-[#0A0A0A] border border-white/5 items-center text-xs">
+              <div className="text-[#52525B]">{new Date(log.createdAt).toLocaleDateString()}</div>
+              <div className="text-white truncate">{log.email}</div>
+              <div className="text-white">{log.productId}</div>
+              <div className="text-[#A1A1AA]">{log.competitorPrice ? `$${log.competitorPrice.toFixed(2)}` : '—'}</div>
+              <div className="text-[#34C759] font-bold">{log.matchedPrice ? `$${log.matchedPrice.toFixed(2)}` : '—'}</div>
+              <div>{statusBadge(log.status)}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -75,6 +75,7 @@ const PriceMatchTool = ({ product, customerTier, token, onPriceMatched, totalMat
           url: url.trim(),
           productId: product.id,
           claimedPrice: parseFloat(claimedPrice),
+          isBulk,
         }),
       });
       const data = await res.json();

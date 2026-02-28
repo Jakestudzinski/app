@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { usePartnerAuth } from '../context/PartnerAuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye } from 'lucide-react';
+import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Copy, Check, Calendar, History } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 

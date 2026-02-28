@@ -350,6 +350,7 @@ export const ShopPage = () => {
           customerToken={customerToken}
           onPriceMatched={handlePriceMatched}
           totalMatches={totalMatches}
+          activePriceMatch={selectedProduct ? priceMatches[selectedProduct.id] : null}
         />
 
         {/* Recently Viewed */}

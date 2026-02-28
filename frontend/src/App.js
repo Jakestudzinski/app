@@ -143,6 +143,7 @@ function App() {
           <Route path="/track-order" element={<OrderTrackingPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/rewards" element={<RewardsPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

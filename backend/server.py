@@ -662,7 +662,6 @@ async def create_order(request: dict):
         subtotal = round(corrected_subtotal, 2)
         shipping_cost = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15
         total = subtotal + shipping_cost - discount
-        customer_email = request.get("customer", {}).get("email", "").lower().strip()
 
         # Handle loyalty points redemption
         loyalty_discount = 0

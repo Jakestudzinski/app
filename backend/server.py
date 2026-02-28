@@ -1573,6 +1573,12 @@ async def get_loyalty_settings():
     config = settings.get("config", defaults)
     if "tiers" not in config:
         config["tiers"] = DEFAULT_TIERS
+    else:
+        # Merge default perks into tiers that don't have perks set
+        default_perks_map = {t["name"]: t.get("perks", []) for t in DEFAULT_TIERS}
+        for tier in config["tiers"]:
+            if "perks" not in tier:
+                tier["perks"] = default_perks_map.get(tier["name"], [])
     return config
 
 

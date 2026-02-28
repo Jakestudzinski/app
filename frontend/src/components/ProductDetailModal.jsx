@@ -161,6 +161,16 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
                     );
                   })()}
                 </div>
+
+                {/* Price Match Tool */}
+                {customerToken && (
+                  <PriceMatchTool
+                    product={product}
+                    customerTier={customerTier}
+                    token={customerToken}
+                    onPriceMatched={onPriceMatched}
+                  />
+                )}
               </div>
             </div>
           </div>

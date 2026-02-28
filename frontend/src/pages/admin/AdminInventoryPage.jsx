@@ -442,20 +442,35 @@ export default function AdminInventoryPage() {
                         </button>
                       </p>
                     )}
-                    {/* Floor Price for Price Match */}
-                    <div className="flex items-center gap-3">
+                    {/* Floor Prices for Price Match */}
+                    <div className="flex items-center gap-3 flex-wrap">
                       <label className="text-[10px] text-[#FFD700] uppercase tracking-wider w-24 flex-shrink-0 flex items-center gap-1">
-                        <Shield className="w-3 h-3" /> Floor Price
+                        <Shield className="w-3 h-3" /> Floor Single
                       </label>
                       <Input
                         type="number" step="1"
-                        value={editForm.floorPrice ?? ''}
-                        onChange={e => setEditForm(f => ({ ...f, floorPrice: e.target.value }))}
-                        className="bg-[#0A0A0A] border-[#FFD700]/20 h-7 rounded-none text-white text-xs w-32"
-                        placeholder="Min $"
-                        data-testid={`input-floor-${product.id}`}
+                        value={editForm.floorPriceSingle ?? ''}
+                        onChange={e => setEditForm(f => ({ ...f, floorPriceSingle: e.target.value }))}
+                        className="bg-[#0A0A0A] border-[#FFD700]/20 h-7 rounded-none text-white text-xs w-28"
+                        placeholder="Min $ single"
+                        data-testid={`input-floor-single-${product.id}`}
                       />
-                      <span className="text-[10px] text-[#52525B]">Minimum price for Price Match tool</span>
+                      {product.bulkPrice && (
+                        <>
+                          <label className="text-[10px] text-[#FFD700] uppercase tracking-wider flex-shrink-0 flex items-center gap-1">
+                            <Shield className="w-3 h-3" /> Floor Bulk
+                          </label>
+                          <Input
+                            type="number" step="1"
+                            value={editForm.floorPriceBulk ?? ''}
+                            onChange={e => setEditForm(f => ({ ...f, floorPriceBulk: e.target.value }))}
+                            className="bg-[#0A0A0A] border-[#FFD700]/20 h-7 rounded-none text-white text-xs w-28"
+                            placeholder="Min $ bulk"
+                            data-testid={`input-floor-bulk-${product.id}`}
+                          />
+                        </>
+                      )}
+                      <span className="text-[10px] text-[#52525B]">Min price for Price Match</span>
                     </div>
                     {/* Projection Info */}
                     {proj.avgDaily > 0 && (

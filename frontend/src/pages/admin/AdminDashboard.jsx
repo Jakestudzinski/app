@@ -82,6 +82,22 @@ export default function AdminDashboard() {
             })}
           </div>
 
+          {/* Revenue breakdown */}
+          <div className="mb-8" data-testid="revenue-breakdown">
+            <div className="flex items-center gap-2 mb-4">
+              <DollarSign className="w-4 h-4 text-[#34C759]" />
+              <h3 className="text-sm font-bold text-white uppercase">Revenue Breakdown</h3>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {revenueCards.map(c => (
+                <div key={c.label} className="bg-[#0A0A0A] border border-white/10 p-5" data-testid={`revenue-${c.label.toLowerCase().replace(/\s/g, '-')}`}>
+                  <p className="text-xs text-[#52525B] uppercase tracking-wider mb-2">{c.label}</p>
+                  <p className="text-2xl font-black" style={{ color: c.color }}>${c.value.toFixed(2)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Analytics section */}
           {analytics && (
             <div className="grid md:grid-cols-2 gap-6">

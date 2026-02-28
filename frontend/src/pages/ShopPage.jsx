@@ -34,6 +34,7 @@ export const ShopPage = () => {
   const [customerTier, setCustomerTier] = useState(null);
   const [customerToken, setCustomerToken] = useState(null);
   const [priceMatches, setPriceMatches] = useState({});
+  const [totalMatches, setTotalMatches] = useState(0);
   const { viewedIds, addViewed } = useRecentlyViewed();
 
   useEffect(() => {

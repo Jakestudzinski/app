@@ -187,9 +187,9 @@ class TestAdminAPIs:
         assert isinstance(data["codes"], list)
 
     def test_admin_price_match_queue(self, api_client, admin_token):
-        """Test /api/admin/price-match returns price match requests"""
+        """Test /api/admin/price-match/requests returns price match requests"""
         headers = {"Authorization": f"Bearer {admin_token}"}
-        response = api_client.get(f"{BASE_URL}/api/admin/price-match", headers=headers)
+        response = api_client.get(f"{BASE_URL}/api/admin/price-match/requests", headers=headers)
         assert response.status_code == 200
         data = response.json()
         assert "requests" in data

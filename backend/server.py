@@ -965,8 +965,8 @@ async def admin_get_stats(username: str = Depends(verify_token)):
     total_messages = await db.contact_messages.count_documents({"status": "new"})
     abandoned_carts = await db.abandoned_carts.count_documents({"status": "abandoned"})
 
-    # Revenue - Total
-    pipeline = [{"$group": {"_id": None, "total": {"$sum": "$total"}}}]
+    # Revenue - Total (only count paid orders)
+    pipeline = [{"$match": {"paymentStatus": "paid"}}, {"$group": {"_id": None, "total": {"$sum": "$total"}}}]
     revenue_result = await db.orders.aggregate(pipeline).to_list(1)
     total_revenue = revenue_result[0]["total"] if revenue_result else 0
 
@@ -978,7 +978,7 @@ async def admin_get_stats(username: str = Depends(verify_token)):
     year_start = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0).isoformat()
 
     async def revenue_since(since):
-        p = [{"$match": {"createdAt": {"$gte": since}}}, {"$group": {"_id": None, "total": {"$sum": "$total"}}}]
+        p = [{"$match": {"createdAt": {"$gte": since}, "paymentStatus": "paid"}}, {"$group": {"_id": None, "total": {"$sum": "$total"}}}]
         r = await db.orders.aggregate(p).to_list(1)
         return r[0]["total"] if r else 0
 
@@ -1019,8 +1019,9 @@ async def admin_get_stats(username: str = Depends(verify_token)):
 
 @api_router.get("/admin/analytics")
 async def admin_get_analytics(username: str = Depends(verify_token)):
-    # Top selling single vials (isBulk = false or not set)
+    # Top selling single vials (isBulk = false or not set) - only paid orders
     single_pipeline = [
+        {"$match": {"paymentStatus": "paid"}},
         {"$unwind": "$items"},
         {"$match": {"$or": [{"items.isBulk": False}, {"items.isBulk": {"$exists": False}}]}},
         {"$group": {"_id": "$items.name", "totalQty": {"$sum": "$items.quantity"}, "totalRevenue": {"$sum": "$items.price"}}},
@@ -1030,8 +1031,9 @@ async def admin_get_analytics(username: str = Depends(verify_token)):
     top_single = await db.orders.aggregate(single_pipeline).to_list(5)
     top_single = [{"name": p["_id"], "totalQty": p["totalQty"], "totalRevenue": p["totalRevenue"]} for p in top_single]
 
-    # Top selling bulk products
+    # Top selling bulk products - only paid orders
     bulk_pipeline = [
+        {"$match": {"paymentStatus": "paid"}},
         {"$unwind": "$items"},
         {"$match": {"items.isBulk": True}},
         {"$group": {"_id": "$items.name", "totalQty": {"$sum": "$items.quantity"}, "totalRevenue": {"$sum": "$items.price"}}},
@@ -1041,10 +1043,10 @@ async def admin_get_analytics(username: str = Depends(verify_token)):
     top_bulk = await db.orders.aggregate(bulk_pipeline).to_list(5)
     top_bulk = [{"name": p["_id"], "totalQty": p["totalQty"], "totalRevenue": p["totalRevenue"]} for p in top_bulk]
 
-    # Orders by day (last 30 days)
+    # Orders by day (last 30 days) - revenue only from paid orders
     thirty_days_ago = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
     day_pipeline = [
-        {"$match": {"createdAt": {"$gte": thirty_days_ago}}},
+        {"$match": {"createdAt": {"$gte": thirty_days_ago}, "paymentStatus": "paid"}},
         {"$group": {
             "_id": {"$substr": ["$createdAt", 0, 10]},
             "count": {"$sum": 1},
@@ -1152,10 +1154,10 @@ async def admin_delete_template(template_id: str, username: str = Depends(verify
 @api_router.get("/admin/promo-codes")
 async def admin_get_promo_codes(username: str = Depends(verify_token)):
     codes = await db.promo_codes.find({}, {"_id": 0}).sort("createdAt", -1).to_list(100)
-    # Calculate sales stats per promo code
+    # Calculate sales stats per promo code (only paid orders)
     for code in codes:
         orders = await db.orders.find(
-            {"promoCode": code["code"]},
+            {"promoCode": code["code"], "paymentStatus": "paid"},
             {"_id": 0, "total": 1, "discount": 1, "orderId": 1}
         ).to_list(10000)
         code["salesCount"] = len(orders)

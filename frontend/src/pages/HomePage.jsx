@@ -48,7 +48,7 @@ const features = [
   {
     icon: FileCheck,
     title: 'COA Available',
-    description: 'Certificates of Analysis provided for every batch we synthesize.'
+    description: 'Certificates of Analysis provided for every batch.'
   },
   {
     icon: Beaker,

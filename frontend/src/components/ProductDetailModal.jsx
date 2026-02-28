@@ -179,7 +179,7 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
                     product={product}
                     customerTier={customerTier}
                     token={customerToken}
-                    onPriceMatched={onPriceMatched}
+                    onPriceMatched={handleLocalPriceMatch}
                     totalMatches={totalMatches}
                   />
                 )}

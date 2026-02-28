@@ -26,9 +26,8 @@ export const CartProvider = ({ children }) => {
       const res = await fetch(`${BACKEND_URL}/api/pricing`);
       if (res.ok) {
         const data = await res.json();
-        const map = {};
-        (data.pricing || []).forEach(p => { map[p.productId] = p; });
-        setLivePricing(map);
+        // API returns {productId: {singlePrice, bulkPrice, ...}} directly
+        setLivePricing(data || {});
       }
     } catch {}
   }, []);

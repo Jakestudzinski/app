@@ -52,6 +52,9 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - [x] Inventory management with projected supply
 - [x] Product CRUD from admin
 - [x] Privacy Policy page, payment icons, OOS sorted last
+- [x] "View Trial Data" button on product cards (links to PubMed)
+- [x] Rewards page (/rewards) - comprehensive loyalty program overview
+- [x] Route for /rewards added to App.js (was missing, fixed Feb 28 2026)
 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement

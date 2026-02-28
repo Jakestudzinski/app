@@ -2344,6 +2344,159 @@ async def admin_get_price_match_log(username: str = Depends(verify_token)):
     return {"logs": logs}
 
 
+@api_router.get("/price-match/count")
+async def get_price_match_count():
+    """Public endpoint for total successful price matches."""
+    count = await db.price_match_log.count_documents({"status": {"$in": ["matched", "manual_approved"]}})
+    return {"count": count}
+
+
+@api_router.post("/price-match/manual-request")
+async def price_match_manual_request(body: dict, email: str = Depends(verify_customer_token)):
+    """Submit a price match for manual review."""
+    url = body.get("url", "").strip()
+    product_id = body.get("productId", "")
+    claimed_price = body.get("claimedPrice")
+
+    if not url or not product_id or not claimed_price:
+        raise HTTPException(status_code=400, detail="URL, product ID, and claimed price are required")
+
+    if not re.match(r'^https?://', url):
+        raise HTTPException(status_code=400, detail="Please enter a valid URL")
+
+    # Check customer tier
+    customer = await db.customers.find_one({"email": email}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+
+    config = await get_loyalty_settings()
+    tiers = config.get("tiers", DEFAULT_TIERS)
+    lifetime = customer.get("lifetimePoints", customer.get("loyaltyPoints", 0))
+    tier = get_customer_tier(lifetime, tiers)
+
+    if tier["name"] not in ("Gold", "Platinum"):
+        raise HTTPException(status_code=403, detail="Price Match is exclusive to Gold & Platinum members")
+
+    request_id = str(uuid.uuid4())[:12]
+    await db.price_match_requests.insert_one({
+        "requestId": request_id,
+        "email": email,
+        "customerName": f"{customer.get('firstName', '')} {customer.get('lastName', '')}".strip(),
+        "tier": tier["name"],
+        "productId": product_id,
+        "competitorUrl": url,
+        "claimedPrice": float(claimed_price),
+        "status": "pending",
+        "adminResponse": None,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    })
+
+    return {"success": True, "requestId": request_id}
+
+
+@api_router.get("/admin/price-match/requests")
+async def admin_get_price_match_requests(username: str = Depends(verify_token)):
+    """Get all manual price match requests for admin review."""
+    requests = await db.price_match_requests.find({}, {"_id": 0}).sort("createdAt", -1).to_list(200)
+    return {"requests": requests}
+
+
+@api_router.post("/admin/price-match/requests/{request_id}/respond")
+async def admin_respond_price_match(request_id: str, body: dict, username: str = Depends(verify_token)):
+    """Admin responds to a manual price match request."""
+    action = body.get("action")  # approved, denied, below_threshold
+    verified_price = body.get("verifiedPrice")
+    admin_note = body.get("adminNote", "")
+
+    if action not in ("approved", "denied", "below_threshold"):
+        raise HTTPException(status_code=400, detail="Action must be approved, denied, or below_threshold")
+
+    req = await db.price_match_requests.find_one({"requestId": request_id}, {"_id": 0})
+    if not req:
+        raise HTTPException(status_code=404, detail="Request not found")
+
+    # Pre-built responses
+    response_map = {
+        "approved": f"Your price match request has been approved! We've verified the competitor's price and beaten it by $1. Your new price has been applied and is valid for 24 hours.",
+        "denied": f"After careful review, we were unable to verify the competitor's price from the URL provided. This may be due to a temporary listing, a different product variant, or the URL no longer being active. Please try submitting again with a direct product page link.",
+        "below_threshold": f"We appreciate you bringing this to our attention! Unfortunately, the verified price falls below our minimum match threshold for this product. We suggest using your reward points to bring the price down further — your loyalty deserves to be rewarded!",
+    }
+    response_text = admin_note or response_map[action]
+
+    update = {
+        "status": action,
+        "adminResponse": response_text,
+        "respondedBy": username,
+        "respondedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+    if action == "approved" and verified_price:
+        matched_price = round(float(verified_price) - 1, 2)
+
+        # Check floor
+        floor_doc = await db.price_match_floors.find_one({"productId": req["productId"]}, {"_id": 0})
+        floor_price = floor_doc.get("floorPrice", 0) if floor_doc else 0
+        if matched_price < floor_price:
+            matched_price = floor_price
+
+        update["verifiedPrice"] = float(verified_price)
+        update["matchedPrice"] = matched_price
+
+        # Apply the price match to customer
+        pricing = await db.product_pricing.find_one({"productId": req["productId"]}, {"_id": 0})
+        original_price = pricing.get("singlePrice", 0) if pricing else 0
+
+        match_id = str(uuid.uuid4())[:12]
+        await db.customer_price_matches.update_one(
+            {"email": req["email"], "productId": req["productId"]},
+            {"$set": {
+                "matchId": match_id,
+                "matchedPrice": matched_price,
+                "competitorPrice": float(verified_price),
+                "competitorUrl": req["competitorUrl"],
+                "originalPrice": original_price,
+                "createdAt": datetime.now(timezone.utc).isoformat(),
+                "expiresAt": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
+            }},
+            upsert=True,
+        )
+
+        # Log successful match
+        await db.price_match_log.insert_one({
+            "matchId": match_id,
+            "email": req["email"],
+            "productId": req["productId"],
+            "competitorUrl": req["competitorUrl"],
+            "competitorPrice": float(verified_price),
+            "matchedPrice": matched_price,
+            "originalPrice": original_price,
+            "status": "manual_approved",
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+        })
+
+    await db.price_match_requests.update_one(
+        {"requestId": request_id},
+        {"$set": update},
+    )
+
+    # Send email notification to customer
+    customer_email = req["email"]
+    subject_map = {
+        "approved": "Price Match Approved! - Red Pepper Labs",
+        "denied": "Price Match Update - Red Pepper Labs",
+        "below_threshold": "Price Match Update - Red Pepper Labs",
+    }
+    html = f"""<div style="font-family:monospace;background:#0A0A0A;color:#fff;padding:20px;max-width:500px">
+        <h2 style="color:{'#34C759' if action == 'approved' else '#FF9500'}">{'Price Match Approved!' if action == 'approved' else 'Price Match Update'}</h2>
+        <p style="color:#A1A1AA;font-size:13px">{response_text}</p>
+        <p style="color:#52525B;font-size:11px;margin-top:20px">Red Pepper Labs | support@redpep.shop</p>
+    </div>"""
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, _send_email, customer_email, subject_map[action], html)
+
+    return {"success": True, "requestId": request_id, "action": action}
+
+
 # Include router
 app.include_router(api_router)
 

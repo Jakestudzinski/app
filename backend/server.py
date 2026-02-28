@@ -299,7 +299,13 @@ async def admin_set_wc_config(body: dict, username: str = Depends(verify_token))
 @api_router.get("/stock")
 async def get_stock_status():
     items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
-    return {item["productId"]: {"inStock": item["inStock"], "lowStock": item.get("lowStock", False)} for item in items}
+    result = {}
+    for item in items:
+        entry = {"inStock": item["inStock"], "lowStock": item.get("lowStock", False)}
+        if item.get("restockDate"):
+            entry["restockDate"] = item["restockDate"]
+        result[item["productId"]] = entry
+    return result
 
 
 @api_router.get("/pricing")
@@ -312,7 +318,19 @@ async def get_pricing():
 @api_router.get("/admin/stock")
 async def admin_get_stock(username: str = Depends(verify_token)):
     items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
-    return {"stock": {item["productId"]: item["inStock"] for item in items}, "lowStock": {item["productId"]: item.get("lowStock", False) for item in items}}
+    stock = {}
+    low_stock = {}
+    quantities = {}
+    restock_dates = {}
+    for item in items:
+        pid = item["productId"]
+        stock[pid] = item["inStock"]
+        low_stock[pid] = item.get("lowStock", False)
+        if "quantity" in item:
+            quantities[pid] = item["quantity"]
+        if item.get("restockDate"):
+            restock_dates[pid] = item["restockDate"]
+    return {"stock": stock, "lowStock": low_stock, "quantities": quantities, "restockDates": restock_dates}
 
 
 @api_router.get("/admin/pricing")
@@ -344,9 +362,20 @@ async def admin_update_pricing(product_id: str, body: dict, username: str = Depe
 async def admin_toggle_stock(product_id: str, body: dict, username: str = Depends(verify_token)):
     in_stock = body.get("inStock", True)
     low_stock = body.get("lowStock", False)
+    update_fields = {
+        "inStock": in_stock,
+        "lowStock": low_stock,
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    if "quantity" in body:
+        update_fields["quantity"] = body["quantity"]
+    if "restockDate" in body:
+        update_fields["restockDate"] = body["restockDate"]
+    elif not in_stock and "restockDate" not in body:
+        pass  # keep existing restockDate
     await db.product_stock.update_one(
         {"productId": product_id},
-        {"$set": {"inStock": in_stock, "lowStock": low_stock, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        {"$set": update_fields},
         upsert=True,
     )
     return {"success": True, "productId": product_id, "inStock": in_stock, "lowStock": low_stock}

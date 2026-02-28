@@ -2713,6 +2713,11 @@ async def admin_get_price_match_requests(username: str = Depends(verify_token)):
     for req in requests_list:
         ip = req.get("ip_address", "")
         req["highRisk"] = ip in high_risk_ips
+        # Also flag if URL scan found high risk
+        url_scan = req.get("urlScan")
+        if url_scan and url_scan.get("riskLevel") == "high":
+            req["highRisk"] = True
+            req["urlHighRisk"] = True
         if ip in high_risk_ips:
             data = ip_activity.get(ip, {})
             reasons = []
@@ -2722,7 +2727,7 @@ async def admin_get_price_match_requests(username: str = Depends(verify_token)):
                 reasons.append(f"large $ (${data['max_price']:.0f})")
             if len(data.get("emails", set())) > 1:
                 reasons.append(f"{len(data['emails'])} different accounts from same IP")
-            req["riskReasons"] = reasons
+            req["riskReasons"] = req.get("riskReasons", []) + reasons
 
     return {"requests": requests_list, "highRiskIPs": list(high_risk_ips)}
 

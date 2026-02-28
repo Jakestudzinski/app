@@ -50,6 +50,10 @@ export const ShopPage = () => {
       .then(r => r.json())
       .then(d => setCustomProducts(d.products || []))
       .catch(() => {});
+    fetch(`${BACKEND_URL}/api/price-match/count`)
+      .then(r => r.json())
+      .then(d => setTotalMatches(d.count || 0))
+      .catch(() => {});
 
     // Check if customer is logged in and get their tier
     const token = localStorage.getItem('redpep_customer_token');

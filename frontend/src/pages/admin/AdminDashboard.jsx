@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays } from 'lucide-react';
 
 export default function AdminDashboard() {
   const { token } = useAdminAuth();
@@ -25,10 +25,17 @@ export default function AdminDashboard() {
     { label: 'Pending', value: stats.pendingOrders, icon: Clock, color: '#FF9500', link: '/admin/orders?status=pending' },
     { label: 'Shipped', value: stats.shippedOrders, icon: Truck, color: '#34C759', link: '/admin/orders?status=shipped' },
     { label: 'Completed', value: stats.completedOrders, icon: CheckCircle, color: '#007AFF', link: '/admin/orders?status=completed' },
-    { label: 'Revenue', value: `$${stats.totalRevenue.toFixed(2)}`, icon: DollarSign, color: '#FF3B30' },
+    { label: 'All-time Revenue', value: `$${stats.totalRevenue.toFixed(2)}`, icon: DollarSign, color: '#FF3B30' },
     { label: 'Subscribers', value: stats.totalSubscribers, icon: Users, color: '#AF52DE', link: '/admin/subscribers' },
     { label: 'New Messages', value: stats.newMessages, icon: MessageSquare, color: '#FF9500', link: '/admin/messages' },
     { label: 'Abandoned Carts', value: stats.abandonedCarts, icon: ShoppingCart, color: '#FF9500', link: '/admin/abandoned-carts' },
+  ] : [];
+
+  const revenueCards = stats ? [
+    { label: 'Today', value: stats.revenueDay || 0, color: '#34C759' },
+    { label: 'This Week', value: stats.revenueWeek || 0, color: '#007AFF' },
+    { label: 'This Month', value: stats.revenueMonth || 0, color: '#AF52DE' },
+    { label: 'Year to Date', value: stats.revenueYTD || 0, color: '#FF9500' },
   ] : [];
 
   const TopProductsList = ({ products, emptyText }) => {

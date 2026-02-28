@@ -91,8 +91,6 @@ const PartnerDashboardContent = () => {
     }
   };
 
-  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
-
   useEffect(() => {
     fetch(`${API}/api/partners/dashboard`, { headers }).then(r => r.json()).then(setData).catch(() => {});
   }, []);

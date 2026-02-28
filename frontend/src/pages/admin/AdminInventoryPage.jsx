@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Search, RefreshCw, DollarSign, Tag, Pencil, AlertTriangle, TrendingDown, Calendar, Hash } from 'lucide-react';
+import { Package, Search, RefreshCw, DollarSign, Tag, Pencil, AlertTriangle, TrendingDown, Calendar, Hash, Shield } from 'lucide-react';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { individualProducts, bulkOnlyProducts } from '../../data/products';
@@ -18,6 +18,7 @@ export default function AdminInventoryPage() {
   const [restockDates, setRestockDates] = useState({});
   const [projections, setProjections] = useState({});
   const [pricing, setPricing] = useState({});
+  const [floorPrices, setFloorPrices] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [search, setSearch] = useState('');

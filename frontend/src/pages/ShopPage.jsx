@@ -80,6 +80,11 @@ export const ShopPage = () => {
       return matchesSearch && matchesCategory && matchesPurchaseType;
     })
     .sort((a, b) => {
+      // Push out of stock items to the end
+      const aOOS = isOutOfStock(a.id);
+      const bOOS = isOutOfStock(b.id);
+      if (aOOS !== bOOS) return aOOS ? 1 : -1;
+      
       if (sortBy === 'name') return a.name.localeCompare(b.name);
       if (sortBy === 'price-low') {
         const priceA = a.singlePrice || a.bulkPrice / 10;

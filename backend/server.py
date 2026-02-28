@@ -590,36 +590,10 @@ async def submit_contact_form(request: ContactFormRequest, req: Request):
 async def create_order(request: dict):
     try:
         order_id = f"RPL-{uuid.uuid4().hex[:8].upper()}"
-        discount = 0
-        promo_code = request.get("promoCode")
-
-        if promo_code:
-            promo = await db.promo_codes.find_one({"code": promo_code.upper(), "isActive": True}, {"_id": 0})
-            if promo:
-                # Check expiry
-                if promo.get("expiresAt") and promo["expiresAt"] < datetime.now(timezone.utc).isoformat():
-                    pass
-                # Check max uses
-                elif promo.get("maxUses", 0) > 0 and promo.get("usedCount", 0) >= promo["maxUses"]:
-                    pass
-                else:
-                    subtotal = request.get("subtotal", 0)
-                    if subtotal >= promo.get("minOrder", 0):
-                        if promo["discountType"] == "percentage":
-                            discount = subtotal * (promo["discountValue"] / 100)
-                        else:
-                            discount = min(promo["discountValue"], subtotal)
-                        await db.promo_codes.update_one(
-                            {"code": promo_code.upper()},
-                            {"$inc": {"usedCount": 1}}
-                        )
-
-        subtotal = request.get("subtotal", 0)
         customer_email = request.get("customer", {}).get("email", "").lower().strip()
 
         # SERVER-SIDE PRICE RESOLUTION: Always use the authoritative price from the DB
         # This ensures sale prices, price-matched prices, and base prices are always correct
-        # regardless of what the frontend sends
         raw_items = request.get("items", [])
         resolved_items = []
         all_pricing = {p["productId"]: p async for p in db.product_pricing.find({}, {"_id": 0})}
@@ -639,10 +613,9 @@ async def create_order(request: dict):
                     {"_id": 0}
                 )
 
-            # Determine the correct price (priority: price match > admin sale price > base price)
+            # Determine the correct price (priority: price match > admin sale price > frontend price)
             override = all_pricing.get(pid)
             if price_match and price_match.get("matchedPrice"):
-                # Price match takes priority
                 resolved_price = price_match["matchedPrice"]
             elif override:
                 if is_bulk and override.get("bulkPrice") is not None:
@@ -658,8 +631,29 @@ async def create_order(request: dict):
             resolved_items.append(resolved_item)
             corrected_subtotal += round(resolved_price * qty, 2)
 
-        # Use the server-calculated subtotal
         subtotal = round(corrected_subtotal, 2)
+
+        # Calculate promo discount against the server-resolved subtotal
+        discount = 0
+        promo_code = request.get("promoCode")
+        if promo_code:
+            promo = await db.promo_codes.find_one({"code": promo_code.upper(), "isActive": True}, {"_id": 0})
+            if promo:
+                if promo.get("expiresAt") and promo["expiresAt"] < datetime.now(timezone.utc).isoformat():
+                    pass
+                elif promo.get("maxUses", 0) > 0 and promo.get("usedCount", 0) >= promo["maxUses"]:
+                    pass
+                else:
+                    if subtotal >= promo.get("minOrder", 0):
+                        if promo["discountType"] == "percentage":
+                            discount = subtotal * (promo["discountValue"] / 100)
+                        else:
+                            discount = min(promo["discountValue"], subtotal)
+                        await db.promo_codes.update_one(
+                            {"code": promo_code.upper()},
+                            {"$inc": {"usedCount": 1}}
+                        )
+
         shipping_cost = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15
         total = subtotal + shipping_cost - discount
 

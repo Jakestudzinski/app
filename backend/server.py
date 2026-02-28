@@ -708,6 +708,28 @@ async def create_order(request: dict):
         }
         await db.orders.insert_one(order_doc)
 
+        # Track partner commission if promo code belongs to a partner
+        if promo_code:
+            partner = await db.partners.find_one({"promoCode": promo_code.upper(), "isActive": True}, {"_id": 0})
+            if partner:
+                # Commissionable = what customer pays + value of reward points used
+                # (reward points shouldn't be deducted from commission base)
+                commissionable_amount = round(total + loyalty_discount, 2)
+                commission_rate = partner.get("commissionRate", 0.20)
+                commission_earned = round(commissionable_amount * commission_rate, 2)
+                await db.partner_commissions.insert_one({
+                    "partnerId": partner["partnerId"],
+                    "orderId": order_id,
+                    "customerEmail": customer_email,
+                    "orderTotal": round(total, 2),
+                    "loyaltyPointsValue": loyalty_discount,
+                    "commissionableAmount": commissionable_amount,
+                    "commissionRate": commission_rate,
+                    "commissionEarned": commission_earned,
+                    "createdAt": datetime.now(timezone.utc).isoformat(),
+                })
+                await db.orders.update_one({"orderId": order_id}, {"$set": {"partnerId": partner["partnerId"], "partnerCommission": commission_earned}})
+
         # Create WooCommerce order and get payment URL
         wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
         wc_db_config = wc_settings.get("config") if wc_settings else None

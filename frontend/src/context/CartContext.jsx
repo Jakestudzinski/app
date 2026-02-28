@@ -38,24 +38,23 @@ export const CartProvider = ({ children }) => {
     }
   }, [items, isLoaded]);
 
-  const addToCart = (product, quantity = 1, isBulk = false, bulkQty = 10) => {
+  const addToCart = (product, quantity = 1, isBulk = false, bulkQty = 10, overridePrice = null) => {
     setItems(prevItems => {
       const existingIndex = prevItems.findIndex(
         item => item.id === product.id && item.isBulk === isBulk && item.bulkQty === bulkQty
       );
 
       if (existingIndex > -1) {
-        // Update quantity of existing item
         const updated = [...prevItems];
         updated[existingIndex] = {
           ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + quantity
+          quantity: updated[existingIndex].quantity + quantity,
+          ...(overridePrice != null && { price: overridePrice, priceMatched: true }),
         };
         return updated;
       }
 
-      // Add new item
-      const price = isBulk ? product.bulkPrice * (bulkQty / 10) : product.singlePrice;
+      const price = overridePrice != null ? overridePrice : (isBulk ? product.bulkPrice * (bulkQty / 10) : product.singlePrice);
       return [...prevItems, {
         id: product.id,
         name: product.name,
@@ -65,7 +64,8 @@ export const CartProvider = ({ children }) => {
         isBulk,
         bulkQty: isBulk ? bulkQty : 1,
         image: product.image,
-        category: product.category
+        category: product.category,
+        ...(overridePrice != null && { priceMatched: true, originalPrice: isBulk ? product.bulkPrice * (bulkQty / 10) : product.singlePrice }),
       }];
     });
   };

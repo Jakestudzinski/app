@@ -439,6 +439,21 @@ export default function AdminInventoryPage() {
                         </button>
                       </p>
                     )}
+                    {/* Floor Price for Price Match */}
+                    <div className="flex items-center gap-3">
+                      <label className="text-[10px] text-[#FFD700] uppercase tracking-wider w-24 flex-shrink-0 flex items-center gap-1">
+                        <Shield className="w-3 h-3" /> Floor Price
+                      </label>
+                      <Input
+                        type="number" step="1"
+                        value={editForm.floorPrice ?? ''}
+                        onChange={e => setEditForm(f => ({ ...f, floorPrice: e.target.value }))}
+                        className="bg-[#0A0A0A] border-[#FFD700]/20 h-7 rounded-none text-white text-xs w-32"
+                        placeholder="Min $"
+                        data-testid={`input-floor-${product.id}`}
+                      />
+                      <span className="text-[10px] text-[#52525B]">Minimum price for Price Match tool</span>
+                    </div>
                     {/* Projection Info */}
                     {proj.avgDaily > 0 && (
                       <div className="flex items-center gap-4 ml-[108px] text-[10px] text-[#A1A1AA]">

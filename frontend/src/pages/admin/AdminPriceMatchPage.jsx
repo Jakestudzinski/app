@@ -250,6 +250,11 @@ export default function AdminPriceMatchPage() {
                           data-testid={`threshold-${req.requestId}`}>
                           <AlertTriangle className="w-3 h-3 mr-1" /> Below Threshold
                         </Button>
+                        <Button size="sm" onClick={() => startRespond(req, 'high_risk_url')}
+                          className="bg-[#8B0000] hover:bg-[#6B0000] text-white rounded-none h-7 text-[10px]"
+                          data-testid={`high-risk-${req.requestId}`}>
+                          <ShieldAlert className="w-3 h-3 mr-1" /> High Risk URL
+                        </Button>
                       </div>
                     )}
 

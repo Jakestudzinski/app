@@ -1603,6 +1603,14 @@ async def award_loyalty_points(email: str, order_id: str, order_total: float):
     return points
 
 
+
+@api_router.get("/loyalty/tiers")
+async def get_public_loyalty_tiers():
+    config = await get_loyalty_settings()
+    tiers = config.get("tiers", DEFAULT_TIERS)
+    return {"tiers": tiers, "pointsPerDollar": config.get("pointsPerDollar", 1.0), "redemptionRate": config.get("redemptionRate", 100.0), "minRedemption": config.get("minRedemption", 100)}
+
+
 @api_router.get("/auth/loyalty")
 async def get_customer_loyalty(email: str = Depends(verify_customer_token)):
     customer = await db.customers.find_one({"email": email}, {"_id": 0, "passwordHash": 0})

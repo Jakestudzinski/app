@@ -119,28 +119,44 @@ export const ShopPage = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-12"
         >
-          <p className="text-sm text-[#FF3B30] uppercase tracking-widest mb-2">
-            Product Catalog
-          </p>
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            <span className="flame-wrap">
-              <span className="fiery-text">RESEARCH</span>
-              <span className="flame-particles" aria-hidden="true">
-                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
-                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
-                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
-                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
-                <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
-              </span>
-            </span> PEPTIDES
-          </h1>
-          <p className="text-[#A1A1AA] max-w-2xl">
-            Browse our selection of ultra-pure research compounds. All products are intended 
-            strictly for in-vitro laboratory research only.
-          </p>
-          <div className="mt-4 inline-flex items-center gap-2 bg-[#34C759]/10 border border-[#34C759]/30 px-4 py-2" data-testid="free-shipping-banner">
-            <Truck className="w-4 h-4 text-[#34C759]" />
-            <span className="text-sm font-bold text-[#34C759]">FREE SHIPPING on orders over $200</span>
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
+            <div>
+              <p className="text-sm text-[#FF3B30] uppercase tracking-widest mb-2">
+                Product Catalog
+              </p>
+              <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+                <span className="flame-wrap">
+                  <span className="fiery-text">RESEARCH</span>
+                  <span className="flame-particles" aria-hidden="true">
+                    <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                    <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                    <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                    <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                    <span className="flame-particle" /><span className="flame-particle" /><span className="flame-particle" />
+                  </span>
+                </span> PEPTIDES
+              </h1>
+              <p className="text-[#A1A1AA] max-w-2xl">
+                Browse our selection of ultra-pure research compounds. All products are intended 
+                strictly for in-vitro laboratory research only.
+              </p>
+              <div className="mt-4 inline-flex items-center gap-2 bg-[#34C759]/10 border border-[#34C759]/30 px-4 py-2" data-testid="free-shipping-banner">
+                <Truck className="w-4 h-4 text-[#34C759]" />
+                <span className="text-sm font-bold text-[#34C759]">FREE SHIPPING on orders over $200</span>
+              </div>
+            </div>
+
+            {/* Payment Methods */}
+            <div className="lg:mt-8 flex-shrink-0" data-testid="payment-methods">
+              <p className="text-[10px] text-[#52525B] uppercase tracking-widest mb-2">We Accept</p>
+              <div className="flex flex-wrap gap-2 max-w-[220px]">
+                {['Visa', 'Mastercard', 'Amex', 'Discover', 'Apple Pay', 'Google Pay', 'WooPay', 'Klarna', 'Affirm', 'Afterpay'].map(method => (
+                  <span key={method} className="bg-[#1C1C1E] border border-white/10 px-2 py-1 text-[9px] font-medium text-[#A1A1AA] whitespace-nowrap">
+                    {method}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </motion.div>
 

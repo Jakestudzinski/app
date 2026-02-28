@@ -22,48 +22,42 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - Free shipping on orders over $200
 - Promo codes, dynamic pricing overrides (admin-controlled sales)
 - Quick reorder button on Account page
-- Payment method icons (Visa, MC, Amex, Discover, Apple/Google Pay, WooPay, Klarna, Affirm, Afterpay)
+- Payment method icons (10 methods)
 - OOS items sorted last within their category
 - Confirmation email sent after payment processed (via WooCommerce webhook)
 
 ### Price Match Guarantee (Gold & Platinum Exclusive)
-- Customer enters competitor product URL in product detail modal
-- System scrapes competitor page (4 strategies: schema.org, meta, CSS, regex)
-- Beats competitor price by $1, applied to customer's cart for 24 hours
-- Admin sets "rock bottom" floor price per product
-- If competitor price < floor: apology + suggestion to use reward points
-- If URL can't be verified: clear error message
-- Prominently advertised on homepage ("THIS MAKES US DIFFERENT") and shop page
-- Non-Gold members see teaser encouraging them to level up
+- **Auto-verification**: Scrapes competitor URL, extracts price, beats by $1
+- **Manual verification**: When auto fails, customer submits URL + claimed price for manual review
+- **24-hour manual review**: Admin reviews, approves/denies/marks below threshold
+- **Preloaded admin responses**: Automated response texts for approved, denied, below_threshold
+- **Email notifications**: Customer emailed on admin response
+- **Admin Price Match page**: Request queue, filters (pending/approved/denied/all), match log
+- **Floor prices**: Admin sets minimum per product; prices below floor get rejection message
+- **Match count**: Total successful matches displayed in small print on all price match UI
+- **Prominent marketing**: Large homepage banner ("THIS MAKES US DIFFERENT"), shop page banner
+- **Exclusivity**: Only Gold (2000+ pts) & Platinum (5000+ pts) members, teasers for others
 
 ### Product Details
-- Modal 12% smaller (max-w-[590px]) with visible X close button
-- Trial data button (auto-generates PubMed search URL, admin can override)
+- Modal 12% smaller with visible X close button
+- Trial data button (auto-generates PubMed URL, admin can override)
 - Restock date shown for out-of-stock items
-- Related products, recently viewed, COA indicator
 
 ### Admin Panel
 - **Revenue Breakdown**: Day, Week, Month, YTD revenue cards on dashboard
 - **Unique Visitor tracking** with trend comparisons
-- Dashboard with split analytics: Top Single Vials & Top Bulk Orders
-- Order management, product inventory & pricing control
 - **Inventory management**: quantity tracking, projected days of supply, reorder alerts
 - **Product Management (CRUD)**: Add new products with name, picture, description, pricing
-- **Price Match Floor Prices**: Set minimum price per product
-- **Price Match Log**: View all price match requests and outcomes
-- Trial data URL per product
-- Restock date for OOS items
-- Email blast (Write + HTML modes), promo codes
-- Review moderation, contact message management with IP ban
-- Loyalty points adjustment with auto email notification
+- **Price Match management**: Request queue, floor prices, match log, preloaded responses
+- Email blast (Write + HTML modes), promo codes, loyalty, referrals, reviews, etc.
 
 ### Loyalty & Referrals
-- Multi-tiered loyalty points (Bronze -> Platinum)
+- Multi-tiered loyalty points (Bronze/Silver/Gold/Platinum)
 - 90-day referral contest; winner gets $200 in reward points
-- Public leaderboard, share buttons
 
 ## Credentials
 - **Admin**: admin / Peptiderichgang
+- **Test Gold customer**: pricematch_test@test.com / Test1234
 
 ## Completed Tasks (Feb 2026)
 - [x] All core pages and customer journey
@@ -73,22 +67,24 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - [x] Social media referral contest
 - [x] Free shipping over $200
 - [x] Privacy Policy page
-- [x] Payment method icons on shop page
-- [x] Product detail modal: smaller + X button + trial data + restock date
-- [x] OOS items sorted last
+- [x] Payment method icons
+- [x] Product detail modal improvements
+- [x] OOS items sorted last + admin restock date
 - [x] Admin inventory: quantities, projected supply, reorder alerts
 - [x] Admin Product Management (CRUD)
 - [x] Confirmation email moved to webhook
-- [x] **Admin Dashboard Revenue Breakdown (YTD, Month, Week, Day)**
-- [x] **Price Match Guarantee Tool (Gold & Platinum exclusive)**
-- [x] **Price Match promotional banners (homepage + shop)**
-- [x] **Admin floor price controls for Price Match**
+- [x] Admin Dashboard Revenue Breakdown (YTD/Month/Week/Day)
+- [x] Price Match auto-verification
+- [x] Price Match manual verification with 24hr admin review
+- [x] Admin Price Match page with preloaded responses
+- [x] Price match count displayed everywhere
+- [x] Custom products appear in shop page
 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement
 - [ ] Batch Number Lookup Tool for product authenticity
 
 ## Backlog (P2)
-- [ ] Refactor server.py into multiple FastAPI routers (~2200 lines)
+- [ ] Refactor server.py into multiple FastAPI routers (~2300 lines)
 - [ ] Centralize product data (single source of truth)
-- [ ] Price match integration with cart/checkout (apply matched price at checkout)
+- [ ] Price match integration with cart/checkout (auto-apply matched prices)

@@ -349,6 +349,7 @@ export const ShopPage = () => {
           customerTier={customerTier}
           customerToken={customerToken}
           onPriceMatched={handlePriceMatched}
+          totalMatches={totalMatches}
         />
 
         {/* Recently Viewed */}

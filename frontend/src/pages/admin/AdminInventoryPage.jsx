@@ -115,6 +115,14 @@ export default function AdminInventoryPage() {
     });
     // Save inventory
     await saveQuantity(productId);
+    // Save floor price
+    if (editForm.floorPrice !== '' && editForm.floorPrice !== undefined) {
+      await fetch(`${API}/api/admin/price-match/floors/${productId}`, {
+        method: 'POST', headers,
+        body: JSON.stringify({ floorPrice: parseFloat(editForm.floorPrice) || 0 }),
+      });
+      setFloorPrices(prev => ({ ...prev, [productId]: parseFloat(editForm.floorPrice) || 0 }));
+    }
     setPricing(prev => ({ ...prev, [productId]: { ...editForm, productId } }));
     setEditingId(null);
     setSaveMsg(`${productId} saved`);

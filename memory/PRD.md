@@ -11,80 +11,52 @@ Build a professional and trustworthy peptide research supply website named "Red 
 
 ## What's Been Implemented
 
-### Core Pages
-- Age verification, Home (with launch countdown banner), Shop, COA, Track Order, About, Contact
-- Customer accounts (register, login, profile, order history)
-- Privacy Policy page (separate from Terms)
-
-### E-commerce
-- Cart with individual + bulk ordering
-- Checkout -> WooCommerce payment integration
-- Free shipping on orders over $200
-- Promo codes, dynamic pricing overrides (admin-controlled sales)
-- Quick reorder button on Account page
-- Payment method icons (10 methods)
-- OOS items sorted last within their category
-- Confirmation email sent after payment processed (via WooCommerce webhook)
+### Core Pages & E-commerce
+- Age verification, Home, Shop, COA, Track Order, About, Contact, Privacy Policy
+- Cart with individual + bulk ordering, WooCommerce checkout
+- Free shipping on orders over $200, promo codes, dynamic pricing
+- Payment method icons (10 methods), OOS items sorted last
+- Confirmation email sent after payment (via webhook)
 
 ### Price Match Guarantee (Gold & Platinum Exclusive)
-- **Auto-verification**: Scrapes competitor URL, extracts price, beats by $1
-- **Manual verification**: When auto fails, customer submits URL + claimed price for manual review
-- **24-hour manual review**: Admin reviews, approves/denies/marks below threshold
-- **Preloaded admin responses**: Automated response texts for approved, denied, below_threshold
-- **Email notifications**: Customer emailed on admin response
-- **Admin Price Match page**: Request queue, filters (pending/approved/denied/all), match log
-- **Floor prices**: Admin sets minimum per product; prices below floor get rejection message
-- **Match count**: Total successful matches displayed in small print on all price match UI
-- **Prominent marketing**: Large homepage banner ("THIS MAKES US DIFFERENT"), shop page banner
-- **Exclusivity**: Only Gold (2000+ pts) & Platinum (5000+ pts) members, teasers for others
+- Auto-verification via URL scraping + Manual verification (24hr admin review)
+- **1 price match per week** rate limit (combined auto + manual)
+- **Approved prices reflected** in product detail modal (gold PRICE MATCHED badge) and shopping cart
+- Admin sets floor prices, preloaded responses (approved/denied/below threshold)
+- **High-risk flagging**: same IP with >3 requests/day, large $, multiple accounts
+- Email notifications include product name and matched price
+- Prominently advertised on homepage + shop page
+- Info modal with full details, process, criteria, eligibility
 
-### Product Details
-- Modal 12% smaller with visible X close button
-- Trial data button (auto-generates PubMed URL, admin can override)
-- Restock date shown for out-of-stock items
+### Newsletter & Loyalty
+- **Newsletter signup = 300 free reward points** (auto-awarded to existing customers)
+- Same IP outlier detection for multiple signups
+- Multi-tiered loyalty (Bronze/Silver/Gold/Platinum)
+- 90-day referral contest; winner gets $200 in reward points
 
 ### Admin Panel
-- **Revenue Breakdown**: Day, Week, Month, YTD revenue cards on dashboard
-- **Unique Visitor tracking** with trend comparisons
-- **Inventory management**: quantity tracking, projected days of supply, reorder alerts
-- **Product Management (CRUD)**: Add new products with name, picture, description, pricing
-- **Price Match management**: Request queue, floor prices, match log, preloaded responses
-- Email blast (Write + HTML modes), promo codes, loyalty, referrals, reviews, etc.
-
-### Loyalty & Referrals
-- Multi-tiered loyalty points (Bronze/Silver/Gold/Platinum)
-- 90-day referral contest; winner gets $200 in reward points
+- Revenue Breakdown: Day/Week/Month/YTD
+- Visitor tracking, inventory (qty, projected supply, reorder alerts)
+- Product CRUD, Price Match queue with high-risk flags
+- Email blast, promo codes, loyalty, referrals, reviews, etc.
 
 ## Credentials
 - **Admin**: admin / Peptiderichgang
-- **Test Gold customer**: pricematch_test@test.com / Test1234
 
-## Completed Tasks (Feb 2026)
-- [x] All core pages and customer journey
-- [x] WooCommerce checkout integration
-- [x] Admin panel with full CRUD + visitor tracking
-- [x] Loyalty points system + dynamic pricing
-- [x] Social media referral contest
-- [x] Free shipping over $200
-- [x] Privacy Policy page
-- [x] Payment method icons
-- [x] Product detail modal improvements
-- [x] OOS items sorted last + admin restock date
-- [x] Admin inventory: quantities, projected supply, reorder alerts
-- [x] Admin Product Management (CRUD)
-- [x] Confirmation email moved to webhook
-- [x] Admin Dashboard Revenue Breakdown (YTD/Month/Week/Day)
-- [x] Price Match auto-verification
-- [x] Price Match manual verification with 24hr admin review
-- [x] Admin Price Match page with preloaded responses
-- [x] Price match count displayed everywhere
-- [x] Custom products appear in shop page
+## Completed (Feb 2026)
+- [x] All core pages + WooCommerce integration
+- [x] Admin panel + visitor tracking + revenue breakdown
+- [x] Loyalty system + dynamic pricing + referral contest
+- [x] Price Match (auto + manual + rate limit + high-risk + reflected in cart/modal)
+- [x] Newsletter 300pts bonus + IP outlier detection
+- [x] Inventory management with projected supply
+- [x] Product CRUD from admin
+- [x] Privacy Policy page, payment icons, OOS sorted last
 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement
 - [ ] Batch Number Lookup Tool for product authenticity
 
 ## Backlog (P2)
-- [ ] Refactor server.py into multiple FastAPI routers (~2300 lines)
+- [ ] Refactor server.py into FastAPI routers (~2500 lines)
 - [ ] Centralize product data (single source of truth)
-- [ ] Price match integration with cart/checkout (auto-apply matched prices)

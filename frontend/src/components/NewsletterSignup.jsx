@@ -109,9 +109,12 @@ export const NewsletterSignup = ({ variant = 'default' }) => {
         <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">
           UNLOCK EXCLUSIVE SAVINGS
         </h3>
-        <p className="text-[#A1A1AA] mb-8">
+        <p className="text-[#A1A1AA] mb-4">
           Subscribe to our newsletter for exclusive promotions, early access to new products, 
           and special bulk pricing offers. Research smarter, save more.
+        </p>
+        <p className="text-sm text-[#FFD700] font-bold mb-8">
+          Sign up and get 300 FREE reward points instantly!
         </p>
 
         {/* Benefits */}

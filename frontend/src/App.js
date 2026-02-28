@@ -26,6 +26,7 @@ import { CheckoutPage } from "./pages/CheckoutPage";
 import { OrderTrackingPage } from "./pages/OrderTrackingPage";
 import { AuthPage } from "./pages/AuthPage";
 import { AccountPage } from "./pages/AccountPage";
+import { RewardsPage } from "./pages/RewardsPage";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";

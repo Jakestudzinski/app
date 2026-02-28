@@ -2428,6 +2428,7 @@ async def price_match_manual_request(body: dict, request: Request, email: str = 
     url = body.get("url", "").strip()
     product_id = body.get("productId", "")
     claimed_price = body.get("claimedPrice")
+    is_bulk = body.get("isBulk", False)
 
     if not url or not product_id or not claimed_price:
         raise HTTPException(status_code=400, detail="URL, product ID, and claimed price are required")

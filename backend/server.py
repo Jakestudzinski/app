@@ -12,7 +12,10 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import re
 import jwt
+import ssl
+import socket
 import asyncio
+from urllib.parse import urlparse
 from email_service import send_order_confirmation, send_tracking_email, send_contact_email, send_blast_email, send_abandoned_cart_email, _send_email
 from customer_auth import (
     register_customer, login_customer, get_customer_profile,

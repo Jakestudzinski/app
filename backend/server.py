@@ -498,12 +498,18 @@ async def get_custom_products():
     """Public endpoint to get custom products added by admin."""
     products = await db.custom_products.find({}, {"_id": 0}).to_list(200)
     return {"products": products}
-async def subscribe_newsletter(request: NewsletterSubscribeRequest):
+@api_router.post("/newsletter/subscribe", response_model=NewsletterResponse)
+async def subscribe_newsletter(request: NewsletterSubscribeRequest, req: Request):
     email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
     if not re.match(email_pattern, request.email):
         raise HTTPException(status_code=400, detail="Invalid email address")
 
     email_lower = request.email.lower().strip()
+
+    # Get client IP for outlier detection
+    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown")
+    if client_ip and "," in client_ip:
+        client_ip = client_ip.split(",")[0].strip()
 
     existing = await db.newsletter_subscribers.find_one({"email": email_lower}, {"_id": 0})
     if existing:
@@ -516,15 +522,32 @@ async def subscribe_newsletter(request: NewsletterSubscribeRequest):
             )
             return NewsletterResponse(success=True, message="Welcome back! Your subscription has been reactivated.")
 
+    # Check for same IP outlier (multiple signups from same IP)
+    same_ip_count = await db.newsletter_subscribers.count_documents({"ip_address": client_ip})
+    is_flagged = same_ip_count >= 3
+
     doc = {
         "id": str(uuid.uuid4()),
         "email": email_lower,
         "subscribed_at": datetime.now(timezone.utc).isoformat(),
         "source": "website",
         "is_active": True,
+        "ip_address": client_ip,
+        "flagged": is_flagged,
     }
     await db.newsletter_subscribers.insert_one(doc)
-    return NewsletterResponse(success=True, message="Welcome! You'll receive exclusive deals and promotions.")
+
+    # Auto-award 300 loyalty points if email matches a customer
+    customer = await db.customers.find_one({"email": email_lower})
+    bonus_msg = ""
+    if customer:
+        await db.customers.update_one(
+            {"email": email_lower},
+            {"$inc": {"loyaltyPoints": 300, "lifetimePoints": 300}}
+        )
+        bonus_msg = " Plus, 300 reward points have been added to your account!"
+
+    return NewsletterResponse(success=True, message=f"Welcome! You'll receive exclusive deals and promotions.{bonus_msg}")
 
 
 @api_router.post("/contact")

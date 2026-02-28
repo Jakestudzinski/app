@@ -69,6 +69,8 @@ Build a professional and trustworthy peptide research supply website named "Red 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement
 - [ ] Batch Number Lookup Tool for product authenticity
+- [x] Sale price flow fix: CartContext fetches live pricing, ProductCard quick-add uses sale price, WC subtotal+total override (Feb 28 2026)
+- [x] Checkout payment retry mechanism for WC failures (Feb 28 2026)
 
 ## Backlog (P2)
 - [ ] Refactor server.py into FastAPI routers (~2500 lines)

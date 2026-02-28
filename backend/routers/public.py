@@ -1,0 +1,225 @@
+from fastapi import APIRouter, HTTPException, Request, Depends
+from database import db
+from auth import verify_token
+from models import NewsletterSubscribeRequest, NewsletterResponse, ContactFormRequest
+from helpers import get_loyalty_settings, get_current_contest_cycle, DEFAULT_TIERS
+from email_service import send_contact_email
+from datetime import datetime, timezone, timedelta
+import re
+import uuid
+import asyncio
+import os
+import logging
+
+logger = logging.getLogger(__name__)
+router = APIRouter()
+
+
+@router.get("/")
+async def root():
+    return {"message": "Red Pepper Labs API"}
+
+
+@router.get("/debug/wc-config")
+async def debug_wc_config():
+    db_config = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
+    return {
+        "env_url": os.environ.get("WC_STORE_URL", "NOT_SET")[:30],
+        "env_key_set": bool(os.environ.get("WC_CONSUMER_KEY")),
+        "db_config_set": bool(db_config),
+    }
+
+
+@router.post("/track-visit")
+async def track_visit(req: Request):
+    """Track unique visitors by IP."""
+    ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown")
+    if ip and "," in ip:
+        ip = ip.split(",")[0].strip()
+    now = datetime.now(timezone.utc)
+    await db.visitor_logs.update_one(
+        {"ip": ip, "date": now.strftime("%Y-%m-%d")},
+        {"$set": {"ip": ip, "date": now.strftime("%Y-%m-%d"), "lastVisit": now.isoformat()}, "$inc": {"hits": 1}},
+        upsert=True,
+    )
+    return {"ok": True}
+
+
+# --- Product Stock & Pricing (public) ---
+
+@router.get("/stock")
+async def get_stock_status():
+    items = await db.product_stock.find({}, {"_id": 0}).to_list(100)
+    result = {}
+    for item in items:
+        entry = {"inStock": item["inStock"], "lowStock": item.get("lowStock", False)}
+        if item.get("restockDate"):
+            entry["restockDate"] = item["restockDate"]
+        result[item["productId"]] = entry
+    return result
+
+
+@router.get("/pricing")
+async def get_pricing():
+    """Public endpoint to get all pricing overrides."""
+    items = await db.product_pricing.find({}, {"_id": 0}).to_list(200)
+    return {item["productId"]: item for item in items}
+
+
+@router.get("/products/custom")
+async def get_custom_products():
+    """Public endpoint to get custom products added by admin."""
+    products = await db.custom_products.find({}, {"_id": 0}).to_list(200)
+    return {"products": products}
+
+
+# --- Newsletter ---
+
+@router.post("/newsletter/subscribe", response_model=NewsletterResponse)
+async def subscribe_newsletter(request: NewsletterSubscribeRequest, req: Request):
+    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    if not re.match(email_pattern, request.email):
+        raise HTTPException(status_code=400, detail="Invalid email address")
+
+    email_lower = request.email.lower().strip()
+
+    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown")
+    if client_ip and "," in client_ip:
+        client_ip = client_ip.split(",")[0].strip()
+
+    existing = await db.newsletter_subscribers.find_one({"email": email_lower}, {"_id": 0})
+    if existing:
+        if existing.get("is_active"):
+            return NewsletterResponse(success=True, message="You're already subscribed! Check your email for exclusive deals.")
+        else:
+            await db.newsletter_subscribers.update_one(
+                {"email": email_lower},
+                {"$set": {"is_active": True, "subscribed_at": datetime.now(timezone.utc).isoformat()}}
+            )
+            return NewsletterResponse(success=True, message="Welcome back! Your subscription has been reactivated.")
+
+    same_ip_count = await db.newsletter_subscribers.count_documents({"ip_address": client_ip})
+    is_flagged = same_ip_count >= 3
+
+    doc = {
+        "id": str(uuid.uuid4()),
+        "email": email_lower,
+        "subscribed_at": datetime.now(timezone.utc).isoformat(),
+        "source": "website",
+        "is_active": True,
+        "ip_address": client_ip,
+        "flagged": is_flagged,
+    }
+    await db.newsletter_subscribers.insert_one(doc)
+
+    customer = await db.customers.find_one({"email": email_lower})
+    bonus_msg = ""
+    if customer:
+        await db.customers.update_one(
+            {"email": email_lower},
+            {"$inc": {"loyaltyPoints": 300, "lifetimePoints": 300}}
+        )
+        bonus_msg = " Plus, 300 reward points have been added to your account!"
+
+    return NewsletterResponse(success=True, message=f"Welcome! You'll receive exclusive deals and promotions.{bonus_msg}")
+
+
+# --- Contact ---
+
+@router.post("/contact")
+async def submit_contact_form(request: ContactFormRequest, req: Request):
+    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown")
+    if client_ip and "," in client_ip:
+        client_ip = client_ip.split(",")[0].strip()
+
+    banned = await db.banned_ips.find_one({"ip_address": client_ip})
+    if banned:
+        raise HTTPException(status_code=403, detail="Your IP has been blocked from sending messages.")
+
+    doc = {
+        "id": str(uuid.uuid4()),
+        "name": request.name,
+        "email": request.email,
+        "inquiryType": request.inquiryType,
+        "subject": request.subject,
+        "message": request.message,
+        "ip_address": client_ip,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "status": "new",
+    }
+    await db.contact_messages.insert_one(doc)
+
+    loop = asyncio.get_event_loop()
+    loop.run_in_executor(None, send_contact_email, request.name, request.email, request.inquiryType, request.subject, request.message)
+
+    return {"success": True, "message": "Message sent successfully"}
+
+
+# --- Public Reviews ---
+
+@router.get("/reviews")
+async def get_public_reviews():
+    settings = await db.app_settings.find_one({"key": "reviews_display"}, {"_id": 0})
+    if settings and not settings.get("enabled", True):
+        return {"reviews": [], "averageRating": 0, "totalCount": 0}
+    reviews = await db.reviews.find(
+        {"status": "active", "rating": {"$gte": 3}},
+        {"_id": 0, "email": 0}
+    ).sort("createdAt", -1).to_list(50)
+    all_active = await db.reviews.find({"status": "active", "rating": {"$gte": 3}}, {"rating": 1, "_id": 0}).to_list(1000)
+    ratings = [r["rating"] for r in all_active]
+    avg = round(sum(ratings) / len(ratings), 1) if ratings else 0
+    return {"reviews": reviews, "averageRating": avg, "totalCount": len(ratings)}
+
+
+# --- Public Loyalty Tiers ---
+
+@router.get("/loyalty/tiers")
+async def get_public_loyalty_tiers():
+    config = await get_loyalty_settings()
+    tiers = config.get("tiers", DEFAULT_TIERS)
+    return {"tiers": tiers, "pointsPerDollar": config.get("pointsPerDollar", 1.0), "redemptionRate": config.get("redemptionRate", 100.0), "minRedemption": config.get("minRedemption", 100)}
+
+
+# --- Public Referral ---
+
+@router.get("/referral-program/status")
+async def get_referral_program_status():
+    settings = await db.app_settings.find_one({"key": "referral_program"}, {"_id": 0})
+    return {"enabled": settings.get("enabled", False) if settings else False}
+
+
+@router.get("/referral-leaderboard")
+async def public_referral_leaderboard():
+    """Public leaderboard showing top 3 anonymized referrers for current cycle."""
+    cycle = get_current_contest_cycle()
+    top = await db.social_referral_claims.find(
+        {"contestCycleId": cycle["cycleId"], "status": "approved", "referredBuys": {"$gt": 0}},
+        {"_id": 0, "email": 1, "referredBuys": 1, "platform": 1}
+    ).sort("referredBuys", -1).limit(3).to_list(3)
+
+    leaderboard = []
+    for i, entry in enumerate(top):
+        email = entry.get("email", "")
+        if "@" in email:
+            user, domain = email.split("@", 1)
+            masked = user[0] + "*" * min(len(user) - 2, 5) + (user[-1] if len(user) > 1 else "") + "@" + domain
+        else:
+            masked = "***"
+        leaderboard.append({
+            "rank": i + 1,
+            "email": masked,
+            "buys": entry.get("referredBuys", 0),
+            "platform": entry.get("platform", ""),
+        })
+
+    return {"leaderboard": leaderboard, "cycle": cycle}
+
+
+# --- Price Match Count (public) ---
+
+@router.get("/price-match/count")
+async def get_price_match_count():
+    """Public endpoint for total successful price matches."""
+    count = await db.price_match_log.count_documents({"status": {"$in": ["matched", "manual_approved"]}})
+    return {"count": count}

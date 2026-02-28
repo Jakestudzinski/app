@@ -1,0 +1,363 @@
+from fastapi import APIRouter, HTTPException, Request, Depends
+from database import db
+from auth import verify_customer_token
+from models import OrderLookupRequest
+from helpers import FREE_SHIPPING_THRESHOLD, get_loyalty_settings, award_loyalty_points
+from email_service import send_order_confirmation, send_abandoned_cart_email
+from woocommerce_service import create_wc_order
+from referral_service import create_referral, track_referral_purchase, process_wc_webhook, send_referral_email
+from datetime import datetime, timezone
+import uuid
+import asyncio
+import os
+import logging
+
+logger = logging.getLogger(__name__)
+router = APIRouter()
+
+
+@router.post("/orders")
+async def create_order(request: dict):
+    try:
+        order_id = f"RPL-{uuid.uuid4().hex[:8].upper()}"
+        customer_email = request.get("customer", {}).get("email", "").lower().strip()
+
+        # SERVER-SIDE PRICE RESOLUTION: Always use the authoritative price from the DB
+        raw_items = request.get("items", [])
+        resolved_items = []
+        all_pricing = {p["productId"]: p async for p in db.product_pricing.find({}, {"_id": 0})}
+        corrected_subtotal = 0
+
+        for item in raw_items:
+            pid = item.get("productId", item.get("id", ""))
+            qty = item.get("quantity", 1)
+            is_bulk = item.get("isBulk", False)
+            bulk_qty = item.get("bulkQty", 10)
+
+            # Check for an active price match for this customer+product
+            price_match = None
+            if customer_email:
+                price_match = await db.customer_price_matches.find_one(
+                    {"email": customer_email, "productId": pid, "expiresAt": {"$gte": datetime.now(timezone.utc).isoformat()}},
+                    {"_id": 0}
+                )
+
+            # Determine the correct price (priority: price match > admin sale price > frontend price)
+            override = all_pricing.get(pid)
+            if price_match and price_match.get("matchedPrice"):
+                resolved_price = price_match["matchedPrice"]
+            elif override:
+                if is_bulk and override.get("bulkPrice") is not None:
+                    resolved_price = override["bulkPrice"] * (bulk_qty / 10)
+                elif not is_bulk and override.get("singlePrice") is not None:
+                    resolved_price = override["singlePrice"]
+                else:
+                    resolved_price = item.get("price", 0)
+            else:
+                resolved_price = item.get("price", 0)
+
+            resolved_item = {**item, "price": round(resolved_price, 2)}
+            resolved_items.append(resolved_item)
+            corrected_subtotal += round(resolved_price * qty, 2)
+
+        subtotal = round(corrected_subtotal, 2)
+
+        # Calculate promo discount against the server-resolved subtotal
+        discount = 0
+        promo_code = request.get("promoCode")
+        if promo_code:
+            promo = await db.promo_codes.find_one({"code": promo_code.upper(), "isActive": True}, {"_id": 0})
+            if promo:
+                if promo.get("expiresAt") and promo["expiresAt"] < datetime.now(timezone.utc).isoformat():
+                    pass
+                elif promo.get("maxUses", 0) > 0 and promo.get("usedCount", 0) >= promo["maxUses"]:
+                    pass
+                else:
+                    if subtotal >= promo.get("minOrder", 0):
+                        if promo["discountType"] == "percentage":
+                            discount = subtotal * (promo["discountValue"] / 100)
+                        else:
+                            discount = min(promo["discountValue"], subtotal)
+                        await db.promo_codes.update_one(
+                            {"code": promo_code.upper()},
+                            {"$inc": {"usedCount": 1}}
+                        )
+
+        shipping_cost = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15
+        total = subtotal + shipping_cost - discount
+
+        # Handle loyalty points redemption
+        loyalty_discount = 0
+        loyalty_points_used = request.get("loyaltyPointsUsed", 0)
+        if loyalty_points_used > 0 and customer_email:
+            customer = await db.customers.find_one({"email": customer_email}, {"_id": 0})
+            if customer and customer.get("loyaltyPoints", 0) >= loyalty_points_used:
+                config = await get_loyalty_settings()
+                if config.get("enabled", True):
+                    rate = config.get("redemptionRate", 100.0)
+                    loyalty_discount = round(loyalty_points_used / rate, 2)
+                    total = max(0, total - loyalty_discount)
+                    await db.customers.update_one(
+                        {"email": customer_email},
+                        {"$inc": {"loyaltyPoints": -loyalty_points_used}}
+                    )
+                    tx = {
+                        "id": str(uuid.uuid4()),
+                        "email": customer_email,
+                        "type": "redeem",
+                        "points": -loyalty_points_used,
+                        "orderId": order_id,
+                        "note": f"Redeemed on order {order_id}",
+                        "createdAt": datetime.now(timezone.utc).isoformat(),
+                    }
+                    await db.loyalty_transactions.insert_one(tx)
+
+        order_doc = {
+            "id": str(uuid.uuid4()),
+            "orderId": order_id,
+            "customer": request.get("customer"),
+            "shippingAddress": request.get("shippingAddress") or request.get("shipping") or {},
+            "items": resolved_items,
+            "subtotal": subtotal,
+            "shippingCost": 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15,
+            "discount": round(discount, 2),
+            "promoCode": promo_code.upper() if promo_code and discount > 0 else None,
+            "referralUsed": request.get("referralCode"),
+            "loyaltyPointsUsed": loyalty_points_used if loyalty_discount > 0 else 0,
+            "loyaltyDiscount": loyalty_discount,
+            "total": round(total, 2),
+            "status": "pending",
+            "paymentStatus": "unpaid",
+            "trackingNumber": None,
+            "carrier": None,
+            "notes": [],
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+        }
+        await db.orders.insert_one(order_doc)
+
+        # Track partner commission if promo code belongs to a partner
+        if promo_code:
+            partner = await db.partners.find_one({"promoCode": promo_code.upper(), "isActive": True}, {"_id": 0})
+            if partner:
+                commissionable_amount = round(total + loyalty_discount, 2)
+                commission_rate = partner.get("commissionRate", 0.20)
+                commission_earned = round(commissionable_amount * commission_rate, 2)
+                await db.partner_commissions.insert_one({
+                    "partnerId": partner["partnerId"],
+                    "orderId": order_id,
+                    "customerEmail": customer_email,
+                    "orderTotal": round(total, 2),
+                    "loyaltyPointsValue": loyalty_discount,
+                    "commissionableAmount": commissionable_amount,
+                    "commissionRate": commission_rate,
+                    "commissionEarned": commission_earned,
+                    "createdAt": datetime.now(timezone.utc).isoformat(),
+                })
+                await db.orders.update_one({"orderId": order_id}, {"$set": {"partnerId": partner["partnerId"], "partnerCommission": commission_earned}})
+
+        # Create WooCommerce order and get payment URL
+        wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
+        wc_db_config = wc_settings.get("config") if wc_settings else None
+        wc_result = await asyncio.get_event_loop().run_in_executor(None, create_wc_order, order_doc, wc_db_config)
+        payment_url = None
+        if wc_result:
+            payment_url = wc_result.get("payment_url")
+            wc_order_id = wc_result.get("wc_order_id")
+            await db.orders.update_one(
+                {"orderId": order_id},
+                {"$set": {"wcOrderId": wc_order_id, "paymentUrl": payment_url}}
+            )
+        else:
+            logger.error(f"WooCommerce order creation failed for {order_id} - total: {round(total, 2)}, discount: {round(discount, 2)}, loyaltyDiscount: {loyalty_discount}")
+            await db.orders.update_one(
+                {"orderId": order_id},
+                {"$set": {"wcError": "WooCommerce order creation failed"}}
+            )
+
+        # Track referral purchase if referral code was used
+        ref_code = request.get("referralCode")
+        if ref_code:
+            await track_referral_purchase(db, ref_code, customer_email, order_id)
+
+        # Generate referral link for this customer
+        referral = await create_referral(db, customer_email, order_id)
+        referral_code = referral.get("referralCode") if referral else None
+        if referral_code:
+            site_url = os.environ.get("REACT_APP_BACKEND_URL", "https://redpep.shop")
+            asyncio.get_event_loop().run_in_executor(None, send_referral_email, customer_email, referral_code, site_url)
+
+        # Award loyalty points
+        points_earned = 0
+        if customer_email:
+            points_earned = await award_loyalty_points(customer_email, order_id, total)
+
+        return {
+            "success": True,
+            "orderId": order_id,
+            "items": [{k: v for k, v in item.items() if k != "_id"} for item in resolved_items],
+            "subtotal": subtotal,
+            "discount": round(discount, 2),
+            "total": round(total, 2),
+            "referralCode": referral_code,
+            "paymentUrl": payment_url,
+            "pointsEarned": points_earned,
+            "message": "Order created successfully",
+        }
+    except Exception as e:
+        logger.error(f"Error creating order: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create order")
+
+
+@router.post("/orders/{order_id}/retry-payment")
+async def retry_payment(order_id: str):
+    """Retry WooCommerce order creation if initial attempt failed."""
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.get("paymentUrl"):
+        return {"success": True, "paymentUrl": order["paymentUrl"]}
+
+    wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
+    wc_db_config = wc_settings.get("config") if wc_settings else None
+    wc_result = await asyncio.get_event_loop().run_in_executor(None, create_wc_order, order, wc_db_config)
+    if wc_result:
+        payment_url = wc_result.get("payment_url")
+        wc_order_id = wc_result.get("wc_order_id")
+        await db.orders.update_one(
+            {"orderId": order_id},
+            {"$set": {"wcOrderId": wc_order_id, "paymentUrl": payment_url}, "$unset": {"wcError": ""}}
+        )
+        return {"success": True, "paymentUrl": payment_url}
+    raise HTTPException(status_code=502, detail="Could not connect to payment processor. Please try again or contact support.")
+
+
+@router.get("/orders/{order_id}")
+async def get_order(order_id: str):
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return order
+
+
+@router.post("/orders/lookup")
+async def lookup_order(body: OrderLookupRequest):
+    order = await db.orders.find_one(
+        {"orderId": body.orderId.upper(), "customer.email": body.email.lower()},
+        {"_id": 0}
+    )
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found. Please check your order ID and email.")
+    return {
+        "orderId": order["orderId"],
+        "status": order["status"],
+        "paymentStatus": order["paymentStatus"],
+        "trackingNumber": order.get("trackingNumber"),
+        "carrier": order.get("carrier"),
+        "items": [{"name": i["name"], "dosage": i.get("dosage"), "quantity": i.get("quantity", 1)} for i in order.get("items", [])],
+        "total": order["total"],
+        "createdAt": order["createdAt"],
+    }
+
+
+@router.post("/promo-codes/validate")
+async def validate_promo_code(body: dict):
+    code = body.get("code", "").upper()
+    subtotal = body.get("subtotal", 0)
+
+    promo = await db.promo_codes.find_one({"code": code, "isActive": True}, {"_id": 0})
+    if not promo:
+        raise HTTPException(status_code=404, detail="Invalid promo code")
+
+    if promo.get("expiresAt") and promo["expiresAt"] < datetime.now(timezone.utc).isoformat():
+        raise HTTPException(status_code=400, detail="Promo code has expired")
+
+    if promo.get("maxUses", 0) > 0 and promo.get("usedCount", 0) >= promo["maxUses"]:
+        raise HTTPException(status_code=400, detail="Promo code usage limit reached")
+
+    if subtotal < promo.get("minOrder", 0):
+        raise HTTPException(status_code=400, detail=f"Minimum order ${promo['minOrder']:.2f} required")
+
+    if promo["discountType"] == "percentage":
+        discount = subtotal * (promo["discountValue"] / 100)
+        label = f"{promo['discountValue']}% off"
+    else:
+        discount = min(promo["discountValue"], subtotal)
+        label = f"${promo['discountValue']:.2f} off"
+
+    return {"valid": True, "discount": round(discount, 2), "label": label, "code": code}
+
+
+# --- WooCommerce Webhook ---
+
+@router.post("/webhooks/woocommerce")
+async def wc_webhook(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        return {"success": True}
+    if not body or not isinstance(body, dict):
+        return {"success": True}
+    await process_wc_webhook(db, body)
+
+    # Send confirmation email now that payment is processed
+    billing = body.get("billing", {})
+    email = billing.get("email", "").lower()
+    wc_status = body.get("status", "")
+    if email and wc_status in ("processing", "completed", "on-hold"):
+        order = await db.orders.find_one({"customer.email": email, "paymentStatus": {"$in": ["unpaid", "pending"]}}, {"_id": 0})
+        if not order:
+            wc_id = str(body.get("id", ""))
+            order = await db.orders.find_one({"wcOrderId": wc_id}, {"_id": 0})
+        if order:
+            await db.orders.update_one(
+                {"orderId": order["orderId"]},
+                {"$set": {"paymentStatus": "paid"}}
+            )
+            loop = asyncio.get_event_loop()
+            loop.run_in_executor(None, send_order_confirmation, order)
+
+    return {"success": True}
+
+
+# --- Abandoned Cart ---
+
+@router.post("/cart/abandon")
+async def save_abandoned_cart(body: dict):
+    email = body.get("email", "").lower().strip()
+    items = body.get("items", [])
+    if not email or not items:
+        raise HTTPException(status_code=400, detail="Email and items required")
+
+    doc = {
+        "email": email,
+        "items": items,
+        "subtotal": body.get("subtotal", 0),
+        "status": "abandoned",
+        "reminderSent": False,
+        "reminderCount": 0,
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    existing = await db.abandoned_carts.find_one({"email": email, "status": "abandoned"})
+    if existing:
+        await db.abandoned_carts.update_one(
+            {"email": email, "status": "abandoned"},
+            {"$set": {"items": items, "subtotal": doc["subtotal"], "updatedAt": doc["updatedAt"]}}
+        )
+    else:
+        doc["id"] = str(uuid.uuid4())
+        doc["createdAt"] = doc["updatedAt"]
+        await db.abandoned_carts.insert_one(doc)
+
+    return {"success": True}
+
+
+@router.post("/cart/convert")
+async def convert_abandoned_cart(body: dict):
+    email = body.get("email", "").lower().strip()
+    if not email:
+        return {"success": True}
+    await db.abandoned_carts.update_many(
+        {"email": email, "status": "abandoned"},
+        {"$set": {"status": "converted", "convertedAt": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"success": True}

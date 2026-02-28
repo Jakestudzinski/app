@@ -130,6 +130,29 @@ export const CartProvider = ({ children }) => {
     setItems([]);
   };
 
+  // Sync cart prices with live pricing whenever pricing data updates
+  useEffect(() => {
+    if (!isLoaded || Object.keys(livePricing).length === 0) return;
+    setItems(prev => {
+      let changed = false;
+      const updated = prev.map(item => {
+        // Don't override price-matched items (those have a specific negotiated price)
+        if (item.priceMatched) return item;
+        const lp = livePricing[item.id];
+        if (!lp) return item;
+        const newPrice = item.isBulk
+          ? (lp.bulkPrice != null ? lp.bulkPrice * (item.bulkQty / 10) : item.price)
+          : (lp.singlePrice != null ? lp.singlePrice : item.price);
+        if (newPrice !== item.price) {
+          changed = true;
+          return { ...item, price: newPrice };
+        }
+        return item;
+      });
+      return changed ? updated : prev;
+    });
+  }, [livePricing, isLoaded]);
+
   const getSubtotal = () => {
     return items.reduce((total, item) => total + (item.price * item.quantity), 0);
   };

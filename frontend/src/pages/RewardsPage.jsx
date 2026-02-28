@@ -1,13 +1,16 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Crown, Gift, Star, Users, Zap, Trophy, ArrowRight, Check, Mail, ShoppingCart, TrendingUp, Shield } from 'lucide-react';
 import { Button } from '../components/ui/button';
 
-const tiers = [
-  { name: 'Bronze', min: 0, multiplier: '1x', color: '#CD7F32', perks: ['Earn 1 point per $1 spent', 'Access to member-only promos'] },
-  { name: 'Silver', min: 500, multiplier: '1.25x', color: '#C0C0C0', perks: ['1.25x point multiplier on all purchases', 'All Bronze perks'] },
-  { name: 'Gold', min: '2,000', multiplier: '1.5x', color: '#FFD700', perks: ['1.5x point multiplier on all purchases', 'Price Match Guarantee access', 'Priority customer support', 'All Silver perks'] },
-  { name: 'Platinum', min: '5,000', multiplier: '2x', color: '#E5E4E2', perks: ['2x point multiplier on all purchases', 'Price Match Guarantee access', 'Expedited packaging', 'Exclusive Platinum-only offers', 'All Gold perks'] },
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+
+const DEFAULT_TIERS = [
+  { name: 'Bronze', minPoints: 0, multiplier: 1.0, color: '#CD7F32', perks: ['Earn 1 point per $1 spent', 'Access to member-only promos'] },
+  { name: 'Silver', minPoints: 500, multiplier: 1.25, color: '#C0C0C0', perks: ['1.25x point multiplier on all purchases', 'All Bronze perks'] },
+  { name: 'Gold', minPoints: 2000, multiplier: 1.5, color: '#FFD700', perks: ['1.5x point multiplier on all purchases', 'Price Match Guarantee access', 'Priority customer support', 'All Silver perks'] },
+  { name: 'Platinum', minPoints: 5000, multiplier: 2.0, color: '#E5E4E2', perks: ['2x point multiplier on all purchases', 'Price Match Guarantee access', 'Expedited packaging', 'Exclusive Platinum-only offers', 'All Gold perks'] },
 ];
 
 const Section = ({ icon: Icon, iconColor, title, children, delay = 0 }) => (

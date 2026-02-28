@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const CartContext = createContext(null);
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 export const useCart = () => {
   const context = useContext(CartContext);
@@ -17,6 +18,22 @@ export const CartProvider = ({ children }) => {
   const [items, setItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [livePricing, setLivePricing] = useState({});
+
+  // Fetch live pricing from API
+  const fetchPricing = useCallback(async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/pricing`);
+      if (res.ok) {
+        const data = await res.json();
+        const map = {};
+        (data.pricing || []).forEach(p => { map[p.productId] = p; });
+        setLivePricing(map);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => { fetchPricing(); }, [fetchPricing]);
 
   // Load cart from localStorage on mount
   useEffect(() => {

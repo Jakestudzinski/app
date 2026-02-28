@@ -233,41 +233,64 @@ export default function AdminLoyaltyPage() {
           {showTiers && (
             <div className="space-y-3" data-testid="tier-settings">
               {(settings.tiers || DEFAULT_TIERS).map((tier, i) => (
-                <div key={i} className="flex items-center gap-3 bg-[#1C1C1E] p-3">
-                  <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: tier.color }} />
-                  <Input
-                    value={tier.name}
-                    onChange={e => updateTier(i, 'name', e.target.value)}
-                    className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-28"
-                    placeholder="Name"
-                  />
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs text-[#52525B]">Min:</span>
+                <div key={i} className="bg-[#1C1C1E] p-3 space-y-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: tier.color }} />
                     <Input
-                      type="number"
-                      value={tier.minPoints}
-                      onChange={e => updateTier(i, 'minPoints', parseInt(e.target.value) || 0)}
-                      className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-20"
+                      value={tier.name}
+                      onChange={e => updateTier(i, 'name', e.target.value)}
+                      className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-28"
+                      placeholder="Name"
                     />
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs text-[#52525B]">Min:</span>
+                      <Input
+                        type="number"
+                        value={tier.minPoints}
+                        onChange={e => updateTier(i, 'minPoints', parseInt(e.target.value) || 0)}
+                        className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-20"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs text-[#52525B]">Multiplier:</span>
+                      <Input
+                        type="number"
+                        step="0.05"
+                        value={tier.multiplier}
+                        onChange={e => updateTier(i, 'multiplier', parseFloat(e.target.value) || 1)}
+                        className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-20"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs text-[#52525B]">Color:</span>
+                      <input
+                        type="color"
+                        value={tier.color}
+                        onChange={e => updateTier(i, 'color', e.target.value)}
+                        className="w-8 h-8 bg-transparent border-none cursor-pointer"
+                      />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs text-[#52525B]">Multiplier:</span>
-                    <Input
-                      type="number"
-                      step="0.05"
-                      value={tier.multiplier}
-                      onChange={e => updateTier(i, 'multiplier', parseFloat(e.target.value) || 1)}
-                      className="bg-[#0A0A0A] border-white/10 h-8 rounded-none text-white text-sm w-20"
-                    />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs text-[#52525B]">Color:</span>
-                    <input
-                      type="color"
-                      value={tier.color}
-                      onChange={e => updateTier(i, 'color', e.target.value)}
-                      className="w-8 h-8 bg-transparent border-none cursor-pointer"
-                    />
+                  <div className="pl-6">
+                    <span className="text-[10px] text-[#52525B] uppercase tracking-wider">Perks (shown on Rewards page)</span>
+                    <div className="space-y-1 mt-1">
+                      {(tier.perks || []).map((perk, pi) => (
+                        <div key={pi} className="flex items-center gap-2">
+                          <Input
+                            value={perk}
+                            onChange={e => updatePerk(i, pi, e.target.value)}
+                            className="bg-[#0A0A0A] border-white/10 h-7 rounded-none text-white text-xs flex-1"
+                            placeholder="Perk description"
+                          />
+                          <button onClick={() => removePerk(i, pi)} className="text-[#FF3B30] hover:text-white text-xs px-1">
+                            <Minus className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                      <button onClick={() => addPerk(i)} className="flex items-center gap-1 text-[10px] text-[#34C759] hover:text-white mt-1">
+                        <Plus className="w-3 h-3" /> Add perk
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}

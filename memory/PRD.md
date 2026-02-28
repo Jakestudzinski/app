@@ -63,6 +63,8 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - [x] Floor price split into single/bulk with conditional bulk field (Feb 28 2026)
 - [x] Bulk price match checkbox on PriceMatchTool (Feb 28 2026)
 - [x] WooCommerce payment amount fix: free shipping, loyalty discount, sale prices, promo+fee overlap (Feb 28 2026)
+- [x] URL security scanner for price match submissions: SSL check, phishing detection, malware patterns, suspicious TLD/IP detection (Feb 28 2026)
+- [x] "High Risk URL" admin action with security-themed rejection email (Feb 28 2026)
 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement

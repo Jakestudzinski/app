@@ -17,6 +17,8 @@ const PriceMatchTool = ({ product, customerTier, token, onPriceMatched, totalMat
 
   const isEligible = customerTier && ['Gold', 'Platinum'].includes(customerTier.name);
 
+  const hasBulk = product.bulkPrice && product.purchaseType !== 'single-only';
+
   const handleCheck = async () => {
     if (!url.trim()) return;
     setLoading(true);
@@ -31,7 +33,7 @@ const PriceMatchTool = ({ product, customerTier, token, onPriceMatched, totalMat
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ url: url.trim(), productId: product.id }),
+        body: JSON.stringify({ url: url.trim(), productId: product.id, isBulk }),
       });
 
       if (!res.ok) {

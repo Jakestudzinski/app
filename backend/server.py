@@ -2346,6 +2346,7 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
         "competitorPrice": competitor_price,
         "matchedPrice": matched_price,
         "originalPrice": our_price,
+        "isBulk": is_bulk,
         "status": "matched",
         "ip_address": client_ip,
         "createdAt": datetime.now(timezone.utc).isoformat(),
@@ -2353,13 +2354,14 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
 
     # Store active price match for this customer
     await db.customer_price_matches.update_one(
-        {"email": email, "productId": product_id},
+        {"email": email, "productId": product_id, "isBulk": is_bulk},
         {"$set": {
             "matchId": match_id,
             "matchedPrice": matched_price,
             "competitorPrice": competitor_price,
             "competitorUrl": url,
             "originalPrice": our_price,
+            "isBulk": is_bulk,
             "ip_address": client_ip,
             "createdAt": datetime.now(timezone.utc).isoformat(),
             "expiresAt": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),

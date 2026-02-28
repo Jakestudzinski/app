@@ -243,7 +243,16 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
                 )}
               </div>
               <div className="text-right">
-                {onSale && ((purchaseMode === 'single' && !isBulkOnly && singleDown) || ((isBulkOnly || purchaseMode === 'bulk') && bulkDown)) ? (
+                {/* Price Match active */}
+                {activeMatch?.matchedPrice && purchaseMode === 'single' && !isBulkOnly ? (
+                  <div data-testid="price-match-price-display">
+                    <p className="text-sm text-[#52525B] line-through">${getDisplayPrice()}</p>
+                    <p className="text-3xl font-bold text-[#FFD700]">${activeMatch.matchedPrice.toFixed(2)}</p>
+                    <span className="text-[10px] font-bold text-[#FFD700] bg-[#FFD700]/20 px-1.5 py-0.5">
+                      PRICE MATCHED
+                    </span>
+                  </div>
+                ) : onSale && ((purchaseMode === 'single' && !isBulkOnly && singleDown) || ((isBulkOnly || purchaseMode === 'bulk') && bulkDown)) ? (
                   <div>
                     <p className="text-sm text-[#52525B] line-through">${getOriginalPrice()}</p>
                     <p className="text-3xl font-bold text-[#FF3B30]">${getDisplayPrice()}</p>

@@ -199,6 +199,19 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
           )}
         </div>
 
+        {/* Trial Data Button */}
+        <a
+          href={priceOverride?.trialDataUrl || `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(product.name + ' peptide')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-1.5 w-full mt-2 py-1.5 text-[10px] font-semibold text-[#A1A1AA] hover:text-[#FF3B30] bg-[#1C1C1E] border border-white/5 hover:border-[#FF3B30]/30 transition-all"
+          data-testid={`trial-data-${product.id}`}
+        >
+          <BookOpen className="w-3 h-3" />
+          View Trial Data
+          <ExternalLink className="w-2.5 h-2.5" />
+        </a>
+
         {/* COA indicator */}
         <div className="mt-4 pt-4 border-t border-white/5 flex items-center gap-2 text-xs text-[#A1A1AA]">
           <FileCheck className="w-4 h-4 text-[#34C759]" />

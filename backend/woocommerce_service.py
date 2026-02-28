@@ -79,6 +79,7 @@ def create_wc_order(order_doc, db_wc_config=None):
             line_items.append({
                 "product_id": product_id,
                 "quantity": qty,
+                "subtotal": str(item_total),
                 "total": str(item_total),
             })
         else:

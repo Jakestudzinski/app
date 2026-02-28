@@ -111,13 +111,14 @@ export default function AdminPriceMatchPage() {
         <>
           {/* Filter */}
           <div className="flex gap-2 mb-4">
-            {['pending', 'approved', 'denied', 'below_threshold', 'all'].map(f => (
+            {['pending', 'high_risk', 'approved', 'denied', 'below_threshold', 'all'].map(f => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`text-[10px] font-bold uppercase px-3 py-1 ${filter === f ? 'bg-white/10 text-white' : 'text-[#52525B] hover:text-white'}`}
+                className={`text-[10px] font-bold uppercase px-3 py-1 ${filter === f ? (f === 'high_risk' ? 'bg-[#FF3B30]/20 text-[#FF3B30]' : 'bg-white/10 text-white') : (f === 'high_risk' && highRiskCount > 0 ? 'text-[#FF3B30] animate-pulse' : 'text-[#52525B] hover:text-white')}`}
+                data-testid={`filter-${f}`}
               >
-                {f === 'below_threshold' ? 'Below Min' : f}
+                {f === 'below_threshold' ? 'Below Min' : f === 'high_risk' ? `High Risk${highRiskCount > 0 ? ` (${highRiskCount})` : ''}` : f}
               </button>
             ))}
           </div>

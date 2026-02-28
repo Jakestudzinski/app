@@ -2273,13 +2273,13 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
     competitor_price, error = await loop.run_in_executor(None, _scrape_competitor_price, url)
 
     if error or competitor_price is None:
-        # Log the failed attempt
         await db.price_match_log.insert_one({
             "email": email,
             "productId": product_id,
             "competitorUrl": url,
             "status": "verification_failed",
             "error": error or "Could not verify price",
+            "ip_address": client_ip,
             "createdAt": datetime.now(timezone.utc).isoformat(),
         })
         return {

@@ -15,6 +15,7 @@ import { ProductDetailModal } from '../components/ProductDetailModal';
 import { getAllProducts } from '../data/products';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import ProductImage from '../components/ProductImage';
+import PriceMatchBanner from '../components/PriceMatchBanner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const staticProducts = getAllProducts();

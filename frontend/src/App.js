@@ -20,6 +20,7 @@ import { COAPage } from "./pages/COAPage";
 import { AboutPage } from "./pages/AboutPage";
 import { ContactPage } from "./pages/ContactPage";
 import { TermsPage } from "./pages/TermsPage";
+import { PrivacyPage } from "./pages/PrivacyPage";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { OrderTrackingPage } from "./pages/OrderTrackingPage";
@@ -40,6 +41,7 @@ import AdminReferralsPage from "./pages/admin/AdminReferralsPage";
 import AdminReviewsPage from "./pages/admin/AdminReviewsPage";
 import AdminInventoryPage from "./pages/admin/AdminInventoryPage";
 import AdminLoyaltyPage from "./pages/admin/AdminLoyaltyPage";
+import AdminProductsPage from "./pages/admin/AdminProductsPage";
 
 function AdminGuard() {
   const { isAuthenticated, loading } = useAdminAuth();
@@ -118,6 +120,7 @@ function App() {
             <Route path="referrals" element={<AdminReferralsPage />} />
             <Route path="reviews" element={<AdminReviewsPage />} />
             <Route path="inventory" element={<AdminInventoryPage />} />
+            <Route path="products" element={<AdminProductsPage />} />
             <Route path="loyalty" element={<AdminLoyaltyPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
           </Route>
@@ -131,6 +134,7 @@ function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/track-order" element={<OrderTrackingPage />} />

@@ -2475,6 +2475,7 @@ async def price_match_manual_request(body: dict, request: Request, email: str = 
         "productId": product_id,
         "competitorUrl": url,
         "claimedPrice": float(claimed_price),
+        "isBulk": is_bulk,
         "status": "pending",
         "adminResponse": None,
         "ip_address": client_ip,

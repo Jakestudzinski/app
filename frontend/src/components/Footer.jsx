@@ -86,7 +86,7 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="text-sm text-[#A1A1AA] hover:text-[#FF3B30] transition-colors flex items-center gap-2">
+                <Link to="/privacy" className="text-sm text-[#A1A1AA] hover:text-[#FF3B30] transition-colors flex items-center gap-2">
                   <Shield className="w-4 h-4" />
                   Privacy Policy
                 </Link>

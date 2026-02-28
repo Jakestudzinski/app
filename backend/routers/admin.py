@@ -8,7 +8,7 @@ from models import (
 )
 from helpers import (
     get_loyalty_settings, get_customer_tier, get_current_contest_cycle,
-    DEFAULT_TIERS,
+    get_pay_period, DEFAULT_TIERS,
 )
 from email_service import (
     send_order_confirmation, send_tracking_email, send_blast_email,

@@ -185,6 +185,19 @@ const PartnerDashboardContent = () => {
               <StatCard label="Conversion Rate" value={s.totalClicks > 0 ? `${((s.totalOrders / s.totalClicks) * 100).toFixed(1)}%` : '0%'} sub="clicks to orders" icon={Eye} color="#AF52DE" />
             </div>
 
+            {/* Pay Period Schedule */}
+            <div className="bg-[#111] border border-white/5 p-3 flex items-center gap-4">
+              <Calendar className="w-4 h-4 text-[#FFD700] flex-shrink-0" />
+              <div className="flex items-center gap-4 text-[10px]">
+                <span className="text-[#52525B] uppercase tracking-wider font-bold">Pay Periods:</span>
+                <span className="text-[#A1A1AA]">1st — 15th</span>
+                <span className="text-[#52525B]">|</span>
+                <span className="text-[#A1A1AA]">16th — End of Month</span>
+                <span className="text-[#52525B]">|</span>
+                <span className="text-white font-bold">Current: {s.payPeriod.label}</span>
+              </div>
+            </div>
+
             {/* Period Breakdowns */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Today */}

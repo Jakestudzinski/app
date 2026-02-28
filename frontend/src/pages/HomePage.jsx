@@ -220,6 +220,9 @@ export const HomePage = () => {
         </div>
       </section>
 
+      {/* Price Match Guarantee Banner */}
+      <PriceMatchBanner variant="home" />
+
       {/* Customer Reviews */}
       <ReviewsCarousel />
 

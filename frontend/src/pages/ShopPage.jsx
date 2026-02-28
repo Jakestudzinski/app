@@ -203,6 +203,9 @@ export const ShopPage = () => {
           </div>
         </motion.div>
 
+        {/* Price Match Banner */}
+        <PriceMatchBanner variant="shop" />
+
         {/* Filters bar */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

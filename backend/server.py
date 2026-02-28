@@ -2376,6 +2376,7 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
         "matchedPrice": matched_price,
         "originalPrice": our_price,
         "savings": round(our_price - matched_price, 2),
+        "isBulk": is_bulk,
     }
 
 

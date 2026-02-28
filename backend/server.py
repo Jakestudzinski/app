@@ -2813,6 +2813,7 @@ async def admin_respond_price_match(request_id: str, body: dict, username: str =
         "approved": f"Price Match Approved: {product_name} - Red Pepper Labs",
         "denied": f"Price Match Update: {product_name} - Red Pepper Labs",
         "below_threshold": f"Price Match Update: {product_name} - Red Pepper Labs",
+        "high_risk_url": f"Price Match Request: Security Notice - Red Pepper Labs",
     }
     price_info = ""
     if action == "approved" and update.get("matchedPrice"):

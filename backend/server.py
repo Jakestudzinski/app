@@ -2296,6 +2296,7 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
             "competitorPrice": competitor_price,
             "floorPrice": floor_price,
             "status": "below_floor",
+            "ip_address": client_ip,
             "createdAt": datetime.now(timezone.utc).isoformat(),
         })
         return {

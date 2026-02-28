@@ -56,6 +56,10 @@ Build a professional and trustworthy peptide research supply website named "Red 
 - [x] Rewards page (/rewards) - comprehensive loyalty program overview
 - [x] Route for /rewards added to App.js (was missing, fixed Feb 28 2026)
 - [x] "Rewards" link added to header navigation (Feb 28 2026)
+- [x] Revenue dashboard only counts paid orders (Feb 28 2026)
+- [x] Homepage COA card text cleaned up (Feb 28 2026)
+- [x] Rewards page tiers fetched dynamically from API — admin tier/perk changes reflect on Rewards page (Feb 28 2026)
+- [x] Admin loyalty tier config now includes editable perks per tier (Feb 28 2026)
 
 ## Upcoming Tasks (P1)
 - [ ] Blog/Research Section for SEO & engagement

@@ -6,6 +6,7 @@ import { Input } from './ui/input';
 const PriceMatchTool = ({ product, customerTier, token, onPriceMatched, totalMatches = 0 }) => {
   const [url, setUrl] = useState('');
   const [claimedPrice, setClaimedPrice] = useState('');
+  const [isBulk, setIsBulk] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);

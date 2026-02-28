@@ -2234,6 +2234,7 @@ async def price_match_check(body: dict, request: Request, email: str = Depends(v
     """Check a competitor URL and return the matched price. Gold & Platinum only. 1 per week."""
     url = body.get("url", "").strip()
     product_id = body.get("productId", "")
+    is_bulk = body.get("isBulk", False)
 
     if not url or not product_id:
         raise HTTPException(status_code=400, detail="URL and product ID required")

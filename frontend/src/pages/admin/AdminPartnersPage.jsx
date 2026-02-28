@@ -144,9 +144,20 @@ export default function AdminPartnersPage() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <div className="text-right mr-4">
+                <div className="text-right mr-2">
                   <p className="text-xs text-[#34C759] font-bold">${p.totalCommission.toFixed(2)}</p>
                   <p className="text-[10px] text-[#52525B]">{p.totalOrders} orders</p>
+                </div>
+                <div className="text-right mr-2">
+                  <div className="flex items-center gap-1 justify-end">
+                    <MousePointerClick className="w-3 h-3 text-[#FF6B35]" />
+                    <p className="text-[10px] text-[#FF6B35] font-bold">{p.periodClicks || 0}</p>
+                  </div>
+                  <div className="flex items-center gap-1 justify-end">
+                    <TrendingUp className="w-3 h-3 text-[#AF52DE]" />
+                    <p className="text-[10px] text-[#AF52DE] font-bold">{p.periodConversion || 0}%</p>
+                  </div>
+                  <p className="text-[8px] text-[#52525B]">period clicks/conv</p>
                 </div>
                 {editId === p.partnerId ? (
                   <div className="flex items-center gap-1">

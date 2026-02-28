@@ -696,7 +696,7 @@ async def create_order(request: dict):
             "orderId": order_id,
             "customer": request.get("customer"),
             "shippingAddress": request.get("shippingAddress") or request.get("shipping") or {},
-            "items": request.get("items"),
+            "items": resolved_items,
             "subtotal": subtotal,
             "shippingCost": 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15,
             "discount": round(discount, 2),

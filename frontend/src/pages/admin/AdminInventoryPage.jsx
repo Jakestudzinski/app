@@ -30,10 +30,11 @@ export default function AdminInventoryPage() {
 
   const fetchData = async () => {
     setLoading(true);
-    const [stockRes, pricingRes, projRes] = await Promise.all([
+    const [stockRes, pricingRes, projRes, floorRes] = await Promise.all([
       fetch(`${API}/api/admin/stock`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/pricing`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/inventory/projections`, { headers }).then(r => r.json()),
+      fetch(`${API}/api/admin/price-match/floors`, { headers }).then(r => r.json()),
     ]);
     setStock(stockRes.stock || {});
     setLowStockMap(stockRes.lowStock || {});
@@ -41,6 +42,7 @@ export default function AdminInventoryPage() {
     setRestockDates(stockRes.restockDates || {});
     setPricing(pricingRes.pricing || {});
     setProjections(projRes.projections || {});
+    setFloorPrices(floorRes.floors || {});
     setLoading(false);
   };
 

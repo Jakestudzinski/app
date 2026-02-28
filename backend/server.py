@@ -382,7 +382,122 @@ async def admin_toggle_stock(product_id: str, body: dict, username: str = Depend
     return {"success": True, "productId": product_id, "inStock": in_stock, "lowStock": low_stock}
 
 
-@api_router.post("/newsletter/subscribe", response_model=NewsletterResponse)
+@api_router.get("/admin/inventory/projections")
+async def admin_inventory_projections(username: str = Depends(verify_token)):
+    """Calculate projected days of supply for each product based on recent sales."""
+    now = datetime.now(timezone.utc)
+    thirty_days_ago = (now - timedelta(days=30)).isoformat()
+
+    # Get all orders from last 30 days
+    orders = await db.orders.find(
+        {"createdAt": {"$gte": thirty_days_ago}},
+        {"_id": 0, "items": 1, "createdAt": 1}
+    ).to_list(1000)
+
+    # Count units sold per product
+    sales = {}
+    for order in orders:
+        for item in (order.get("items") or []):
+            pid = item.get("id") or item.get("productId", "")
+            qty = item.get("quantity", 1)
+            if item.get("isBulk"):
+                qty = item.get("bulkQuantity", qty)
+            sales[pid] = sales.get(pid, 0) + qty
+
+    # Get current stock quantities
+    stock_items = await db.product_stock.find({}, {"_id": 0}).to_list(200)
+    stock_map = {item["productId"]: item for item in stock_items}
+
+    projections = {}
+    for pid, item in stock_map.items():
+        qty = item.get("quantity", 0)
+        sold_30d = sales.get(pid, 0)
+        avg_daily = sold_30d / 30 if sold_30d > 0 else 0
+        days_supply = round(qty / avg_daily, 1) if avg_daily > 0 else None
+        projections[pid] = {
+            "quantity": qty,
+            "sold30d": sold_30d,
+            "avgDaily": round(avg_daily, 2),
+            "daysOfSupply": days_supply,
+            "needsReorder": days_supply is not None and days_supply < 14,
+        }
+
+    return {"projections": projections}
+
+
+@api_router.post("/admin/inventory/{product_id}")
+async def admin_update_inventory(product_id: str, body: dict, username: str = Depends(verify_token)):
+    """Update inventory quantity for a product."""
+    quantity = body.get("quantity", 0)
+    await db.product_stock.update_one(
+        {"productId": product_id},
+        {"$set": {"quantity": quantity, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True, "productId": product_id, "quantity": quantity}
+
+
+# --- Custom Products CRUD ---
+
+@api_router.get("/admin/products")
+async def admin_get_products(username: str = Depends(verify_token)):
+    products = await db.custom_products.find({}, {"_id": 0}).to_list(200)
+    return {"products": products}
+
+
+@api_router.post("/admin/products")
+async def admin_create_product(body: dict, username: str = Depends(verify_token)):
+    product_id = body.get("id") or f"custom-{uuid.uuid4().hex[:8]}"
+    product = {
+        "id": product_id,
+        "name": body.get("name", ""),
+        "dosage": body.get("dosage", ""),
+        "category": body.get("category", "Peptide"),
+        "singlePrice": body.get("singlePrice"),
+        "bulkPrice": body.get("bulkPrice"),
+        "bulkQty": body.get("bulkQty", 10),
+        "description": body.get("description", ""),
+        "form": body.get("form", "Lyophilized"),
+        "imageUrl": body.get("imageUrl", ""),
+        "purchaseType": body.get("purchaseType", "individual"),
+        "woocommerceSlug": body.get("woocommerceSlug"),
+        "trialDataUrl": body.get("trialDataUrl"),
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "createdBy": username,
+        "isCustom": True,
+    }
+    await db.custom_products.insert_one(product)
+    return {"success": True, "product": {k: v for k, v in product.items() if k != "_id"}}
+
+
+@api_router.put("/admin/products/{product_id}")
+async def admin_update_product(product_id: str, body: dict, username: str = Depends(verify_token)):
+    body.pop("_id", None)
+    body.pop("id", None)
+    body["updatedAt"] = datetime.now(timezone.utc).isoformat()
+    body["updatedBy"] = username
+    result = await db.custom_products.update_one(
+        {"id": product_id},
+        {"$set": body},
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"success": True, "productId": product_id}
+
+
+@api_router.delete("/admin/products/{product_id}")
+async def admin_delete_product(product_id: str, username: str = Depends(verify_token)):
+    result = await db.custom_products.delete_one({"id": product_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"success": True, "productId": product_id}
+
+
+@api_router.get("/products/custom")
+async def get_custom_products():
+    """Public endpoint to get custom products added by admin."""
+    products = await db.custom_products.find({}, {"_id": 0}).to_list(200)
+    return {"products": products}
 async def subscribe_newsletter(request: NewsletterSubscribeRequest):
     email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
     if not re.match(email_pattern, request.email):

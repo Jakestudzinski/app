@@ -2,13 +2,14 @@ import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { Users, Plus, Trash2, Edit2, DollarSign, Check, X, Eye, CreditCard, ChevronDown, ChevronUp } from 'lucide-react';
+import { Users, Plus, Trash2, Edit2, DollarSign, Check, X, Eye, CreditCard, ChevronDown, ChevronUp, MousePointerClick, TrendingUp } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
 export default function AdminPartnersPage() {
   const { token } = useAdminAuth();
   const [partners, setPartners] = useState([]);
+  const [payPeriod, setPayPeriod] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -20,7 +21,10 @@ export default function AdminPartnersPage() {
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   const loadPartners = () => {
-    fetch(`${API}/api/admin/partners`, { headers }).then(r => r.json()).then(d => setPartners(d.partners || [])).catch(() => {});
+    fetch(`${API}/api/admin/partners`, { headers }).then(r => r.json()).then(d => {
+      setPartners(d.partners || []);
+      setPayPeriod(d.currentPayPeriod || null);
+    }).catch(() => {});
   };
 
   useEffect(() => { loadPartners(); }, []);

@@ -724,6 +724,30 @@ async def create_order(request: dict):
         raise HTTPException(status_code=500, detail="Failed to create order")
 
 
+@api_router.post("/orders/{order_id}/retry-payment")
+async def retry_payment(order_id: str):
+    """Retry WooCommerce order creation if initial attempt failed."""
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.get("paymentUrl"):
+        return {"success": True, "paymentUrl": order["paymentUrl"]}
+
+    wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
+    wc_db_config = wc_settings.get("config") if wc_settings else None
+    wc_result = await asyncio.get_event_loop().run_in_executor(None, create_wc_order, order, wc_db_config)
+    if wc_result:
+        payment_url = wc_result.get("payment_url")
+        wc_order_id = wc_result.get("wc_order_id")
+        await db.orders.update_one(
+            {"orderId": order_id},
+            {"$set": {"wcOrderId": wc_order_id, "paymentUrl": payment_url}, "$unset": {"wcError": ""}}
+        )
+        return {"success": True, "paymentUrl": payment_url}
+    raise HTTPException(status_code=502, detail="Could not connect to payment processor. Please try again or contact support.")
+
+
+
 @api_router.get("/orders/{order_id}")
 async def get_order(order_id: str):
     order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})

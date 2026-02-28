@@ -15,6 +15,7 @@ import { Button } from '../components/ui/button';
 import { ProductCard } from '../components/ProductCard';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { NewsletterSignup } from '../components/NewsletterSignup';
+import PriceMatchBanner from '../components/PriceMatchBanner';
 import { ReviewsCarousel } from '../components/ReviewsCarousel';
 import { ReferralLeaderboard } from '../components/ReferralLeaderboard';
 import { WelcomeBackBanner } from '../components/WelcomeBackBanner';

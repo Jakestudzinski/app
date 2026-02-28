@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FlaskConical, FileCheck, Beaker, ShoppingCart, Check, Clock } from 'lucide-react';
+import { FlaskConical, FileCheck, Beaker, ShoppingCart, Check, Clock, BookOpen, ExternalLink } from 'lucide-react';
 import { Button } from './ui/button';
 import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';

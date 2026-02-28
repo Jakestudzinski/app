@@ -615,6 +615,7 @@ async def create_order(request: dict):
                         )
 
         subtotal = request.get("subtotal", 0)
+        customer_email = request.get("customer", {}).get("email", "").lower().strip()
 
         # SERVER-SIDE PRICE RESOLUTION: Always use the authoritative price from the DB
         # This ensures sale prices, price-matched prices, and base prices are always correct

@@ -45,6 +45,7 @@ import AdminLoyaltyPage from "./pages/admin/AdminLoyaltyPage";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import AdminPriceMatchPage from "./pages/admin/AdminPriceMatchPage";
 import AdminPartnersPage from "./pages/admin/AdminPartnersPage";
+import AdminCustomerAnalyticsPage from "./pages/admin/AdminCustomerAnalyticsPage";
 
 // Partner
 import { PartnerAuthProvider } from "./context/PartnerAuthContext";
@@ -120,6 +121,7 @@ function App() {
           <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="orders" element={<AdminOrdersPage />} />
+            <Route path="customers" element={<AdminCustomerAnalyticsPage />} />
             <Route path="abandoned-carts" element={<AdminAbandonedCartsPage />} />
             <Route path="subscribers" element={<AdminSubscribersPage />} />
             <Route path="email-blast" element={<AdminEmailBlastPage />} />

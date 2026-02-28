@@ -20,7 +20,7 @@ import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
-export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts = [], onViewRelated, outOfStock = false, priceOverride, stockInfo }) => {
+export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts = [], onViewRelated, outOfStock = false, priceOverride, stockInfo, customerTier, customerToken, onPriceMatched }) => {
   const [purchaseMode, setPurchaseMode] = useState('single');
   const [bulkQuantity, setBulkQuantity] = useState('10');
   const [addedToCart, setAddedToCart] = useState(false);

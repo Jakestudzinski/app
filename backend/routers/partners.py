@@ -194,14 +194,27 @@ async def track_partner_click(body: dict, request: Request):
 
 @router.get("/admin/partners")
 async def admin_list_partners(username: str = Depends(verify_token)):
+    now = datetime.now(timezone.utc)
+    period_start, period_end, period_label = get_pay_period(now)
+
     partners = await db.partners.find({}, {"_id": 0, "passwordHash": 0}).sort("createdAt", -1).to_list(200)
     for p in partners:
-        p["totalCommission"] = 0
-        p["totalOrders"] = 0
-        commissions = await db.partner_commissions.find({"partnerId": p["partnerId"]}, {"_id": 0, "commissionEarned": 1}).to_list(10000)
-        p["totalCommission"] = round(sum(c.get("commissionEarned", 0) for c in commissions), 2)
-        p["totalOrders"] = len(commissions)
-    return {"partners": partners}
+        pid = p["partnerId"]
+        all_commissions = await db.partner_commissions.find({"partnerId": pid}, {"_id": 0, "commissionEarned": 1, "createdAt": 1}).to_list(10000)
+        p["totalCommission"] = round(sum(c.get("commissionEarned", 0) for c in all_commissions), 2)
+        p["totalOrders"] = len(all_commissions)
+
+        period_commissions = [c for c in all_commissions if period_start <= c.get("createdAt", "") <= period_end]
+        p["periodOrders"] = len(period_commissions)
+        p["periodCommission"] = round(sum(c.get("commissionEarned", 0) for c in period_commissions), 2)
+
+        period_clicks = await db.partner_clicks.count_documents({"partnerId": pid, "createdAt": {"$gte": period_start, "$lte": period_end}})
+        p["periodClicks"] = period_clicks
+        p["periodConversion"] = round((len(period_commissions) / period_clicks * 100), 1) if period_clicks > 0 else 0
+        total_clicks = await db.partner_clicks.count_documents({"partnerId": pid})
+        p["totalClicks"] = total_clicks
+
+    return {"partners": partners, "currentPayPeriod": {"label": period_label, "start": period_start, "end": period_end}}
 
 
 @router.post("/admin/partners")

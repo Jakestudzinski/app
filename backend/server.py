@@ -656,9 +656,8 @@ async def create_order(request: dict):
                 {"$set": {"wcOrderId": wc_order_id, "paymentUrl": payment_url}}
             )
 
-        # Send confirmation email in background
-        loop = asyncio.get_event_loop()
-        loop.run_in_executor(None, send_order_confirmation, order_doc)
+        # Note: Confirmation email is now sent when payment is processed via WooCommerce webhook
+        # (Previously sent here before payment)
 
         # Track referral purchase if referral code was used
         ref_code = request.get("referralCode")

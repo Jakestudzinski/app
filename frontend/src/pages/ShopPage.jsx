@@ -153,6 +153,10 @@ export const ShopPage = () => {
     setSelectedProduct(null);
   };
 
+  const handlePriceMatched = (productId, matchedPrice, matchId) => {
+    setPriceMatches(prev => ({ ...prev, [productId]: { matchedPrice, matchId } }));
+  };
+
   return (
     <div className="min-h-screen py-12" data-testid="shop-page">
       <div className="max-w-7xl mx-auto px-4 md:px-8">

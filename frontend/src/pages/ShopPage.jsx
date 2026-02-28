@@ -57,6 +57,8 @@ export const ShopPage = () => {
   }))];
 
   const categories = ['All', ...new Set(allProducts.map(p => p.category).filter(Boolean))];
+
+  const isOutOfStock = (id) => {
     const s = stockStatus[id];
     if (typeof s === 'object') return s.inStock === false;
     return s === false;

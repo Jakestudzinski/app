@@ -89,6 +89,28 @@ export default function AdminLoyaltyPage() {
     setSettings(s => ({ ...s, tiers: newTiers }));
   };
 
+  const updatePerk = (tierIndex, perkIndex, value) => {
+    const newTiers = [...settings.tiers];
+    const perks = [...(newTiers[tierIndex].perks || [])];
+    perks[perkIndex] = value;
+    newTiers[tierIndex] = { ...newTiers[tierIndex], perks };
+    setSettings(s => ({ ...s, tiers: newTiers }));
+  };
+
+  const addPerk = (tierIndex) => {
+    const newTiers = [...settings.tiers];
+    const perks = [...(newTiers[tierIndex].perks || []), ''];
+    newTiers[tierIndex] = { ...newTiers[tierIndex], perks };
+    setSettings(s => ({ ...s, tiers: newTiers }));
+  };
+
+  const removePerk = (tierIndex, perkIndex) => {
+    const newTiers = [...settings.tiers];
+    const perks = (newTiers[tierIndex].perks || []).filter((_, i) => i !== perkIndex);
+    newTiers[tierIndex] = { ...newTiers[tierIndex], perks };
+    setSettings(s => ({ ...s, tiers: newTiers }));
+  };
+
   const filteredCustomers = customers.filter(c =>
     c.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
     c.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||

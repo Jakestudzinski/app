@@ -335,15 +335,34 @@ export const CheckoutPage = () => {
                 </div>
                 
                 <Button
-                  onClick={() => window.open(WOOCOMMERCE_URL, '_blank')}
+                  onClick={async () => {
+                    try {
+                      const res = await fetch(`${BACKEND_URL}/api/orders/${orderId}/retry-payment`, { method: 'POST' });
+                      if (res.ok) {
+                        const data = await res.json();
+                        if (data.paymentUrl) {
+                          setPaymentUrl(data.paymentUrl);
+                          window.location.href = data.paymentUrl;
+                          return;
+                        }
+                      }
+                      setErrors({ submit: 'Payment system temporarily unavailable. Please contact support@redpep.shop with your order number.' });
+                    } catch {
+                      setErrors({ submit: 'Could not connect to payment. Please contact support@redpep.shop.' });
+                    }
+                  }}
                   className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 font-bold text-base btn-glow mb-4"
+                  data-testid="retry-payment-btn"
                 >
-                  COMPLETE PAYMENT ON REDPEP.SHOP
+                  COMPLETE PAYMENT — SECURE CHECKOUT
                   <ExternalLink className="w-5 h-5 ml-2" />
                 </Button>
                 
+                {errors.submit && (
+                  <p className="text-xs text-[#FF3B30] mb-2">{errors.submit}</p>
+                )}
                 <p className="text-xs text-[#52525B]">
-                  You will be redirected to our secure checkout to complete payment.
+                  Your order #{orderId} has been saved. Click above to proceed to payment.
                 </p>
               </>
             )}

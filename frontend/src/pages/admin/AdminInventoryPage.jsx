@@ -96,6 +96,7 @@ export default function AdminInventoryPage() {
       trialDataUrl: override.trialDataUrl || '',
       quantity: quantities[product.id] ?? 0,
       restockDate: restockDates[product.id] || '',
+      floorPrice: floorPrices[product.id] ?? '',
     });
     setSaveMsg('');
   };

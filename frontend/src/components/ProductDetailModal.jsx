@@ -242,13 +242,21 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
             {/* Add to Cart Button */}
             <div className="space-y-2">
               {outOfStock ? (
-                <Button
-                  disabled
-                  className="w-full h-14 text-base font-bold tracking-wide rounded-none bg-[#333] text-[#666] cursor-not-allowed"
-                  data-testid="out-of-stock-btn"
-                >
-                  OUT OF STOCK
-                </Button>
+                <div>
+                  <Button
+                    disabled
+                    className="w-full h-14 text-base font-bold tracking-wide rounded-none bg-[#333] text-[#666] cursor-not-allowed"
+                    data-testid="out-of-stock-btn"
+                  >
+                    OUT OF STOCK
+                  </Button>
+                  {stockInfo?.restockDate && (
+                    <div className="flex items-center justify-center gap-2 mt-2 text-xs text-[#FF9500]" data-testid="restock-date">
+                      <Clock className="w-3.5 h-3.5" />
+                      Expected back: {new Date(stockInfo.restockDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </div>
+                  )}
+                </div>
               ) : (
                 <Button
                   onClick={handleAddToCart}

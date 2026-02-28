@@ -85,6 +85,9 @@ export const NewsletterSignup = ({ variant = 'default' }) => {
               {message}
             </p>
           )}
+          {status !== 'success' && (
+            <p className="text-[10px] text-[#34C759] font-semibold">get 300 reward points NOW!</p>
+          )}
         </form>
       </div>
     );

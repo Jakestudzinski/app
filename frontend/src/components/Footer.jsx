@@ -39,8 +39,7 @@ export const Footer = () => {
             </Link>
             <h3 className="text-xl font-bold text-white mb-2">Red Pepper Labs</h3>
             <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Premium research peptides and compounds for the scientific community. 
-              99%+ purity guaranteed.
+              Premium research peptides and compounds for the scientific community.
             </p>
           </div>
 

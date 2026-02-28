@@ -4,10 +4,10 @@ import { Crown, Gift, Star, Users, Zap, Trophy, ArrowRight, Check, Mail, Shoppin
 import { Button } from '../components/ui/button';
 
 const tiers = [
-  { name: 'Bronze', min: 0, multiplier: '1x', color: '#CD7F32', perks: ['Earn 1 point per $1 spent', 'Access to member-only promos', 'Birthday bonus points'] },
-  { name: 'Silver', min: 500, multiplier: '1.25x', color: '#C0C0C0', perks: ['1.25x point multiplier on all purchases', 'Early access to new products', 'All Bronze perks'] },
+  { name: 'Bronze', min: 0, multiplier: '1x', color: '#CD7F32', perks: ['Earn 1 point per $1 spent', 'Access to member-only promos'] },
+  { name: 'Silver', min: 500, multiplier: '1.25x', color: '#C0C0C0', perks: ['1.25x point multiplier on all purchases', 'All Bronze perks'] },
   { name: 'Gold', min: '2,000', multiplier: '1.5x', color: '#FFD700', perks: ['1.5x point multiplier on all purchases', 'Price Match Guarantee access', 'Priority customer support', 'All Silver perks'] },
-  { name: 'Platinum', min: '5,000', multiplier: '2x', color: '#E5E4E2', perks: ['2x point multiplier on all purchases', 'Price Match Guarantee access', 'Free expedited shipping', 'Exclusive Platinum-only offers', 'All Gold perks'] },
+  { name: 'Platinum', min: '5,000', multiplier: '2x', color: '#E5E4E2', perks: ['2x point multiplier on all purchases', 'Price Match Guarantee access', 'Expedited packaging', 'Exclusive Platinum-only offers', 'All Gold perks'] },
 ];
 
 const Section = ({ icon: Icon, iconColor, title, children, delay = 0 }) => (

@@ -79,6 +79,17 @@ const PartnerDashboardContent = () => {
   const [emailSending, setEmailSending] = useState(false);
   const [emailMsg, setEmailMsg] = useState('');
   const [showBuyers, setShowBuyers] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+  const copyPromoCode = () => {
+    if (data?.partner?.promoCode) {
+      navigator.clipboard.writeText(data.partner.promoCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 

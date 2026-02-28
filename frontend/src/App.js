@@ -135,6 +135,9 @@ function App() {
           </Route>
         </Route>
 
+        {/* Partner portal */}
+        <Route path="/partners" element={<PartnerAuthProvider><PartnerPage /></PartnerAuthProvider>} />
+
         {/* Public routes */}
         <Route element={<PublicWrapper />}>
           <Route path="/" element={<HomePage />} />

@@ -30,10 +30,17 @@ export default function AdminPartnersPage() {
   useEffect(() => { loadPartners(); }, []);
 
   const createPartner = async () => {
-    const res = await fetch(`${API}/api/admin/partners`, { method: 'POST', headers, body: JSON.stringify(form) });
+    const res = await fetch(`${API}/api/admin/partners`, {
+      method: 'POST', headers,
+      body: JSON.stringify({
+        ...form,
+        promoDiscount: parseFloat(form.promoDiscount) || 0,
+        rewardPointsPerPeriod: parseInt(form.rewardPointsPerPeriod) || 0,
+      }),
+    });
     if (res.ok) {
       setShowCreate(false);
-      setForm({ username: '', password: '', name: '', promoCode: '', commissionRate: 0.20 });
+      setForm({ username: '', password: '', name: '', promoCode: '', commissionRate: 0.20, promoDiscount: 10, compensationType: 'revenue_share', rewardPointsPerPeriod: 0 });
       loadPartners();
       setMsg('Partner created!');
       setTimeout(() => setMsg(''), 2000);

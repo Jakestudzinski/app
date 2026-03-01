@@ -184,6 +184,22 @@ async def get_product_reviews(product_id: str):
     return {"reviews": reviews, "averageRating": avg, "totalCount": len(ratings)}
 
 
+@router.get("/reviews/ratings")
+async def get_all_product_ratings():
+    """Get average ratings for all products (for product cards)."""
+    pipeline = [
+        {"$match": {"status": "active", "productId": {"$ne": None, "$exists": True}}},
+        {"$group": {
+            "_id": "$productId",
+            "avg": {"$avg": "$rating"},
+            "count": {"$sum": 1},
+        }},
+    ]
+    results = await db.reviews.aggregate(pipeline).to_list(500)
+    ratings = {r["_id"]: {"avg": round(r["avg"], 1), "count": r["count"]} for r in results}
+    return {"ratings": ratings}
+
+
 
 # --- Public Loyalty Tiers ---
 

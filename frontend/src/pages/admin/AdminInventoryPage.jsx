@@ -16,6 +16,7 @@ export default function AdminInventoryPage() {
   const [lowStockMap, setLowStockMap] = useState({});
   const [quantities, setQuantities] = useState({});
   const [restockDates, setRestockDates] = useState({});
+  const [variantStock, setVariantStock] = useState({});
   const [projections, setProjections] = useState({});
   const [pricing, setPricing] = useState({});
   const [floorPrices, setFloorPrices] = useState({});
@@ -40,6 +41,7 @@ export default function AdminInventoryPage() {
     setLowStockMap(stockRes.lowStock || {});
     setQuantities(stockRes.quantities || {});
     setRestockDates(stockRes.restockDates || {});
+    setVariantStock(stockRes.variantStock || {});
     setPricing(pricingRes.pricing || {});
     setProjections(projRes.projections || {});
     setFloorPrices(floorRes.floors || {});

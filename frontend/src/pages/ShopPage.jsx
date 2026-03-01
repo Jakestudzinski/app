@@ -343,6 +343,7 @@ export const ShopPage = () => {
                 priceOverride={pricingOverrides[product.id]}
                 stockInfo={stockStatus[product.id]}
                 rating={productRatings[product.id]}
+                variantStock={getVariantStock(product.id)}
               />
             ))}
           </div>

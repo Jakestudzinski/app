@@ -67,6 +67,7 @@ const StatCard = ({ label, value, sub, icon: Icon, color = '#FF3B30', small }) =
 );
 
 const PartnerDashboardContent = () => {
+  const navigate = useNavigate();
   const { token, partner, logout } = usePartnerAuth();
   const [data, setData] = useState(null);
   const [buyers, setBuyers] = useState([]);

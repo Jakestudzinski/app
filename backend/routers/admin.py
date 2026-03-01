@@ -134,6 +134,7 @@ async def admin_get_stock(username: str = Depends(verify_token)):
     low_stock = {}
     quantities = {}
     restock_dates = {}
+    variant_stock = {}
     for item in items:
         pid = item["productId"]
         stock[pid] = item["inStock"]
@@ -142,7 +143,14 @@ async def admin_get_stock(username: str = Depends(verify_token)):
             quantities[pid] = item["quantity"]
         if item.get("restockDate"):
             restock_dates[pid] = item["restockDate"]
-    return {"stock": stock, "lowStock": low_stock, "quantities": quantities, "restockDates": restock_dates}
+        vs = {}
+        if "individualInStock" in item:
+            vs["individualInStock"] = item["individualInStock"]
+        if "bulkInStock" in item:
+            vs["bulkInStock"] = item["bulkInStock"]
+        if vs:
+            variant_stock[pid] = vs
+    return {"stock": stock, "lowStock": low_stock, "quantities": quantities, "restockDates": restock_dates, "variantStock": variant_stock}
 
 
 @router.get("/admin/pricing")

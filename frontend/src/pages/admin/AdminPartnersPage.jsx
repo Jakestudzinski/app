@@ -168,7 +168,7 @@ export default function AdminPartnersPage() {
                 <div className={`w-2 h-2 rounded-full ${p.isActive ? 'bg-[#34C759]' : 'bg-[#FF3B30]'}`} />
                 <div>
                   <p className="text-sm font-bold text-white">{p.name}</p>
-                  <p className="text-[10px] text-[#52525B] font-mono">@{p.username} | Code: <span className="text-[#FFD700]">{p.promoCode}</span> | Rate: {(p.commissionRate * 100).toFixed(0)}%</p>
+                  <p className="text-[10px] text-[#52525B] font-mono">@{p.username} | Code: <span className="text-[#FFD700]">{p.promoCode}</span> | Rate: {(p.commissionRate * 100).toFixed(0)}% | {p.compensationType === 'reward_points' ? <span className="text-[#AF52DE]">Points ({p.rewardPointsPerPeriod?.toLocaleString() || 0}/period)</span> : <span className="text-[#34C759]">Revenue Share</span>}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">

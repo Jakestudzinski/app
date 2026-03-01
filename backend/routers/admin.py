@@ -825,6 +825,20 @@ async def admin_delete_review(review_id: str, username: str = Depends(verify_tok
     return {"success": True}
 
 
+@router.patch("/admin/reviews/{review_id}/censor")
+async def admin_censor_review(review_id: str, body: dict, username: str = Depends(verify_token)):
+    """Censor a review's text (replace with admin-provided text or '[Censored]')."""
+    new_text = body.get("text", "[Review removed for inappropriate content]")
+    result = await db.reviews.update_one(
+        {"id": review_id},
+        {"$set": {"text": new_text, "censored": True, "censoredBy": username, "censoredAt": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Review not found")
+    return {"success": True}
+
+
+
 @router.post("/admin/reviews/toggle-display")
 async def admin_toggle_reviews_display(body: dict, username: str = Depends(verify_token)):
     enabled = body.get("enabled", True)

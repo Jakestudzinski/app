@@ -324,6 +324,7 @@ export const ShopPage = () => {
                 lowStock={isLowStock(product.id)}
                 priceOverride={pricingOverrides[product.id]}
                 stockInfo={stockStatus[product.id]}
+                rating={productRatings[product.id]}
               />
             ))}
           </div>

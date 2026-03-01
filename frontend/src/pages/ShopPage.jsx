@@ -35,6 +35,7 @@ export const ShopPage = () => {
   const [customerToken, setCustomerToken] = useState(null);
   const [priceMatches, setPriceMatches] = useState({});
   const [totalMatches, setTotalMatches] = useState(0);
+  const [productRatings, setProductRatings] = useState({});
   const { viewedIds, addViewed } = useRecentlyViewed();
 
   useEffect(() => {
@@ -53,6 +54,10 @@ export const ShopPage = () => {
     fetch(`${BACKEND_URL}/api/price-match/count`)
       .then(r => r.json())
       .then(d => setTotalMatches(d.count || 0))
+      .catch(() => {});
+    fetch(`${BACKEND_URL}/api/reviews/ratings`)
+      .then(r => r.json())
+      .then(d => setProductRatings(d.ratings || {}))
       .catch(() => {});
 
     // Check if customer is logged in and get their tier

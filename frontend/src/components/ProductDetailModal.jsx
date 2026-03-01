@@ -427,6 +427,9 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
                             <Star key={i} className={`w-3 h-3 ${i <= review.rating ? 'fill-[#FF9500] text-[#FF9500]' : 'text-[#333]'}`} />
                           ))}
                         </div>
+                        {review.verifiedPurchase && (
+                          <span className="bg-[#34C759]/15 text-[#34C759] text-[9px] font-bold uppercase px-1.5 py-0.5 tracking-wider" data-testid="verified-badge">Verified Buyer</span>
+                        )}
                       </div>
                       <span className="text-[10px] text-[#52525B]">{review.createdAt?.slice(0, 10)}</span>
                     </div>

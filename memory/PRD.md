@@ -7,7 +7,7 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 - **Frontend**: React + Shadcn UI + TailwindCSS
 - **Backend**: FastAPI (Python)
 - **Database**: MongoDB
-- **Checkout**: WooCommerce
+- **Checkout**: WooCommerce (live integration)
 - **Email**: SMTP (Hostinger)
 - **Domain**: https://redpep.shop
 
@@ -17,23 +17,15 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 - [x] Product-specific reviews with per-product average ratings
 - [x] Multi-tiered loyalty, Price Match, social referral contest
 - [x] Partner/Affiliate program (compensation types, promo discount, tips, payment history)
-- [x] **SEO Optimization**: Dynamic meta tags, OG/Twitter cards, JSON-LD schemas (Organization, WebSite, BreadcrumbList, Product+AggregateRating, ItemList), Sitemap.xml, Robots.txt, canonical URLs
-- [x] **Google Search Console**: Verification meta tag + DNS TXT record instructions
-- [x] **Admin SEO Dashboard**: KPIs, indexed pages, schemas, rich snippets, editable target keywords (DB-stored)
-- [x] **Per-variant stock control**: Individual/Bulk/Both OOS toggles; in-stock variant remains purchasable; auto-selects available variant in product modal
-- [x] **Header**: Home link removed, About is first nav item
-- [x] **Fiery hover effect**: CSS flame/smoke/ember particle animations on product card hover
-- [x] Newsletter, contact form, visitor tracking, scroll-to-top
-- [x] Backend refactored into modular routers
+- [x] SEO: Dynamic meta tags, OG/Twitter, JSON-LD schemas, Sitemap, Robots.txt, canonical URLs
+- [x] Google Search Console verification + Admin SEO Dashboard (editable keywords)
+- [x] Per-variant stock control (Individual/Bulk/Both OOS)
+- [x] Fiery hover effect on product cards
+- [x] **Refund System**: 3-step modal (partial/full → amount → confirm), WooCommerce API integration, running refund totals, refund history per order, payment status tracking
 
-## Key API Endpoints
-- `GET /api/admin/stock` — Returns stock + variantStock (individualInStock, bulkInStock)
-- `POST /api/admin/stock/{id}` — Toggle stock with per-variant fields
-- `GET /api/admin/seo` — SEO dashboard data (editable keywords from DB)
-- `PUT /api/admin/seo/keywords` — Update SEO target keywords
-- `GET /api/sitemap.xml` / `GET /api/robots.txt` — Crawler endpoints
-- `GET /api/reviews/ratings` — Bulk per-product ratings
-- `POST /api/reviews` — Submit review (auto verified purchase check)
+## Key Refund API Endpoints
+- `POST /api/admin/orders/{orderId}/refund` — Issue refund (amount, type, reason)
+- `GET /api/admin/refunds/stats` — Running totals (count + amount)
 
 ## Upcoming Tasks
 - [ ] **(P1) Blog/Research Section**: SEO content strategy
@@ -44,3 +36,4 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 - **Admin**: admin / Peptiderichgang
 - **Partner**: testinfluencer / Partner123 (promo: TESTFLU)
 - **Test Customer**: verified_test@test.com / Test1234!
+- **WC API**: ck_71f1902f...b9 / cs_a22df4f...67

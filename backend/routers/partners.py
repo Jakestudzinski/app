@@ -219,6 +219,8 @@ async def admin_list_partners(username: str = Depends(verify_token)):
         p["periodConversion"] = round((len(period_commissions) / period_clicks * 100), 1) if period_clicks > 0 else 0
         total_clicks = await db.partner_clicks.count_documents({"partnerId": pid})
         p["totalClicks"] = total_clicks
+        promo = await db.promo_codes.find_one({"code": p.get("promoCode"), "isPartnerCode": True}, {"_id": 0, "discountValue": 1})
+        p["promoDiscount"] = promo.get("discountValue", 0) if promo else 0
 
     return {"partners": partners, "currentPayPeriod": {"label": period_label, "start": period_start, "end": period_end}}
 

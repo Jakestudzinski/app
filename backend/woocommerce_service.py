@@ -19,6 +19,44 @@ WC_PRODUCT_MAP = {
 }
 
 
+def create_wc_refund(wc_order_id, amount, reason="", db_wc_config=None):
+    """Issue a refund through WooCommerce."""
+    if db_wc_config:
+        wc_url = db_wc_config.get("url", "")
+        wc_key = db_wc_config.get("key", "")
+        wc_secret = db_wc_config.get("secret", "")
+    else:
+        wc_url = os.environ.get("WC_STORE_URL", "")
+        wc_key = os.environ.get("WC_CONSUMER_KEY", "")
+        wc_secret = os.environ.get("WC_CONSUMER_SECRET", "")
+
+    if wc_url and "checkout" not in wc_url and "redpep" in wc_url:
+        wc_url = wc_url.replace("redpep.shop", "checkout.redpep.shop")
+    if not wc_url:
+        wc_url = "https://checkout.redpep.shop"
+
+    if not wc_url or not wc_key or not wc_secret:
+        logger.warning("WooCommerce credentials missing for refund")
+        return None
+
+    try:
+        api_url = f"{wc_url.rstrip('/')}/wp-json/wc/v3/orders/{wc_order_id}/refunds"
+        auth = HTTPBasicAuth(wc_key, wc_secret)
+        refund_data = {"amount": str(amount), "reason": reason, "api_refund": True}
+        resp = requests.post(api_url, json=refund_data, auth=auth, timeout=15)
+
+        if resp.status_code in (200, 201):
+            result = resp.json()
+            logger.info(f"WooCommerce refund issued: order #{wc_order_id}, amount ${amount}, refund_id {result.get('id')}")
+            return {"refund_id": result.get("id"), "amount": amount}
+        else:
+            logger.error(f"WooCommerce refund failed: {resp.status_code} - {resp.text[:500]}")
+            return {"error": f"WooCommerce returned {resp.status_code}: {resp.text[:200]}"}
+    except Exception as e:
+        logger.error(f"WooCommerce refund API error: {e}")
+        return {"error": str(e)}
+
+
 def create_wc_order(order_doc, db_wc_config=None):
     """Create an order on WooCommerce and return the payment URL."""
     # Use DB config first (set via admin), then fall back to env

@@ -225,6 +225,9 @@ async def admin_create_partner(body: dict, username: str = Depends(verify_token)
     name = body.get("name", "").strip()
     promo_code = body.get("promoCode", "").strip().upper()
     commission_rate = body.get("commissionRate", 0.20)
+    promo_discount = body.get("promoDiscount", 0)
+    compensation_type = body.get("compensationType", "revenue_share")
+    reward_points_per_period = body.get("rewardPointsPerPeriod", 0)
 
     if not all([partner_username, password, name, promo_code]):
         raise HTTPException(status_code=400, detail="All fields required: username, password, name, promoCode")
@@ -241,6 +244,8 @@ async def admin_create_partner(body: dict, username: str = Depends(verify_token)
         "name": name,
         "promoCode": promo_code,
         "commissionRate": commission_rate,
+        "compensationType": compensation_type,
+        "rewardPointsPerPeriod": reward_points_per_period,
         "isActive": True,
         "paymentMethod": None,
         "paymentHandle": None,
@@ -252,7 +257,7 @@ async def admin_create_partner(body: dict, username: str = Depends(verify_token)
         await db.promo_codes.insert_one({
             "code": promo_code,
             "discountType": "percentage",
-            "discountValue": 0,
+            "discountValue": promo_discount,
             "minOrder": 0,
             "maxUses": 0,
             "usedCount": 0,

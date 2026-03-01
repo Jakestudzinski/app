@@ -100,6 +100,14 @@ async def submit_review(body: ReviewSubmitRequest, email: str = Depends(verify_c
     customer = await db.customers.find_one({"email": email}, {"_id": 0})
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
+    # Check verified purchase
+    verified = False
+    if body.productId:
+        order = await db.orders.find_one(
+            {"customer.email": email, "items.productId": body.productId, "status": {"$ne": "cancelled"}},
+            {"_id": 1}
+        )
+        verified = order is not None
     doc = {
         "id": str(uuid.uuid4()),
         "email": email,
@@ -109,6 +117,7 @@ async def submit_review(body: ReviewSubmitRequest, email: str = Depends(verify_c
         "text": body.text.strip(),
         "productName": body.productName,
         "productId": body.productId,
+        "verifiedPurchase": verified,
         "status": "active",
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }

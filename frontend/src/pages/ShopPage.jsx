@@ -127,6 +127,13 @@ export const ShopPage = () => {
       const aOOS = isOutOfStock(a.id);
       const bOOS = isOutOfStock(b.id);
       if (aOOS !== bOOS) return aOOS ? 1 : -1;
+
+      // When showing "both", individual first then bulk
+      if (purchaseFilter === 'all') {
+        const aInd = a.purchaseType === 'individual' || !a.purchaseType;
+        const bInd = b.purchaseType === 'individual' || !b.purchaseType;
+        if (aInd !== bInd) return aInd ? -1 : 1;
+      }
       
       if (sortBy === 'name') return a.name.localeCompare(b.name);
       if (sortBy === 'price-low') {

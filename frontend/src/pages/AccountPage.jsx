@@ -389,6 +389,9 @@ export const AccountPage = () => {
                         ))}
                       </div>
                       {r.productName && <span className="text-xs text-[#FF3B30] font-semibold">{r.productName}</span>}
+                      {r.verifiedPurchase && (
+                        <span className="bg-[#34C759]/15 text-[#34C759] text-[9px] font-bold uppercase px-1.5 py-0.5 tracking-wider" data-testid="verified-badge">Verified Buyer</span>
+                      )}
                       <span className={`px-2 py-0.5 text-[10px] font-bold uppercase ${r.status === 'active' ? 'bg-[#34C759]/20 text-[#34C759]' : 'bg-[#FF9500]/20 text-[#FF9500]'}`}>{r.status}</span>
                       <span className="text-xs text-[#52525B]">{r.createdAt?.slice(0, 10)}</span>
                     </div>

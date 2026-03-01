@@ -69,12 +69,26 @@ async def customer_delete_address(address_id: str, email: str = Depends(verify_c
 
 # --- Customer Reviews ---
 
+VULGAR_WORDS = {
+    "fuck", "shit", "bitch", "ass", "damn", "dick", "cock", "pussy",
+    "cunt", "bastard", "whore", "slut", "nigger", "faggot", "retard",
+}
+
+
+def _contains_vulgar(text: str) -> bool:
+    import re
+    words = re.findall(r'[a-zA-Z]+', text.lower())
+    return any(w in VULGAR_WORDS for w in words)
+
+
 @router.post("/reviews")
 async def submit_review(body: ReviewSubmitRequest, email: str = Depends(verify_customer_token)):
     if body.rating < 1 or body.rating > 5:
         raise HTTPException(status_code=400, detail="Rating must be 1-5")
     if not body.text or len(body.text.strip()) < 3:
         raise HTTPException(status_code=400, detail="Review text is required")
+    if _contains_vulgar(body.text):
+        raise HTTPException(status_code=400, detail="Your review contains inappropriate language. Please revise and resubmit.")
     customer = await db.customers.find_one({"email": email}, {"_id": 0})
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -86,6 +100,7 @@ async def submit_review(body: ReviewSubmitRequest, email: str = Depends(verify_c
         "rating": body.rating,
         "text": body.text.strip(),
         "productName": body.productName,
+        "productId": body.productId,
         "status": "active",
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }

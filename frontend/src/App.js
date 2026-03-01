@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useParams, useLocation } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import { SEOHead, OrganizationSchema, WebSiteSchema } from "./components/SEOHead";
 
 // Scroll to top on route change
 function ScrollToTop() {

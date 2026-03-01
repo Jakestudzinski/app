@@ -167,7 +167,7 @@ const PartnerDashboardContent = () => {
                   data-testid={`partner-tab-${t}`}>{t}</button>
               ))}
             </div>
-            <button onClick={logout} className="text-[#52525B] hover:text-[#FF3B30] transition-colors" data-testid="partner-logout-btn">
+            <button onClick={() => { logout(); navigate('/'); }} className="text-[#52525B] hover:text-[#FF3B30] transition-colors" data-testid="partner-logout-btn">
               <LogOut className="w-4 h-4" />
             </button>
           </div>

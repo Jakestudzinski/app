@@ -109,6 +109,10 @@ async def get_stock_status():
     result = {}
     for item in items:
         entry = {"inStock": item["inStock"], "lowStock": item.get("lowStock", False)}
+        if "individualInStock" in item:
+            entry["individualInStock"] = item["individualInStock"]
+        if "bulkInStock" in item:
+            entry["bulkInStock"] = item["bulkInStock"]
         if item.get("restockDate"):
             entry["restockDate"] = item["restockDate"]
         result[item["productId"]] = entry

@@ -253,21 +253,6 @@ export const ShopPage = () => {
               </SelectContent>
             </Select>
 
-            {/* Product type filter */}
-            <Select value={purchaseFilter} onValueChange={setPurchaseFilter}>
-              <SelectTrigger 
-                className="w-full lg:w-44 bg-[#1C1C1E] border-white/10 h-12 rounded-none"
-                data-testid="purchase-filter"
-              >
-                <SelectValue placeholder="Product Type" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
-                <SelectItem value="all" className="hover:bg-[#FF3B30]/10">All Products</SelectItem>
-                <SelectItem value="individual" className="hover:bg-[#FF3B30]/10">Individual Only</SelectItem>
-                <SelectItem value="bulk" className="hover:bg-[#FF3B30]/10">Bulk Only</SelectItem>
-              </SelectContent>
-            </Select>
-
             {/* Sort */}
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger 
@@ -282,24 +267,28 @@ export const ShopPage = () => {
                 <SelectItem value="price-high" className="hover:bg-[#FF3B30]/10">Price: High to Low</SelectItem>
               </SelectContent>
             </Select>
+          </div>
 
-            {/* View mode toggle */}
-            <div className="flex border border-white/10">
+          {/* Purchase type inline buttons */}
+          <div className="flex items-center gap-2 mt-4" data-testid="purchase-filter">
+            {[
+              { value: 'all', label: 'Both' },
+              { value: 'individual', label: 'Individual' },
+              { value: 'bulk', label: 'Bulk' },
+            ].map(opt => (
               <button
-                onClick={() => setViewMode('grid')}
-                className={`p-3 ${viewMode === 'grid' ? 'bg-[#FF3B30] text-white' : 'text-[#52525B] hover:text-white'}`}
-                data-testid="grid-view-btn"
+                key={opt.value}
+                onClick={() => setPurchaseFilter(opt.value)}
+                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border transition-all ${
+                  purchaseFilter === opt.value
+                    ? 'bg-[#FF3B30] border-[#FF3B30] text-white'
+                    : 'bg-transparent border-white/10 text-[#52525B] hover:text-white hover:border-white/30'
+                }`}
+                data-testid={`filter-${opt.value}`}
               >
-                <Grid3X3 className="w-5 h-5" />
+                {opt.label}
               </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-3 ${viewMode === 'list' ? 'bg-[#FF3B30] text-white' : 'text-[#52525B] hover:text-white'}`}
-                data-testid="list-view-btn"
-              >
-                <LayoutList className="w-5 h-5" />
-              </button>
-            </div>
+            ))}
           </div>
         </motion.div>
 

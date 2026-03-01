@@ -1385,6 +1385,16 @@ async def get_seo_info(user=Depends(verify_token)):
         {"type": "ItemList (30 products)", "scope": "Shop Page", "status": "active"},
     ]
 
+    # Get keywords from DB or use defaults
+    default_keywords = [
+        "research peptides", "buy peptides", "BPC-157", "GHK-Cu", "GLP-1",
+        "retatrutide", "reta", "biohacking", "TB-500", "MOTS-C", "peptide shop",
+        "high purity peptides", "peptide supplier", "Red Pepper Labs",
+        "bulk peptides", "NAD+", "AOD-9604", "ipamorelin", "tesamorelin",
+    ]
+    kw_doc = await db.seo_settings.find_one({"key": "keywords"}, {"_id": 0})
+    keywords = kw_doc["keywords"] if kw_doc else default_keywords
+
     return {
         "domain": domain,
         "sitemapUrl": f"{domain}/api/sitemap.xml",
@@ -1398,10 +1408,17 @@ async def get_seo_info(user=Depends(verify_token)):
             {"productId": p["_id"], "reviewCount": p["count"], "avgRating": round(p["avg"], 1)}
             for p in products_with_reviews
         ],
-        "keywords": [
-            "research peptides", "buy peptides", "BPC-157", "GHK-Cu", "GLP-1",
-            "retatrutide", "reta", "biohacking", "TB-500", "MOTS-C", "peptide shop",
-            "high purity peptides", "peptide supplier", "Red Pepper Labs",
-            "bulk peptides", "NAD+", "AOD-9604", "ipamorelin", "tesamorelin",
-        ],
+        "keywords": keywords,
     }
+
+
+@router.put("/admin/seo/keywords")
+async def update_seo_keywords(body: dict, user=Depends(verify_token)):
+    """Update SEO target keywords."""
+    keywords = body.get("keywords", [])
+    await db.seo_settings.update_one(
+        {"key": "keywords"},
+        {"$set": {"key": "keywords", "keywords": keywords, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"success": True, "keywords": keywords}

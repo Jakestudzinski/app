@@ -26,7 +26,7 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
   routers/
     public.py            # Public endpoints + product ratings bulk API
     orders.py            # Order CRUD, promo validation, WC webhook
-    customers.py         # Customer auth, reviews (with profanity filter), loyalty
+    customers.py         # Customer auth, reviews (with profanity filter + verified purchase), loyalty
     admin.py             # Admin panel endpoints + Customer Analytics + Review censor
     partners.py          # Partner auth, dashboard, compensation types, admin CRUD
     price_match.py       # Price match system
@@ -40,7 +40,8 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 - [x] **Promo code editing** — Admin can edit discount %, type, min order, max uses
 - [x] Customer auth (register, login, profile, orders, addresses, reviews, loyalty, referral codes)
 - [x] **Product reviews with star ratings and profanity filter** — Per-product 1-5 star ratings, vulgar language rejection, admin censor/hide/delete
-- [x] **Product-specific reviews** — Reviews tied to individual products, per-product average ratings on product cards, reviews section in product detail modal, product selector in review form
+- [x] **Product-specific reviews** — Reviews tied to individual products via product selector dropdown, per-product average ratings on product cards, reviews section in product detail modal
+- [x] **Verified Buyer badge** — Cross-references reviewer's order history with the reviewed product; shows "Verified Buyer" badge on reviews in product modal, homepage carousel, and account page
 - [x] Multi-tiered loyalty program with dynamic per-tier dollar breakdowns on Rewards page
 - [x] Price Match Guarantee (auto + manual, URL security scanning, floor prices)
 - [x] Social referral contest (90-day cycles, leaderboard)
@@ -64,7 +65,7 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 - `GET /api/reviews` — All approved reviews (site-wide)
 - `GET /api/reviews/ratings` — Bulk per-product average ratings for product cards
 - `GET /api/reviews/product/{product_id}` — Reviews for a specific product
-- `POST /api/reviews` — Submit review (requires customer auth, productId, productName, rating, text)
+- `POST /api/reviews` — Submit review (requires customer auth, productId, productName, rating, text; auto-checks verified purchase)
 
 ## Upcoming Tasks
 - [ ] **(P1) Blog/Research Section**: SEO and engagement
@@ -74,3 +75,4 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 ## Credentials
 - **Admin**: admin / Peptiderichgang
 - **Partner**: testinfluencer / Partner123 (promo: TESTFLU)
+- **Test Customer (verified buyer)**: verified_test@test.com / Test1234!

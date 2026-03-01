@@ -276,6 +276,8 @@ async def admin_update_partner(partner_id: str, body: dict, username: str = Depe
     if "name" in body: update["name"] = body["name"]
     if "commissionRate" in body: update["commissionRate"] = body["commissionRate"]
     if "isActive" in body: update["isActive"] = body["isActive"]
+    if "compensationType" in body: update["compensationType"] = body["compensationType"]
+    if "rewardPointsPerPeriod" in body: update["rewardPointsPerPeriod"] = body["rewardPointsPerPeriod"]
     if "password" in body and body["password"]:
         from passlib.hash import bcrypt
         update["passwordHash"] = bcrypt.hash(body["password"])

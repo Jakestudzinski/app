@@ -225,7 +225,7 @@ export default function AdminPartnersPage() {
                       data-testid={`view-partner-${p.partnerId}`}>
                       {expandedId === p.partnerId ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                     </Button>
-                    <Button size="sm" onClick={() => { setEditId(p.partnerId); setEditForm({ commissionRate: p.commissionRate, name: p.name }); }}
+                    <Button size="sm" onClick={() => { setEditId(p.partnerId); setEditForm({ commissionRate: p.commissionRate, name: p.name, compensationType: p.compensationType || 'revenue_share', rewardPointsPerPeriod: p.rewardPointsPerPeriod || 0, promoDiscount: p.promoDiscount || 0 }); }}
                       className="bg-[#1C1C1E] border border-white/10 text-white rounded-none h-7 text-[10px]"><Edit2 className="w-3 h-3" /></Button>
                     <Button size="sm" onClick={() => deletePartner(p.partnerId)}
                       className="bg-[#FF3B30]/10 border border-[#FF3B30]/20 text-[#FF3B30] rounded-none h-7 text-[10px]"><Trash2 className="w-3 h-3" /></Button>

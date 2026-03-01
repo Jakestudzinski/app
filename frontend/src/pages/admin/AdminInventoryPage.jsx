@@ -335,8 +335,33 @@ export default function AdminInventoryPage() {
                       className={`text-[10px] font-bold px-2 py-1 ${isInStock ? 'bg-[#34C759]/20 text-[#34C759]' : 'bg-[#FF3B30]/20 text-[#FF3B30]'}`}
                       data-testid={`toggle-stock-${product.id}`}
                     >
-                      {isInStock ? 'IN' : 'OUT'}
+                      {isInStock ? 'ALL IN' : 'ALL OUT'}
                     </button>
+                    {(() => {
+                      const vs = variantStock[product.id] || {};
+                      const indIn = vs.individualInStock !== undefined ? vs.individualInStock : isInStock;
+                      const bulkIn = vs.bulkInStock !== undefined ? vs.bulkInStock : isInStock;
+                      return (
+                        <>
+                          {product.type === 'Individual + Bulk' && (
+                            <button
+                              onClick={() => toggleVariantStock(product.id, 'individualInStock')}
+                              className={`text-[9px] font-bold px-1.5 py-0.5 ${indIn ? 'bg-[#007AFF]/20 text-[#007AFF]' : 'bg-[#FF3B30]/10 text-[#FF3B30]'}`}
+                              data-testid={`toggle-ind-stock-${product.id}`}
+                            >
+                              Ind: {indIn ? 'IN' : 'OUT'}
+                            </button>
+                          )}
+                          <button
+                            onClick={() => toggleVariantStock(product.id, 'bulkInStock')}
+                            className={`text-[9px] font-bold px-1.5 py-0.5 ${bulkIn ? 'bg-[#5856D6]/20 text-[#5856D6]' : 'bg-[#FF3B30]/10 text-[#FF3B30]'}`}
+                            data-testid={`toggle-bulk-stock-${product.id}`}
+                          >
+                            Bulk: {bulkIn ? 'IN' : 'OUT'}
+                          </button>
+                        </>
+                      );
+                    })()}
                     {isInStock && (
                       <button
                         onClick={() => toggleLowStock(product.id)}

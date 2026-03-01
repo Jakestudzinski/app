@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Clock, Send, MessageSquare, Phone } from 'lucide-react';
+import { SEOHead, BreadcrumbSchema } from '../components/SEOHead';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { Button } from '../components/ui/button';
@@ -73,6 +74,8 @@ export const ContactPage = () => {
 
   return (
     <div className="min-h-screen py-12" data-testid="contact-page">
+      <SEOHead path="/contact" />
+      <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }]} />
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         {/* Page header */}
         <motion.div

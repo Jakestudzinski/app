@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Crown, Gift, Star, Users, Zap, Trophy, ArrowRight, Check, Mail, ShoppingCart, TrendingUp, Shield } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { SEOHead, BreadcrumbSchema } from '../components/SEOHead';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -49,6 +50,8 @@ export const RewardsPage = () => {
 
   return (
     <div className="min-h-screen py-12" data-testid="rewards-page">
+      <SEOHead path="/rewards" />
+      <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Rewards', path: '/rewards' }]} />
       <div className="max-w-4xl mx-auto px-4 md:px-8">
         {/* Hero */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12 text-center">

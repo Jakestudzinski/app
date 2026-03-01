@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Package, Truck, Clock, CheckCircle, XCircle } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 
@@ -58,6 +59,7 @@ export const OrderTrackingPage = () => {
 
   return (
     <div className="min-h-screen py-12" data-testid="order-tracking-page">
+      <SEOHead path="/track-order" />
       <div className="max-w-2xl mx-auto px-4">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-3xl font-bold text-white mb-2">Track Your Order</h1>

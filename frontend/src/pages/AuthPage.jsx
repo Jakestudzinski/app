@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { User, Mail, Lock, ArrowRight } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
@@ -34,6 +35,7 @@ export const AuthPage = () => {
 
   return (
     <div className="min-h-screen py-16 px-4" data-testid="auth-page">
+      <SEOHead path="/auth" />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

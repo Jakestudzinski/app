@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Shield, Lock, Eye, Server, UserCheck, Mail } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead';
 
 const sections = [
   {
@@ -53,6 +54,7 @@ const sections = [
 export const PrivacyPage = () => {
   return (
     <div className="min-h-screen py-12" data-testid="privacy-page">
+      <SEOHead path="/privacy" />
       <div className="max-w-4xl mx-auto px-4 md:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

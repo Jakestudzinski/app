@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { FileText, Shield, AlertTriangle } from 'lucide-react';
+import { SEOHead } from '../components/SEOHead';
 
 const termsContent = [
   {
@@ -35,6 +36,7 @@ const termsContent = [
 export const TermsPage = () => {
   return (
     <div className="min-h-screen py-12" data-testid="terms-page">
+      <SEOHead path="/terms" />
       <div className="max-w-4xl mx-auto px-4 md:px-8">
         {/* Page header */}
         <motion.div

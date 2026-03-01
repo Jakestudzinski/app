@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { SEOHead } from '../components/SEOHead';
 import { Button } from '../components/ui/button';
 import ProductImage from '../components/ProductImage';
 
@@ -20,6 +21,7 @@ export const CartPage = () => {
 
   return (
     <div className="min-h-screen py-12" data-testid="cart-page">
+      <SEOHead path="/cart" />
       <div className="max-w-6xl mx-auto px-4 md:px-8">
         {/* Page header */}
         <motion.div

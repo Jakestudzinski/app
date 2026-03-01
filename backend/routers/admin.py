@@ -424,6 +424,95 @@ async def admin_add_note(order_id: str, body: AdminNoteRequest, username: str = 
     return {"success": True}
 
 
+@router.post("/admin/orders/{order_id}/refund")
+async def admin_issue_refund(order_id: str, body: dict, username: str = Depends(verify_token)):
+    """Issue a partial or full refund through WooCommerce."""
+    from woocommerce_service import create_wc_refund
+
+    amount = body.get("amount")
+    refund_type = body.get("type", "full")  # "full" or "partial"
+    reason = body.get("reason", "")
+
+    if not amount or float(amount) <= 0:
+        raise HTTPException(status_code=400, detail="Invalid refund amount")
+
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    amount = float(amount)
+    if amount > order.get("total", 0):
+        raise HTTPException(status_code=400, detail="Refund amount exceeds order total")
+
+    # Check for existing refunds
+    existing_refunds = order.get("refunds", [])
+    total_refunded = sum(r.get("amount", 0) for r in existing_refunds)
+    if total_refunded + amount > order.get("total", 0):
+        raise HTTPException(status_code=400, detail=f"Total refunds (${total_refunded + amount:.2f}) would exceed order total (${order['total']:.2f})")
+
+    # Attempt WooCommerce refund if WC order ID exists
+    wc_result = None
+    wc_order_id = order.get("wcOrderId")
+    if wc_order_id:
+        wc_config = await db.settings.find_one({"key": "woocommerce"}, {"_id": 0})
+        wc_result = create_wc_refund(wc_order_id, amount, reason, wc_config)
+
+    refund_record = {
+        "id": str(uuid.uuid4()),
+        "amount": amount,
+        "type": refund_type,
+        "reason": reason,
+        "issuedBy": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "wcRefundId": wc_result.get("refund_id") if wc_result and "refund_id" in wc_result else None,
+        "wcError": wc_result.get("error") if wc_result and "error" in wc_result else None,
+        "status": "completed" if (wc_result and "refund_id" in wc_result) else ("failed_wc" if wc_result and "error" in wc_result else "recorded"),
+    }
+
+    # Update order
+    new_total_refunded = total_refunded + amount
+    payment_status = "refunded" if new_total_refunded >= order.get("total", 0) else "partial_refund"
+
+    await db.orders.update_one(
+        {"orderId": order_id},
+        {
+            "$push": {"refunds": refund_record},
+            "$set": {
+                "paymentStatus": payment_status,
+                "totalRefunded": new_total_refunded,
+                "updatedAt": datetime.now(timezone.utc).isoformat(),
+            },
+        }
+    )
+
+    return {
+        "success": True,
+        "refund": refund_record,
+        "totalRefunded": new_total_refunded,
+        "paymentStatus": payment_status,
+    }
+
+
+@router.get("/admin/refunds/stats")
+async def admin_refund_stats(username: str = Depends(verify_token)):
+    """Get refund statistics."""
+    pipeline = [
+        {"$match": {"refunds": {"$exists": True, "$ne": []}}},
+        {"$unwind": "$refunds"},
+        {"$group": {
+            "_id": None,
+            "totalRefunds": {"$sum": 1},
+            "totalAmount": {"$sum": "$refunds.amount"},
+        }},
+    ]
+    result = await db.orders.aggregate(pipeline).to_list(1)
+    stats = result[0] if result else {"totalRefunds": 0, "totalAmount": 0}
+    return {
+        "totalRefunds": stats.get("totalRefunds", 0),
+        "totalAmount": round(stats.get("totalAmount", 0), 2),
+    }
+
+
 # --- Admin: Newsletter ---
 
 @router.get("/admin/subscribers")

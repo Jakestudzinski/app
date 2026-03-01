@@ -381,6 +381,7 @@ export const AccountPage = () => {
                           <Star key={i} className={`w-3.5 h-3.5 ${i <= r.rating ? 'fill-[#FF9500] text-[#FF9500]' : 'text-[#333]'}`} />
                         ))}
                       </div>
+                      {r.productName && <span className="text-xs text-[#FF3B30] font-semibold">{r.productName}</span>}
                       <span className={`px-2 py-0.5 text-[10px] font-bold uppercase ${r.status === 'active' ? 'bg-[#34C759]/20 text-[#34C759]' : 'bg-[#FF9500]/20 text-[#FF9500]'}`}>{r.status}</span>
                       <span className="text-xs text-[#52525B]">{r.createdAt?.slice(0, 10)}</span>
                     </div>

@@ -46,8 +46,16 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
           setReviewCount(d.totalCount || 0);
         })
         .catch(() => {});
+      // Auto-select available variant if one is OOS
+      if (variantStock) {
+        if (variantStock.individualInStock === false && variantStock.bulkInStock !== false) {
+          setPurchaseMode('bulk');
+        } else if (variantStock.bulkInStock === false && variantStock.individualInStock !== false) {
+          setPurchaseMode('single');
+        }
+      }
     }
-  }, [product?.id, isOpen]);
+  }, [product?.id, isOpen, variantStock]);
 
   if (!product) return null;
 

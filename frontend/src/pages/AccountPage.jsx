@@ -9,6 +9,7 @@ import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useCart } from '../context/CartContext';
 import { individualProducts, bulkOnlyProducts, getAllProducts } from '../data/products';
 import { getProductImage } from '../data/productImages';
+import { SEOHead } from '../components/SEOHead';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -112,6 +113,7 @@ export const AccountPage = () => {
 
   return (
     <div className="min-h-screen py-12 px-4" data-testid="account-page">
+      <SEOHead path="/account" />
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>

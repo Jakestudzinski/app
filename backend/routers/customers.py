@@ -77,8 +77,16 @@ VULGAR_WORDS = {
 
 def _contains_vulgar(text: str) -> bool:
     import re
-    words = re.findall(r'[a-zA-Z]+', text.lower())
-    return any(w in VULGAR_WORDS for w in words)
+    text_lower = text.lower()
+    words = re.findall(r'[a-zA-Z]+', text_lower)
+    # Check exact match and also if vulgar word is a substring of any word
+    for word in words:
+        if word in VULGAR_WORDS:
+            return True
+        for vulgar in VULGAR_WORDS:
+            if vulgar in word:
+                return True
+    return False
 
 
 @router.post("/reviews")

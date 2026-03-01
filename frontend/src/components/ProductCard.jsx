@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FlaskConical, FileCheck, Beaker, ShoppingCart, Check, Clock, BookOpen, ExternalLink } from 'lucide-react';
+import { FlaskConical, FileCheck, Beaker, ShoppingCart, Check, Clock, BookOpen, ExternalLink, Star } from 'lucide-react';
 import { Button } from './ui/button';
 import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
-export const ProductCard = ({ product, index, onViewDetails, outOfStock = false, lowStock = false, priceOverride, stockInfo }) => {
+export const ProductCard = ({ product, index, onViewDetails, outOfStock = false, lowStock = false, priceOverride, stockInfo, rating }) => {
   const [addedToCart, setAddedToCart] = useState(false);
   const { addToCart } = useCart();
   

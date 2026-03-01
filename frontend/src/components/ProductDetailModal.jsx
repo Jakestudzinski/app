@@ -383,6 +383,53 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
             </div>
           )}
 
+          {/* Product Reviews */}
+          <div className="mt-6" data-testid="product-reviews-section">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-sm font-semibold text-white uppercase tracking-wide">
+                Customer Reviews
+              </h4>
+              {reviewCount > 0 && (
+                <div className="flex items-center gap-2" data-testid="product-avg-rating">
+                  <div className="flex gap-0.5">
+                    {[1,2,3,4,5].map(i => (
+                      <Star key={i} className={`w-3.5 h-3.5 ${i <= Math.round(reviewAvg) ? 'fill-[#FF9500] text-[#FF9500]' : 'text-[#333]'}`} />
+                    ))}
+                  </div>
+                  <span className="text-sm font-bold text-[#FF9500]">{reviewAvg}</span>
+                  <span className="text-xs text-[#52525B]">({reviewCount} review{reviewCount !== 1 ? 's' : ''})</span>
+                </div>
+              )}
+            </div>
+            {productReviews.length > 0 ? (
+              <div className="space-y-3 max-h-60 overflow-y-auto">
+                {productReviews.map(review => (
+                  <div key={review.id} className="bg-[#050505] border border-white/5 p-4" data-testid={`product-review-${review.id}`}>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 bg-[#FF3B30]/20 text-[#FF3B30] text-xs font-bold flex items-center justify-center">
+                          {review.firstName?.[0]}{review.lastName?.[0]}
+                        </div>
+                        <span className="text-xs text-[#A1A1AA]">{review.firstName} {review.lastName?.[0]}.</span>
+                        <div className="flex gap-0.5">
+                          {[1,2,3,4,5].map(i => (
+                            <Star key={i} className={`w-3 h-3 ${i <= review.rating ? 'fill-[#FF9500] text-[#FF9500]' : 'text-[#333]'}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-[#52525B]">{review.createdAt?.slice(0, 10)}</span>
+                    </div>
+                    <p className="text-sm text-[#D4D4D8] leading-relaxed">{review.text}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[#52525B] text-center py-4 bg-[#050505] border border-white/5">
+                No reviews yet for this product. Be the first to leave a review!
+              </p>
+            )}
+          </div>
+
           {/* Disclaimer */}
           <div className="mt-6 p-4 bg-[#FF3B30]/5 border border-[#FF3B30]/20">
             <div className="flex items-start gap-3">

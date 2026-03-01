@@ -119,6 +119,7 @@ function ReferralRedirect() {
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         {/* Referral short link */}
         <Route path="/r/:code" element={<ReferralRedirect />} />

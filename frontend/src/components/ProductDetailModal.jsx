@@ -132,6 +132,17 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
                   {product.name}
                 </DialogTitle>
                 <p className="text-[#A1A1AA] mt-1">{product.dosage}</p>
+                {reviewCount > 0 && (
+                  <div className="flex items-center gap-1.5 mt-2" data-testid="modal-product-rating">
+                    <div className="flex gap-0.5">
+                      {[1,2,3,4,5].map(i => (
+                        <Star key={i} className={`w-3.5 h-3.5 ${i <= Math.round(reviewAvg) ? 'fill-[#FF9500] text-[#FF9500]' : 'text-[#333]'}`} />
+                      ))}
+                    </div>
+                    <span className="text-sm font-bold text-[#FF9500]">{reviewAvg}</span>
+                    <span className="text-xs text-[#52525B]">({reviewCount})</span>
+                  </div>
+                )}
               </div>
             </div>
           </DialogHeader>

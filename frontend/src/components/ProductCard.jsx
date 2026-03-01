@@ -43,6 +43,15 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
       className="bg-[#0A0A0A] border border-white/5 hover:border-[#FF3B30]/30 transition-all duration-300 group card-hover"
       data-testid={`product-card-${product.id}`}
     >
+      {/* Fire overlay */}
+      <div className="fire-effect">
+        <span className="fire-ember" style={{ left: '15%' }} />
+        <span className="fire-ember" style={{ left: '35%' }} />
+        <span className="fire-ember" style={{ left: '55%' }} />
+        <span className="fire-ember" style={{ left: '70%' }} />
+        <span className="fire-ember" style={{ left: '85%' }} />
+        <span className="fire-ember" style={{ left: '45%' }} />
+      </div>
       {/* Image container */}
       <div className="product-image-container aspect-square relative overflow-hidden">
         {/* Purity badge */}

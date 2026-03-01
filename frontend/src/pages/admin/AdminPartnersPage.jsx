@@ -109,7 +109,7 @@ export default function AdminPartnersPage() {
       {showCreate && (
         <div className="bg-[#1C1C1E] border border-[#FF3B30]/20 p-4 space-y-3" data-testid="create-partner-form">
           <h3 className="text-xs font-bold text-[#FF3B30] uppercase">Create Partner</h3>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             <Input value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))}
               placeholder="Display Name" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8" />
             <Input value={form.username} onChange={e => setForm(f => ({...f, username: e.target.value}))}
@@ -118,16 +118,37 @@ export default function AdminPartnersPage() {
               placeholder="Password" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8" />
             <Input value={form.promoCode} onChange={e => setForm(f => ({...f, promoCode: e.target.value.toUpperCase()}))}
               placeholder="PROMO CODE" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8 font-mono" />
-            <div className="flex gap-1">
-              <Input type="number" step="0.01" value={form.commissionRate}
-                onChange={e => setForm(f => ({...f, commissionRate: parseFloat(e.target.value) || 0}))}
-                className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8 w-20" />
-              <Button onClick={createPartner} className="bg-[#34C759] hover:bg-[#2da84c] text-white rounded-none h-8 text-xs px-3">
-                <Check className="w-3 h-3" />
-              </Button>
-            </div>
+            <Input type="number" step="1" value={form.promoDiscount}
+              onChange={e => setForm(f => ({...f, promoDiscount: parseFloat(e.target.value) || 0}))}
+              placeholder="Promo % Off" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8" data-testid="partner-promo-discount" />
+            <Input type="number" step="0.01" value={form.commissionRate}
+              onChange={e => setForm(f => ({...f, commissionRate: parseFloat(e.target.value) || 0}))}
+              placeholder="Commission Rate (0.20 = 20%)" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8" />
           </div>
-          <p className="text-[9px] text-[#52525B]">Commission rate: 0.20 = 20%. A promo code will be auto-created in the system.</p>
+          <div className="flex items-center gap-4 mt-2">
+            <span className="text-[10px] text-[#52525B] uppercase tracking-wider font-bold">Compensation:</span>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="compType" checked={form.compensationType === 'revenue_share'}
+                onChange={() => setForm(f => ({...f, compensationType: 'revenue_share'}))}
+                className="accent-[#FF3B30]" />
+              <span className="text-xs text-white">Revenue Share</span>
+            </label>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="compType" checked={form.compensationType === 'reward_points'}
+                onChange={() => setForm(f => ({...f, compensationType: 'reward_points'}))}
+                className="accent-[#FFD700]" />
+              <span className="text-xs text-white">Reward Points</span>
+            </label>
+            {form.compensationType === 'reward_points' && (
+              <Input type="number" value={form.rewardPointsPerPeriod}
+                onChange={e => setForm(f => ({...f, rewardPointsPerPeriod: parseInt(e.target.value) || 0}))}
+                placeholder="Points/Period" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8 w-32" data-testid="partner-reward-points" />
+            )}
+          </div>
+          <Button onClick={createPartner} className="bg-[#34C759] hover:bg-[#2da84c] text-white rounded-none h-8 text-xs px-4 font-bold">
+            <Check className="w-3 h-3 mr-1" /> Create Partner
+          </Button>
+          <p className="text-[9px] text-[#52525B]">Commission rate: 0.20 = 20%. Promo % Off: discount given to their customers. A promo code will be auto-created.</p>
         </div>
       )}
 

@@ -39,20 +39,23 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 - [x] **Customer Analytics Dashboard** — KPIs (CLV, AOV, repeat rate), tier distribution, top customers
 - [x] **Promo code editing** — Admin can edit discount %, type, min order, max uses
 - [x] Customer auth (register, login, profile, orders, addresses, reviews, loyalty, referral codes)
-- [x] **Product reviews with profanity filter** — Per-product reviews, vulgar language rejection, admin censor/hide/delete
+- [x] **Product reviews with star ratings and profanity filter** — Per-product 1-5 star ratings, vulgar language rejection, admin censor/hide/delete
 - [x] Multi-tiered loyalty program with dynamic per-tier dollar breakdowns on Rewards page
 - [x] Price Match Guarantee (auto + manual, URL security scanning, floor prices)
 - [x] Social referral contest (90-day cycles, leaderboard)
 - [x] Partner/Affiliate program:
-  - Copy promo code button, pay period dates, deposit history
+  - Promo discount % text display (copy button removed)
+  - Pay period dates, deposit history
   - **Compensation options**: Revenue share OR reward points per period
   - **Promo discount %**: Set when creating partner
   - Social Media Influencer Tips section
   - Admin: clicks & conversion % per pay period
+  - **Admin Edit Partner**: Full edit form matching Add Partner (compensation_type, promo_discount, reward_points)
 - [x] **Shop page**: Inline filter buttons (Both/Individual/Bulk), individual first, no view toggle
 - [x] **Scroll to top** on every page navigation site-wide
 - [x] **Sign out redirects** — Admin and partner logout → homepage
-- [x] **Product images**: Default vial image with name/dosage overlay; admin can upload custom
+- [x] **Product images**: Grid-based sprite cropping system + individual dedicated photos, images fill containers
+- [x] **Admin sidebar**: Clean layout without "Back to Site" link
 - [x] Newsletter, contact form, abandoned cart recovery, visitor tracking
 - [x] Backend refactored into modular router files
 

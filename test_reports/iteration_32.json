@@ -1,0 +1,174 @@
+{
+  "summary": "Iteration 32: Testing newly implemented batch of features for Red Pepper Labs. Backend: 12/12 tests passed (100%). Frontend: 22/22 feature tests verified. Fixed profanity filter bug - now correctly catches words like 'fucking' (contains 'fuck').",
+
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+
+  "passed_tests": [
+    {
+      "category": "Admin Login/Logout",
+      "tests": [
+        "POST /api/admin/login with admin/Peptiderichgang works - returns token",
+        "Admin logout redirects to homepage / (not /admin)"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Partner Login/Logout",
+      "tests": [
+        "POST /api/partners/login with testinfluencer/Partner123 works - returns token",
+        "Partner logout redirects to homepage / (not /partners)"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Scroll to Top",
+      "tests": [
+        "Navigate from /shop (scrolled to bottom) to /rewards - page starts at top (Y=0)"
+      ],
+      "result": "PASS - 1/1"
+    },
+    {
+      "category": "Shop Page Filters",
+      "tests": [
+        "Shop page has 3 inline filter buttons: Both, Individual, Bulk",
+        "'Both' filter has red background (selected by default)",
+        "Shop page does NOT have a grid/list view mode toggle",
+        "Products show individual first, bulk second when 'Both' selected"
+      ],
+      "result": "PASS - 4/4"
+    },
+    {
+      "category": "Partner Dashboard Features",
+      "tests": [
+        "Dashboard shows compensation type label (REV SHARE or PTS/PERIOD)",
+        "Dashboard has copy promo code button (data-testid='copy-promo-btn')",
+        "Dashboard has pay period schedule line (1st-15th | 16th-End of Month)",
+        "Dashboard has Social Media Influencer Tips section at bottom"
+      ],
+      "result": "PASS - 4/4"
+    },
+    {
+      "category": "Admin Promo Codes API",
+      "tests": [
+        "PUT /api/admin/promo-codes/{id} updates discount value successfully",
+        "Edit changes verified via GET /api/admin/promo-codes"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Admin Promo Codes UI",
+      "tests": [
+        "Admin promo codes page loads",
+        "Edit button (pencil icon) present on each promo code card"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Admin Reviews Censor API",
+      "tests": [
+        "PATCH /api/admin/reviews/{id}/censor censors review text",
+        "Censored review shows 'censored: true' flag"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Admin Reviews UI",
+      "tests": [
+        "Admin reviews page loads",
+        "Censor button (shield icon) present on each review card"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Product Reviews API",
+      "tests": [
+        "GET /api/reviews/product/bpc-157 returns product-specific reviews",
+        "GET /api/reviews/product/nonexistent returns empty reviews list"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Profanity Filter",
+      "tests": [
+        "POST /api/reviews rejects review with 'fucking' (contains 'fuck')",
+        "POST /api/reviews accepts clean review text"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Admin Partners Page",
+      "tests": [
+        "Partners page has create form with promo discount % field",
+        "Create form has compensation type radio buttons (Revenue Share / Reward Points)"
+      ],
+      "result": "PASS - 2/2"
+    },
+    {
+      "category": "Regression Tests",
+      "tests": [
+        "Homepage loads correctly",
+        "Rewards page loads correctly",
+        "Root API endpoint accessible",
+        "Products/custom endpoint accessible",
+        "Loyalty/tiers endpoint returns 4 tiers"
+      ],
+      "result": "PASS - 5/5"
+    }
+  ],
+
+  "test_report_links": [
+    "/app/backend/tests/test_iter32_features.py",
+    "/app/test_reports/pytest/pytest_results_iter32.xml"
+  ],
+
+  "action_items": [],
+
+  "critical_code_review_comments": [
+    "Fixed profanity filter bug - _contains_vulgar() now checks if vulgar words are substrings of any word (e.g., 'fucking' contains 'fuck')"
+  ],
+
+  "updated_files": [
+    "/app/backend/routers/customers.py (profanity filter fix)",
+    "/app/backend/tests/test_iter32_features.py"
+  ],
+
+  "success_rate": {
+    "backend": "100% (12/12 tests passed)",
+    "frontend": "100% (22/22 feature tests verified)"
+  },
+
+  "test_credentials": {
+    "admin_login": "admin / Peptiderichgang (at /admin)",
+    "partner_login": "testinfluencer / Partner123 (at /partners)",
+    "age_bypass": "localStorage.setItem('redpep_age_verified', 'true')"
+  },
+
+  "seed_data_creation": "Created test promo codes and reviews for testing (auto-cleaned)",
+
+  "mocked_apis": {
+    "has_mocked_apis": false,
+    "list": []
+  },
+
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+
+  "context_for_next_testing_agent": "All 9 feature areas tested and working: 1) Admin/Partner logout redirects to homepage. 2) ScrollToTop component works on route changes. 3) Shop page has 3 inline filter buttons (Both/Individual/Bulk) with no view toggle. 4) Partner compensation type (REV SHARE/PTS/PERIOD) shows in dashboard. 5) Partner copy promo code button works. 6) Partner tips section visible. 7) Admin promo codes have edit button with PUT endpoint. 8) Admin reviews have censor button with PATCH endpoint. 9) Profanity filter now catches vulgar word variants like 'fucking'. Shop has 30 products with default vial images.",
+
+  "bug_fixed": {
+    "description": "Profanity filter was not catching words like 'fucking' because it only checked exact word matches",
+    "root_cause": "_contains_vulgar() only checked if word was exactly in VULGAR_WORDS set, not if vulgar word was substring",
+    "fix_applied": "Updated _contains_vulgar() to check if any vulgar word is a substring of any word in the text",
+    "file": "/app/backend/routers/customers.py",
+    "verification": "Tested POST /api/reviews with 'fucking' - now returns 400 with inappropriate language message"
+  }
+}

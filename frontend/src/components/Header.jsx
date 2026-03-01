@@ -11,12 +11,11 @@ import { useCustomerAuth } from '../context/CustomerAuthContext';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const navLinks = [
-  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about' },
   { name: 'Shop', path: '/shop' },
   { name: 'Rewards', path: '/rewards' },
   { name: 'COA', path: '/coa' },
   { name: 'Track Order', path: '/track-order' },
-  { name: 'About', path: '/about' },
   { name: 'Contact', path: '/contact' },
 ];
 

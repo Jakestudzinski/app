@@ -188,11 +188,35 @@ export default function AdminPartnersPage() {
                   <p className="text-[8px] text-[#52525B]">period clicks/conv</p>
                 </div>
                 {editId === p.partnerId ? (
-                  <div className="flex items-center gap-1">
-                    <Input value={editForm.commissionRate || ''} onChange={e => setEditForm(f => ({...f, commissionRate: parseFloat(e.target.value) || 0}))}
-                      className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-7 w-16" placeholder="Rate" />
-                    <Button size="sm" onClick={() => updatePartner(p.partnerId)} className="bg-[#34C759] text-white rounded-none h-7 text-xs px-2"><Check className="w-3 h-3" /></Button>
-                    <Button size="sm" onClick={() => setEditId(null)} className="bg-[#52525B] text-white rounded-none h-7 text-xs px-2"><X className="w-3 h-3" /></Button>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-1">
+                      <Input value={editForm.name || ''} onChange={e => setEditForm(f => ({...f, name: e.target.value}))}
+                        className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-7 w-28" placeholder="Name" />
+                      <Input value={editForm.commissionRate || ''} onChange={e => setEditForm(f => ({...f, commissionRate: parseFloat(e.target.value) || 0}))}
+                        className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-7 w-16" placeholder="Rate" />
+                      <Input type="number" value={editForm.promoDiscount ?? ''} onChange={e => setEditForm(f => ({...f, promoDiscount: parseFloat(e.target.value) || 0}))}
+                        className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-7 w-20" placeholder="Promo %" data-testid="edit-promo-discount" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name={`editComp-${p.partnerId}`} checked={editForm.compensationType === 'revenue_share'}
+                          onChange={() => setEditForm(f => ({...f, compensationType: 'revenue_share'}))}
+                          className="accent-[#FF3B30]" />
+                        <span className="text-[10px] text-white">Rev Share</span>
+                      </label>
+                      <label className="flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name={`editComp-${p.partnerId}`} checked={editForm.compensationType === 'reward_points'}
+                          onChange={() => setEditForm(f => ({...f, compensationType: 'reward_points'}))}
+                          className="accent-[#FFD700]" />
+                        <span className="text-[10px] text-white">Points</span>
+                      </label>
+                      {editForm.compensationType === 'reward_points' && (
+                        <Input type="number" value={editForm.rewardPointsPerPeriod ?? ''} onChange={e => setEditForm(f => ({...f, rewardPointsPerPeriod: parseInt(e.target.value) || 0}))}
+                          className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-7 w-24" placeholder="Pts/Period" data-testid="edit-reward-points" />
+                      )}
+                      <Button size="sm" onClick={() => updatePartner(p.partnerId)} className="bg-[#34C759] text-white rounded-none h-7 text-xs px-2"><Check className="w-3 h-3" /></Button>
+                      <Button size="sm" onClick={() => setEditId(null)} className="bg-[#52525B] text-white rounded-none h-7 text-xs px-2"><X className="w-3 h-3" /></Button>
+                    </div>
                   </div>
                 ) : (
                   <>

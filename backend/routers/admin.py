@@ -180,6 +180,11 @@ async def admin_toggle_stock(product_id: str, body: dict, username: str = Depend
         "lowStock": low_stock,
         "updatedAt": datetime.now(timezone.utc).isoformat(),
     }
+    # Per-variant stock: individualInStock / bulkInStock
+    if "individualInStock" in body:
+        update_fields["individualInStock"] = body["individualInStock"]
+    if "bulkInStock" in body:
+        update_fields["bulkInStock"] = body["bulkInStock"]
     if "quantity" in body:
         update_fields["quantity"] = body["quantity"]
     if "restockDate" in body:

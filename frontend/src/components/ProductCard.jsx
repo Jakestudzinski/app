@@ -111,9 +111,23 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
         </h3>
         
         {/* Dosage */}
-        <p className="text-sm text-[#52525B] mb-3">
+        <p className="text-sm text-[#52525B] mb-1">
           {product.dosage}
         </p>
+
+        {/* Rating */}
+        {rating && rating.count > 0 && (
+          <div className="flex items-center gap-1.5 mb-3" data-testid={`product-rating-${product.id}`}>
+            <div className="flex gap-0.5">
+              {[1,2,3,4,5].map(i => (
+                <Star key={i} className={`w-3 h-3 ${i <= Math.round(rating.avg) ? 'fill-[#FF9500] text-[#FF9500]' : 'text-[#333]'}`} />
+              ))}
+            </div>
+            <span className="text-xs text-[#FF9500] font-bold">{rating.avg}</span>
+            <span className="text-[10px] text-[#52525B]">({rating.count})</span>
+          </div>
+        )}
+        {(!rating || rating.count === 0) && <div className="mb-3" />}
 
         {/* Description */}
         <p className="text-sm text-[#A1A1AA] mb-4 line-clamp-2">

@@ -1,4 +1,3 @@
-import { Helmet } from 'react-helmet-async';
 import { useEffect } from 'react';
 
 const DOMAIN = 'https://redpep.shop';
@@ -11,7 +10,6 @@ const SEO_DEFAULTS = {
   keywords: 'research peptides, buy peptides, BPC-157, GHK-Cu, GLP-1, retatrutide, reta, biohacking, peptide research, TB-500, MOTS-C, tesamorelin, 5-Amino-1MQ, Red Pepper Labs, peptide supplier, high purity peptides',
 };
 
-// Page-specific SEO configs
 const PAGE_SEO = {
   '/': {
     title: 'Red Pepper Labs | Premium Research Peptides — BPC-157, GHK-Cu, GLP, Retatrutide',
@@ -80,7 +78,6 @@ const PAGE_SEO = {
   },
 };
 
-// Generate product-specific SEO
 function getProductSEO(product) {
   if (!product) return {};
   const name = `${product.name} ${product.dosage}`;
@@ -92,6 +89,41 @@ function getProductSEO(product) {
   };
 }
 
+// Set or update a meta tag
+function setMeta(attr, key, content) {
+  let el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+// Set or update a link tag
+function setLink(rel, href) {
+  let el = document.querySelector(`link[rel="${rel}"]`);
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', rel);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
+// Inject or update a JSON-LD script
+function setJsonLd(id, data) {
+  let el = document.getElementById(id);
+  if (!data) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('script');
+    el.id = id;
+    el.type = 'application/ld+json';
+    document.head.appendChild(el);
+  }
+  el.textContent = JSON.stringify(data);
+}
+
 export function SEOHead({ path, product, customTitle, customDescription }) {
   const pageSeo = PAGE_SEO[path] || {};
   const productSeo = product ? getProductSEO(product) : {};
@@ -100,152 +132,116 @@ export function SEOHead({ path, product, customTitle, customDescription }) {
   const description = customDescription || productSeo.description || pageSeo.description || SEO_DEFAULTS.description;
   const keywords = productSeo.keywords || pageSeo.keywords || SEO_DEFAULTS.keywords;
   const canonical = `${DOMAIN}${path || '/'}`;
-  const image = DEFAULT_IMAGE;
 
-  return (
-    <Helmet>
-      {/* Primary */}
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <meta name="keywords" content={keywords} />
-      <link rel="canonical" href={canonical} />
-
-      {/* Open Graph */}
-      <meta property="og:type" content="website" />
-      <meta property="og:site_name" content={SITE_NAME} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={canonical} />
-      <meta property="og:image" content={image} />
-      <meta property="og:locale" content="en_US" />
-
-      {/* Twitter */}
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
-    </Helmet>
-  );
-}
-
-// Helper to inject JSON-LD into document head
-function useJsonLd(id, schema) {
   useEffect(() => {
-    if (!schema) return;
-    const existing = document.getElementById(id);
-    if (existing) existing.remove();
-    const script = document.createElement('script');
-    script.id = id;
-    script.type = 'application/ld+json';
-    script.textContent = JSON.stringify(schema);
-    document.head.appendChild(script);
-    return () => { const el = document.getElementById(id); if (el) el.remove(); };
-  }, [id, schema]);
+    document.title = title;
+    setMeta('name', 'description', description);
+    setMeta('name', 'keywords', keywords);
+    setLink('canonical', canonical);
+
+    // Open Graph
+    setMeta('property', 'og:type', 'website');
+    setMeta('property', 'og:site_name', SITE_NAME);
+    setMeta('property', 'og:title', title);
+    setMeta('property', 'og:description', description);
+    setMeta('property', 'og:url', canonical);
+    setMeta('property', 'og:image', DEFAULT_IMAGE);
+    setMeta('property', 'og:locale', 'en_US');
+
+    // Twitter
+    setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:title', title);
+    setMeta('name', 'twitter:description', description);
+    setMeta('name', 'twitter:image', DEFAULT_IMAGE);
+  }, [title, description, keywords, canonical]);
+
+  return null;
 }
 
-// JSON-LD Organization schema
 export function OrganizationSchema() {
-  useJsonLd('ld-organization', {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: SITE_NAME,
-    url: DOMAIN,
-    logo: DEFAULT_IMAGE,
-    description: SEO_DEFAULTS.description,
-    sameAs: [],
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'customer service',
-      url: `${DOMAIN}/contact`,
-    },
-  });
+  useEffect(() => {
+    setJsonLd('ld-organization', {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: DOMAIN,
+      logo: DEFAULT_IMAGE,
+      description: SEO_DEFAULTS.description,
+      sameAs: [],
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', url: `${DOMAIN}/contact` },
+    });
+    return () => setJsonLd('ld-organization', null);
+  }, []);
   return null;
 }
 
-// JSON-LD WebSite schema with SearchAction
 export function WebSiteSchema() {
-  useJsonLd('ld-website', {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE_NAME,
-    url: DOMAIN,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${DOMAIN}/shop?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
-  });
+  useEffect(() => {
+    setJsonLd('ld-website', {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: DOMAIN,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${DOMAIN}/shop?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    });
+    return () => setJsonLd('ld-website', null);
+  }, []);
   return null;
 }
 
-// JSON-LD Product schema
 export function ProductSchema({ product, rating }) {
-  const price = product?.singlePrice || product?.bulkPrice;
-  const schema = product ? {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: `${product.name} ${product.dosage}`,
-    description: product.description,
-    brand: { '@type': 'Brand', name: SITE_NAME },
-    url: `${DOMAIN}/shop`,
-    image: DEFAULT_IMAGE,
-    offers: {
-      '@type': 'Offer',
-      price: price,
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-      seller: { '@type': 'Organization', name: SITE_NAME },
-    },
-    ...(rating && rating.count > 0 ? {
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: rating.avg,
-        reviewCount: rating.count,
-        bestRating: 5,
-        worstRating: 1,
-      },
-    } : {}),
-  } : null;
-  useJsonLd('ld-product', schema);
+  useEffect(() => {
+    if (!product) { setJsonLd('ld-product', null); return; }
+    const price = product.singlePrice || product.bulkPrice;
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: `${product.name} ${product.dosage}`,
+      description: product.description,
+      brand: { '@type': 'Brand', name: SITE_NAME },
+      url: `${DOMAIN}/shop`,
+      image: DEFAULT_IMAGE,
+      offers: { '@type': 'Offer', price, priceCurrency: 'USD', availability: 'https://schema.org/InStock', seller: { '@type': 'Organization', name: SITE_NAME } },
+    };
+    if (rating?.count > 0) {
+      schema.aggregateRating = { '@type': 'AggregateRating', ratingValue: rating.avg, reviewCount: rating.count, bestRating: 5, worstRating: 1 };
+    }
+    setJsonLd('ld-product', schema);
+    return () => setJsonLd('ld-product', null);
+  }, [product, rating]);
   return null;
 }
 
-// JSON-LD BreadcrumbList
 export function BreadcrumbSchema({ items }) {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: item.name,
-      item: `${DOMAIN}${item.path}`,
-    })),
-  };
-  useJsonLd('ld-breadcrumb', schema);
+  useEffect(() => {
+    setJsonLd('ld-breadcrumb', {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: items.map((item, i) => ({
+        '@type': 'ListItem', position: i + 1, name: item.name, item: `${DOMAIN}${item.path}`,
+      })),
+    });
+    return () => setJsonLd('ld-breadcrumb', null);
+  }, [items]);
   return null;
 }
 
-// JSON-LD ItemList for the shop page (all products)
 export function ProductListSchema({ products }) {
-  const schema = products?.length ? {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    itemListElement: products.slice(0, 30).map((p, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      item: {
-        '@type': 'Product',
-        name: `${p.name} ${p.dosage}`,
-        description: p.description?.slice(0, 160),
-        offers: {
-          '@type': 'Offer',
-          price: p.singlePrice || p.bulkPrice,
-          priceCurrency: 'USD',
-        },
-      },
-    })),
-  } : null;
-  useJsonLd('ld-productlist', schema);
+  useEffect(() => {
+    if (!products?.length) { setJsonLd('ld-productlist', null); return; }
+    setJsonLd('ld-productlist', {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      itemListElement: products.slice(0, 30).map((p, i) => ({
+        '@type': 'ListItem', position: i + 1,
+        item: { '@type': 'Product', name: `${p.name} ${p.dosage}`, description: p.description?.slice(0, 160), offers: { '@type': 'Offer', price: p.singlePrice || p.bulkPrice, priceCurrency: 'USD' } },
+      })),
+    });
+    return () => setJsonLd('ld-productlist', null);
+  }, [products]);
   return null;
 }

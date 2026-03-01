@@ -326,6 +326,24 @@ export const AccountPage = () => {
             {/* Submit Review */}
             <div className="bg-[#0A0A0A] border border-white/10 p-5 mb-6">
               <h2 className="text-base font-semibold text-white mb-3">Leave a Review</h2>
+              {/* Product Selector */}
+              <div className="mb-3">
+                <label className="text-xs text-[#A1A1AA] block mb-1">Select Product</label>
+                <select
+                  value={reviewForm.productId}
+                  onChange={e => {
+                    const p = getAllProducts().find(pr => pr.id === e.target.value);
+                    setReviewForm(f => ({ ...f, productId: e.target.value, productName: p ? `${p.name} ${p.dosage}` : '' }));
+                  }}
+                  className="w-full bg-[#1C1C1E] border border-white/10 text-white text-sm h-10 px-3 focus:outline-none focus:border-[#FF3B30]"
+                  data-testid="review-product-select"
+                >
+                  <option value="">Choose a product...</option>
+                  {getAllProducts().map(p => (
+                    <option key={p.id} value={p.id}>{p.name} — {p.dosage}</option>
+                  ))}
+                </select>
+              </div>
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-sm text-[#A1A1AA]">Rating:</span>
                 {[1,2,3,4,5].map(i => (

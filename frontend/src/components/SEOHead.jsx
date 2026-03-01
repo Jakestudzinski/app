@@ -128,9 +128,24 @@ export function SEOHead({ path, product, customTitle, customDescription }) {
   );
 }
 
+// Helper to inject JSON-LD into document head
+function useJsonLd(id, schema) {
+  useEffect(() => {
+    if (!schema) return;
+    const existing = document.getElementById(id);
+    if (existing) existing.remove();
+    const script = document.createElement('script');
+    script.id = id;
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(schema);
+    document.head.appendChild(script);
+    return () => { const el = document.getElementById(id); if (el) el.remove(); };
+  }, [id, schema]);
+}
+
 // JSON-LD Organization schema
 export function OrganizationSchema() {
-  const schema = {
+  useJsonLd('ld-organization', {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_NAME,
@@ -143,17 +158,13 @@ export function OrganizationSchema() {
       contactType: 'customer service',
       url: `${DOMAIN}/contact`,
     },
-  };
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-    </Helmet>
-  );
+  });
+  return null;
 }
 
 // JSON-LD WebSite schema with SearchAction
 export function WebSiteSchema() {
-  const schema = {
+  useJsonLd('ld-website', {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
@@ -163,19 +174,14 @@ export function WebSiteSchema() {
       target: `${DOMAIN}/shop?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
-  };
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-    </Helmet>
-  );
+  });
+  return null;
 }
 
 // JSON-LD Product schema
 export function ProductSchema({ product, rating }) {
-  if (!product) return null;
-  const price = product.singlePrice || product.bulkPrice;
-  const schema = {
+  const price = product?.singlePrice || product?.bulkPrice;
+  const schema = product ? {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: `${product.name} ${product.dosage}`,
@@ -190,21 +196,18 @@ export function ProductSchema({ product, rating }) {
       availability: 'https://schema.org/InStock',
       seller: { '@type': 'Organization', name: SITE_NAME },
     },
-  };
-  if (rating && rating.count > 0) {
-    schema.aggregateRating = {
-      '@type': 'AggregateRating',
-      ratingValue: rating.avg,
-      reviewCount: rating.count,
-      bestRating: 5,
-      worstRating: 1,
-    };
-  }
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-    </Helmet>
-  );
+    ...(rating && rating.count > 0 ? {
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: rating.avg,
+        reviewCount: rating.count,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    } : {}),
+  } : null;
+  useJsonLd('ld-product', schema);
+  return null;
 }
 
 // JSON-LD BreadcrumbList
@@ -219,17 +222,13 @@ export function BreadcrumbSchema({ items }) {
       item: `${DOMAIN}${item.path}`,
     })),
   };
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-    </Helmet>
-  );
+  useJsonLd('ld-breadcrumb', schema);
+  return null;
 }
 
 // JSON-LD ItemList for the shop page (all products)
 export function ProductListSchema({ products }) {
-  if (!products?.length) return null;
-  const schema = {
+  const schema = products?.length ? {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     itemListElement: products.slice(0, 30).map((p, i) => ({
@@ -246,10 +245,7 @@ export function ProductListSchema({ products }) {
         },
       },
     })),
-  };
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-    </Helmet>
-  );
+  } : null;
+  useJsonLd('ld-productlist', schema);
+  return null;
 }

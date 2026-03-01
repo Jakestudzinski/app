@@ -172,6 +172,19 @@ async def get_public_reviews():
     return {"reviews": reviews, "averageRating": avg, "totalCount": len(ratings)}
 
 
+@router.get("/reviews/product/{product_id}")
+async def get_product_reviews(product_id: str):
+    """Get reviews for a specific product."""
+    reviews = await db.reviews.find(
+        {"productId": product_id, "status": "active"},
+        {"_id": 0, "email": 0}
+    ).sort("createdAt", -1).to_list(50)
+    ratings = [r["rating"] for r in reviews]
+    avg = round(sum(ratings) / len(ratings), 1) if ratings else 0
+    return {"reviews": reviews, "averageRating": avg, "totalCount": len(ratings)}
+
+
+
 # --- Public Loyalty Tiers ---
 
 @router.get("/loyalty/tiers")

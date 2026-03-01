@@ -320,6 +320,9 @@ export const ShopPage = () => {
               </button>
             ))}
           </div>
+          <p className="mt-2 text-[11px] text-[#FF6B00]" data-testid="shipping-info">
+            Some items available in bulk only. All items ship from US. Bulk items ship from AZ. Single items ship from FL.
+          </p>
         </motion.div>
 
         {/* Results count */}

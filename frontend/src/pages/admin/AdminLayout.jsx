@@ -19,6 +19,7 @@ const navItems = [
   { to: '/admin/reviews', icon: Star, label: 'Reviews' },
   { to: '/admin/loyalty', icon: Award, label: 'Loyalty' },
   { to: '/admin/messages', icon: MessageSquare, label: 'Messages' },
+  { to: '/admin/seo', icon: BarChart3, label: 'SEO' },
 ];
 
 const Trend = ({ current, previous }) => {

@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useParams, useLocation } from "react-router-dom";
-import { HelmetProvider } from "react-helmet-async";
-import { SEOHead, OrganizationSchema, WebSiteSchema } from "./components/SEOHead";
+import { OrganizationSchema, WebSiteSchema } from "./components/SEOHead";
 
 // Scroll to top on route change
 function ScrollToTop() {
@@ -120,12 +119,11 @@ function ReferralRedirect() {
 
 function App() {
   return (
-    <HelmetProvider>
+    <BrowserRouter>
       <OrganizationSchema />
       <WebSiteSchema />
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
+      <ScrollToTop />
+      <Routes>
         {/* Referral short link */}
         <Route path="/r/:code" element={<ReferralRedirect />} />
 
@@ -170,8 +168,7 @@ function App() {
           <Route path="/rewards" element={<RewardsPage />} />
         </Route>
       </Routes>
-      </BrowserRouter>
-    </HelmetProvider>
+    </BrowserRouter>
   );
 }
 

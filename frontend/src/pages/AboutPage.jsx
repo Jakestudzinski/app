@@ -12,6 +12,7 @@ import {
   Zap
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { SEOHead, BreadcrumbSchema } from '../components/SEOHead';
 
 const values = [
   {

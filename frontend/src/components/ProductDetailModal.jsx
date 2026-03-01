@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink, Check, BookOpen, Clock } from 'lucide-react';
+import { X, FlaskConical, FileCheck, Beaker, ShoppingCart, AlertTriangle, ExternalLink, Check, BookOpen, Clock, Star } from 'lucide-react';
 import { Button } from './ui/button';
 import PriceMatchTool from './PriceMatchTool';
 import {

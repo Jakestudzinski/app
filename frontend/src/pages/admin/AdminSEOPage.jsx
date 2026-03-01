@@ -199,19 +199,54 @@ export default function AdminSEOPage() {
         </div>
       )}
 
-      {/* Target Keywords */}
+      {/* Target Keywords (Editable) */}
       <div className="bg-[#0A0A0A] border border-white/10 p-4" data-testid="keywords-section">
         <h2 className="text-sm font-semibold text-white flex items-center gap-2 mb-3">
           <Tag className="w-4 h-4 text-[#FF3B30]" />
           Target Keywords ({data.keywords.length})
         </h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 mb-3">
           {data.keywords.map(kw => (
-            <span key={kw} className="bg-[#1C1C1E] border border-white/5 text-xs text-[#A1A1AA] px-2 py-1">
+            <span key={kw} className="bg-[#1C1C1E] border border-white/5 text-xs text-[#A1A1AA] px-2 py-1 inline-flex items-center gap-1.5 group">
               {kw}
+              <button
+                onClick={async () => {
+                  const updated = data.keywords.filter(k => k !== kw);
+                  setData(d => ({ ...d, keywords: updated }));
+                  setSavingKw(true);
+                  await fetch(`${API}/api/admin/seo/keywords`, { method: 'PUT', headers, body: JSON.stringify({ keywords: updated }) });
+                  setSavingKw(false);
+                }}
+                className="text-[#52525B] hover:text-[#FF3B30] transition-colors"
+                data-testid={`remove-keyword-${kw.replace(/\s+/g, '-')}`}
+              >
+                <X className="w-3 h-3" />
+              </button>
             </span>
           ))}
         </div>
+        <form onSubmit={async (e) => {
+          e.preventDefault();
+          const kw = newKeyword.trim();
+          if (!kw || data.keywords.includes(kw)) return;
+          const updated = [...data.keywords, kw];
+          setData(d => ({ ...d, keywords: updated }));
+          setNewKeyword('');
+          setSavingKw(true);
+          await fetch(`${API}/api/admin/seo/keywords`, { method: 'PUT', headers, body: JSON.stringify({ keywords: updated }) });
+          setSavingKw(false);
+        }} className="flex gap-2">
+          <Input
+            value={newKeyword}
+            onChange={e => setNewKeyword(e.target.value)}
+            placeholder="Add keyword..."
+            className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-xs h-8 flex-1"
+            data-testid="new-keyword-input"
+          />
+          <Button type="submit" disabled={savingKw || !newKeyword.trim()} className="bg-[#FF3B30] text-white rounded-none h-8 text-xs px-3" data-testid="add-keyword-btn">
+            <Plus className="w-3 h-3 mr-1" /> Add
+          </Button>
+        </form>
       </div>
     </div>
   );

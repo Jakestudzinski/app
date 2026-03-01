@@ -10,7 +10,9 @@ export default function AdminSEOPage() {
   const { token } = useAdminAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const headers = { Authorization: `Bearer ${token}` };
+  const [newKeyword, setNewKeyword] = useState('');
+  const [savingKw, setSavingKw] = useState(false);
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   useEffect(() => {
     fetch(`${API}/api/admin/seo`, { headers })

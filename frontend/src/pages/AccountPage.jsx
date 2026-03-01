@@ -7,7 +7,7 @@ import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useCart } from '../context/CartContext';
-import { individualProducts, bulkOnlyProducts } from '../data/products';
+import { individualProducts, bulkOnlyProducts, getAllProducts } from '../data/products';
 import { getProductImage } from '../data/productImages';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -34,7 +34,7 @@ export const AccountPage = () => {
   const [addressForm, setAddressForm] = useState({ label: '', address: '', city: '', state: '', zipCode: '' });
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [myReviews, setMyReviews] = useState([]);
-  const [reviewForm, setReviewForm] = useState({ rating: 5, text: '' });
+  const [reviewForm, setReviewForm] = useState({ rating: 5, text: '', productId: '', productName: '' });
   const [reviewMsg, setReviewMsg] = useState('');
   const [loyalty, setLoyalty] = useState({ points: 0, transactions: [], settings: {} });
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
@@ -81,10 +81,11 @@ export const AccountPage = () => {
 
   const submitReview = async () => {
     if (!reviewForm.text.trim()) return;
+    if (!reviewForm.productId) { setReviewMsg('Please select a product'); return; }
     setReviewMsg('');
     const res = await fetch(`${BACKEND_URL}/api/reviews`, { method: 'POST', headers, body: JSON.stringify(reviewForm) });
     if (res.ok) {
-      setReviewForm({ rating: 5, text: '' });
+      setReviewForm({ rating: 5, text: '', productId: '', productName: '' });
       setReviewMsg('Review submitted! Thank you.');
       const r = await fetch(`${BACKEND_URL}/api/auth/reviews`, { headers });
       setMyReviews((await r.json()).reviews || []);

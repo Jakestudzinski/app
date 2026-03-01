@@ -190,11 +190,11 @@ export default function AdminProductsPage() {
                 className="bg-[#111] border-white/10 rounded-none text-white" placeholder="product-slug" />
             </div>
             <div className="md:col-span-2">
-              <label className="text-xs text-[#52525B] uppercase mb-1 block">Image URL</label>
+              <label className="text-xs text-[#52525B] uppercase mb-1 block">Image URL <span className="text-[#A1A1AA] normal-case">(leave blank to use default vial image with product name overlay)</span></label>
               <div className="flex gap-2">
                 <Input value={form.imageUrl}
                   onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))}
-                  className="bg-[#111] border-white/10 rounded-none text-white flex-1" placeholder="https://..." />
+                  className="bg-[#111] border-white/10 rounded-none text-white flex-1" placeholder="Leave blank for default or enter custom URL..." />
                 {form.imageUrl && (
                   <div className="w-10 h-10 bg-[#111] border border-white/10 flex-shrink-0 overflow-hidden">
                     <img src={form.imageUrl} alt="" className="w-full h-full object-cover" />

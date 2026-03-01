@@ -25,11 +25,28 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
   const [bulkQuantity, setBulkQuantity] = useState('10');
   const [addedToCart, setAddedToCart] = useState(false);
   const [localMatch, setLocalMatch] = useState(null);
+  const [productReviews, setProductReviews] = useState([]);
+  const [reviewAvg, setReviewAvg] = useState(0);
+  const [reviewCount, setReviewCount] = useState(0);
   
   const { addToCart, setIsCartOpen } = useCart();
+  const API = process.env.REACT_APP_BACKEND_URL;
 
   // Use either prop-provided match or locally matched price
   const activeMatch = localMatch || activePriceMatch;
+
+  useEffect(() => {
+    if (product?.id && isOpen) {
+      fetch(`${API}/api/reviews/product/${product.id}`)
+        .then(r => r.json())
+        .then(d => {
+          setProductReviews(d.reviews || []);
+          setReviewAvg(d.averageRating || 0);
+          setReviewCount(d.totalCount || 0);
+        })
+        .catch(() => {});
+    }
+  }, [product?.id, isOpen]);
 
   if (!product) return null;
 

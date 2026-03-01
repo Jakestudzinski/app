@@ -368,6 +368,7 @@ export const ShopPage = () => {
           onPriceMatched={handlePriceMatched}
           totalMatches={totalMatches}
           activePriceMatch={selectedProduct ? priceMatches[selectedProduct.id] : null}
+          variantStock={selectedProduct ? getVariantStock(selectedProduct.id) : null}
         />
 
         {/* Recently Viewed */}

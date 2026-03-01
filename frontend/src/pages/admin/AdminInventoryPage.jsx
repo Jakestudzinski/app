@@ -53,10 +53,39 @@ export default function AdminInventoryPage() {
   const toggleStock = async (productId, currentlyInStock) => {
     const newVal = !currentlyInStock;
     setStock(prev => ({ ...prev, [productId]: newVal }));
-    if (newVal) setLowStockMap(prev => ({ ...prev, [productId]: false }));
+    if (newVal) {
+      setLowStockMap(prev => ({ ...prev, [productId]: false }));
+      // When toggling fully in stock, set both variants in stock
+      setVariantStock(prev => ({ ...prev, [productId]: { individualInStock: true, bulkInStock: true } }));
+      await fetch(`${API}/api/admin/stock/${productId}`, {
+        method: 'POST', headers,
+        body: JSON.stringify({ inStock: true, lowStock: false, individualInStock: true, bulkInStock: true }),
+      });
+    } else {
+      // When toggling fully out of stock, set both variants out
+      setVariantStock(prev => ({ ...prev, [productId]: { individualInStock: false, bulkInStock: false } }));
+      await fetch(`${API}/api/admin/stock/${productId}`, {
+        method: 'POST', headers,
+        body: JSON.stringify({ inStock: false, lowStock: false, individualInStock: false, bulkInStock: false }),
+      });
+    }
+  };
+
+  const toggleVariantStock = async (productId, variant) => {
+    const current = variantStock[productId] || { individualInStock: stock[productId] !== false, bulkInStock: stock[productId] !== false };
+    const newVariant = { ...current, [variant]: !current[variant] };
+    const anyInStock = newVariant.individualInStock || newVariant.bulkInStock;
+    setVariantStock(prev => ({ ...prev, [productId]: newVariant }));
+    setStock(prev => ({ ...prev, [productId]: anyInStock }));
+    if (!anyInStock) setLowStockMap(prev => ({ ...prev, [productId]: false }));
     await fetch(`${API}/api/admin/stock/${productId}`, {
       method: 'POST', headers,
-      body: JSON.stringify({ inStock: newVal, lowStock: newVal ? lowStockMap[productId] || false : false }),
+      body: JSON.stringify({
+        inStock: anyInStock,
+        lowStock: anyInStock ? lowStockMap[productId] || false : false,
+        individualInStock: newVariant.individualInStock,
+        bulkInStock: newVariant.bulkInStock,
+      }),
     });
   };
 

@@ -83,13 +83,15 @@ export const AccountPage = () => {
     if (!reviewForm.text.trim()) return;
     if (!reviewForm.productId) { setReviewMsg('Please select a product'); return; }
     setReviewMsg('');
+    // Use fresh headers with current token
+    const currentHeaders = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
     try {
-      const res = await fetch(`${BACKEND_URL}/api/reviews`, { method: 'POST', headers, body: JSON.stringify(reviewForm) });
+      const res = await fetch(`${BACKEND_URL}/api/reviews`, { method: 'POST', headers: currentHeaders, body: JSON.stringify(reviewForm) });
       const data = await res.json();
       if (res.ok) {
         setReviewForm({ rating: 5, text: '', productId: '', productName: '' });
         setReviewMsg('Review submitted! Thank you.');
-        const r = await fetch(`${BACKEND_URL}/api/auth/reviews`, { headers });
+        const r = await fetch(`${BACKEND_URL}/api/auth/reviews`, { headers: currentHeaders });
         const reviewsData = await r.json();
         setMyReviews(reviewsData.reviews || []);
       } else {

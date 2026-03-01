@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, Request, Depends
+from fastapi.responses import PlainTextResponse
 from database import db
 from auth import verify_token
 from models import NewsletterSubscribeRequest, NewsletterResponse, ContactFormRequest
@@ -13,6 +14,61 @@ import logging
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+DOMAIN = "https://redpep.shop"
+
+
+@router.get("/sitemap.xml", response_class=PlainTextResponse)
+async def sitemap():
+    pages = [
+        {"loc": "/", "priority": "1.0", "changefreq": "weekly"},
+        {"loc": "/shop", "priority": "0.9", "changefreq": "daily"},
+        {"loc": "/coa", "priority": "0.7", "changefreq": "monthly"},
+        {"loc": "/about", "priority": "0.6", "changefreq": "monthly"},
+        {"loc": "/contact", "priority": "0.5", "changefreq": "monthly"},
+        {"loc": "/rewards", "priority": "0.6", "changefreq": "weekly"},
+        {"loc": "/auth", "priority": "0.3", "changefreq": "monthly"},
+        {"loc": "/terms", "priority": "0.2", "changefreq": "yearly"},
+        {"loc": "/privacy", "priority": "0.2", "changefreq": "yearly"},
+        {"loc": "/track-order", "priority": "0.4", "changefreq": "monthly"},
+    ]
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    urls = ""
+    for p in pages:
+        urls += f"""  <url>
+    <loc>{DOMAIN}{p['loc']}</loc>
+    <lastmod>{now}</lastmod>
+    <changefreq>{p['changefreq']}</changefreq>
+    <priority>{p['priority']}</priority>
+  </url>\n"""
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{urls}</urlset>"""
+    return PlainTextResponse(content=xml, media_type="application/xml")
+
+
+@router.get("/robots.txt", response_class=PlainTextResponse)
+async def robots():
+    txt = f"""User-agent: *
+Allow: /
+Allow: /shop
+Allow: /coa
+Allow: /about
+Allow: /contact
+Allow: /rewards
+Allow: /terms
+Allow: /privacy
+
+Disallow: /admin
+Disallow: /partners
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
+Disallow: /api/
+
+Sitemap: {DOMAIN}/api/sitemap.xml
+"""
+    return PlainTextResponse(content=txt, media_type="text/plain")
 
 
 @router.get("/")

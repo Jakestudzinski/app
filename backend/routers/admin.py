@@ -1335,3 +1335,60 @@ async def admin_customer_analytics(username: str = Depends(verify_token)):
         "dailyNewCustomers": daily_new_list,
         "redemptionRate": redemption_rate,
     }
+
+
+
+@router.get("/admin/seo")
+async def get_seo_info(user=Depends(verify_token)):
+    """Get SEO configuration info for admin dashboard."""
+    domain = "https://redpep.shop"
+    verification = "DBE7OF8QnS_ublRFWHPs3C1siM2qM69YDNvuDfY5Tyo"
+
+    pages = [
+        {"path": "/", "title": "Red Pepper Labs | Premium Research Peptides — BPC-157, GHK-Cu, GLP, Retatrutide", "priority": "1.0", "changefreq": "weekly", "status": "active"},
+        {"path": "/shop", "title": "Shop Research Peptides | BPC-157, GHK-Cu, GLP, Retatrutide & More", "priority": "0.9", "changefreq": "daily", "status": "active"},
+        {"path": "/coa", "title": "Certificates of Analysis (COA) | Third-Party Tested Peptides", "priority": "0.7", "changefreq": "monthly", "status": "active"},
+        {"path": "/about", "title": "About Red Pepper Labs | Trusted Peptide Research Supplier", "priority": "0.6", "changefreq": "monthly", "status": "active"},
+        {"path": "/contact", "title": "Contact Red Pepper Labs | Peptide Research Support", "priority": "0.5", "changefreq": "monthly", "status": "active"},
+        {"path": "/rewards", "title": "Loyalty Rewards Program | Earn Points on Peptide Purchases", "priority": "0.6", "changefreq": "weekly", "status": "active"},
+        {"path": "/auth", "title": "Sign In or Register | Red Pepper Labs", "priority": "0.3", "changefreq": "monthly", "status": "active"},
+        {"path": "/terms", "title": "Terms of Service | Red Pepper Labs", "priority": "0.2", "changefreq": "yearly", "status": "active"},
+        {"path": "/privacy", "title": "Privacy Policy | Red Pepper Labs", "priority": "0.2", "changefreq": "yearly", "status": "active"},
+        {"path": "/track-order", "title": "Track Your Order | Red Pepper Labs", "priority": "0.4", "changefreq": "monthly", "status": "active"},
+    ]
+
+    # Count reviews with ratings for rich snippets
+    products_with_reviews = await db.reviews.aggregate([
+        {"$match": {"status": "active", "productId": {"$ne": None}}},
+        {"$group": {"_id": "$productId", "count": {"$sum": 1}, "avg": {"$avg": "$rating"}}},
+    ]).to_list(100)
+
+    # Schemas active
+    schemas = [
+        {"type": "Organization", "scope": "Global", "status": "active"},
+        {"type": "WebSite + SearchAction", "scope": "Global", "status": "active"},
+        {"type": "BreadcrumbList", "scope": "Per Page", "status": "active"},
+        {"type": "Product + AggregateRating", "scope": "Product Modal", "status": "active"},
+        {"type": "ItemList (30 products)", "scope": "Shop Page", "status": "active"},
+    ]
+
+    return {
+        "domain": domain,
+        "sitemapUrl": f"{domain}/api/sitemap.xml",
+        "robotsUrl": f"{domain}/api/robots.txt",
+        "googleVerification": verification,
+        "indexedPages": len(pages),
+        "pages": pages,
+        "schemas": schemas,
+        "productsWithReviews": len(products_with_reviews),
+        "richSnippets": [
+            {"productId": p["_id"], "reviewCount": p["count"], "avgRating": round(p["avg"], 1)}
+            for p in products_with_reviews
+        ],
+        "keywords": [
+            "research peptides", "buy peptides", "BPC-157", "GHK-Cu", "GLP-1",
+            "retatrutide", "reta", "biohacking", "TB-500", "MOTS-C", "peptide shop",
+            "high purity peptides", "peptide supplier", "Red Pepper Labs",
+            "bulk peptides", "NAD+", "AOD-9604", "ipamorelin", "tesamorelin",
+        ],
+    }

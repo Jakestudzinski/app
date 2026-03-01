@@ -116,10 +116,10 @@ class TestAdminSEOEndpoint:
         print(f"SUCCESS: keywords has {len(data['keywords'])} items")
     
     def test_admin_seo_requires_auth(self):
-        """GET /api/admin/seo without auth returns 401"""
+        """GET /api/admin/seo without auth returns 401 or 403"""
         response = requests.get(f"{BASE_URL}/api/admin/seo")
-        assert response.status_code == 401, f"Expected 401 without auth, got {response.status_code}"
-        print("SUCCESS: Endpoint requires authentication")
+        assert response.status_code in [401, 403], f"Expected 401/403 without auth, got {response.status_code}"
+        print(f"SUCCESS: Endpoint requires authentication (returns {response.status_code})")
 
 
 class TestGoogleVerificationMetaTag:

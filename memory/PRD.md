@@ -24,7 +24,7 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
   woocommerce_service.py # WooCommerce integration
   referral_service.py    # Referral program logic
   routers/
-    public.py            # Public endpoints
+    public.py            # Public endpoints + product ratings bulk API
     orders.py            # Order CRUD, promo validation, WC webhook
     customers.py         # Customer auth, reviews (with profanity filter), loyalty
     admin.py             # Admin panel endpoints + Customer Analytics + Review censor
@@ -40,6 +40,7 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 - [x] **Promo code editing** — Admin can edit discount %, type, min order, max uses
 - [x] Customer auth (register, login, profile, orders, addresses, reviews, loyalty, referral codes)
 - [x] **Product reviews with star ratings and profanity filter** — Per-product 1-5 star ratings, vulgar language rejection, admin censor/hide/delete
+- [x] **Product-specific reviews** — Reviews tied to individual products, per-product average ratings on product cards, reviews section in product detail modal, product selector in review form
 - [x] Multi-tiered loyalty program with dynamic per-tier dollar breakdowns on Rewards page
 - [x] Price Match Guarantee (auto + manual, URL security scanning, floor prices)
 - [x] Social referral contest (90-day cycles, leaderboard)
@@ -51,13 +52,19 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
   - Social Media Influencer Tips section
   - Admin: clicks & conversion % per pay period
   - **Admin Edit Partner**: Full edit form matching Add Partner (compensation_type, promo_discount, reward_points)
-- [x] **Shop page**: Inline filter buttons (Both/Individual/Bulk), individual first, no view toggle
+- [x] **Shop page**: Inline filter buttons (Both/Individual/Bulk), individual first, no view toggle, per-product star ratings
 - [x] **Scroll to top** on every page navigation site-wide
 - [x] **Sign out redirects** — Admin and partner logout → homepage
 - [x] **Product images**: Grid-based sprite cropping system + individual dedicated photos, images fill containers
 - [x] **Admin sidebar**: Clean layout without "Back to Site" link
 - [x] Newsletter, contact form, abandoned cart recovery, visitor tracking
 - [x] Backend refactored into modular router files
+
+## Key API Endpoints (Reviews)
+- `GET /api/reviews` — All approved reviews (site-wide)
+- `GET /api/reviews/ratings` — Bulk per-product average ratings for product cards
+- `GET /api/reviews/product/{product_id}` — Reviews for a specific product
+- `POST /api/reviews` — Submit review (requires customer auth, productId, productName, rating, text)
 
 ## Upcoming Tasks
 - [ ] **(P1) Blog/Research Section**: SEO and engagement

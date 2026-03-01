@@ -80,6 +80,8 @@ async def partner_dashboard(partner=Depends(verify_partner_token)):
             "username": p["username"],
             "promoCode": p["promoCode"],
             "commissionRate": p.get("commissionRate", 0.20),
+            "compensationType": p.get("compensationType", "revenue_share"),
+            "rewardPointsPerPeriod": p.get("rewardPointsPerPeriod", 0),
             "paymentMethod": p.get("paymentMethod"),
             "paymentHandle": p.get("paymentHandle"),
         },

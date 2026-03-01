@@ -120,9 +120,12 @@ function ReferralRedirect() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <Routes>
+    <HelmetProvider>
+      <OrganizationSchema />
+      <WebSiteSchema />
+      <BrowserRouter>
+        <ScrollToTop />
+        <Routes>
         {/* Referral short link */}
         <Route path="/r/:code" element={<ReferralRedirect />} />
 
@@ -167,7 +170,8 @@ function App() {
           <Route path="/rewards" element={<RewardsPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </HelmetProvider>
   );
 }
 

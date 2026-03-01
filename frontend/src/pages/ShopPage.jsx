@@ -94,7 +94,13 @@ export const ShopPage = () => {
 
   const isOutOfStock = (id) => {
     const s = stockStatus[id];
-    if (typeof s === 'object') return s.inStock === false;
+    if (typeof s === 'object') {
+      // If per-variant data exists, both must be out for full OOS
+      if (s.individualInStock !== undefined || s.bulkInStock !== undefined) {
+        return !s.individualInStock && !s.bulkInStock;
+      }
+      return s.inStock === false;
+    }
     return s === false;
   };
 
@@ -102,6 +108,14 @@ export const ShopPage = () => {
     const s = stockStatus[id];
     if (typeof s === 'object') return s.lowStock === true;
     return false;
+  };
+
+  const getVariantStock = (id) => {
+    const s = stockStatus[id];
+    if (typeof s === 'object' && (s.individualInStock !== undefined || s.bulkInStock !== undefined)) {
+      return { individualInStock: s.individualInStock !== false, bulkInStock: s.bulkInStock !== false };
+    }
+    return null;
   };
 
   // Get recently viewed product objects (exclude currently selected)

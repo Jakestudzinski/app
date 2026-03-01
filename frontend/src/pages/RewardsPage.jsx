@@ -124,12 +124,22 @@ export const RewardsPage = () => {
                   <div className="h-px bg-white/10 my-3" />
                   <p className="text-[10px] text-[#52525B]">{formatMin(tier.minPoints)}+ lifetime pts</p>
                   <ul className="mt-3 space-y-1.5 text-left">
-                    {(tier.perks || []).map((perk, i) => (
-                      <li key={i} className="flex items-start gap-1.5">
-                        <Check className="w-3 h-3 flex-shrink-0 mt-0.5" style={{ color: tier.color }} />
-                        <span className="text-[10px] text-[#A1A1AA]">{perk}</span>
-                      </li>
-                    ))}
+                    {(tier.perks || []).map((perk, i) => {
+                      // Dynamically update perk text to reflect actual multiplier
+                      let displayPerk = perk;
+                      if (/\d+\.?\d*x point multiplier/i.test(perk)) {
+                        displayPerk = `${tier.multiplier}x point multiplier on all purchases`;
+                      } else if (/Earn \d+\.?\d* point/i.test(perk)) {
+                        const ptsPerDollar = settings.pointsPerDollar * tier.multiplier;
+                        displayPerk = `Earn ${ptsPerDollar} point${ptsPerDollar !== 1 ? 's' : ''} per $1 spent`;
+                      }
+                      return (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <Check className="w-3 h-3 flex-shrink-0 mt-0.5" style={{ color: tier.color }} />
+                          <span className="text-[10px] text-[#A1A1AA]">{displayPerk}</span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ))}

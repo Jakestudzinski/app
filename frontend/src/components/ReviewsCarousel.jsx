@@ -99,6 +99,9 @@ export const ReviewsCarousel = () => {
                 {review.firstName?.[0]}{review.lastName?.[0]}
               </div>
               <span className="text-xs text-[#A1A1AA]">{review.firstName} {review.lastName?.[0]}.</span>
+              {review.verifiedPurchase && (
+                <span className="bg-[#34C759]/15 text-[#34C759] text-[9px] font-bold uppercase px-1.5 py-0.5 tracking-wider" data-testid="verified-badge">Verified</span>
+              )}
             </div>
           </div>
         ))}

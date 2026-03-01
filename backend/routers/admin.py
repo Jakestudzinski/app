@@ -955,7 +955,7 @@ async def admin_adjust_loyalty(body: LoyaltyAdjustRequest, username: str = Depen
 
     action = "added to" if body.points > 0 else "deducted from"
     abs_points = abs(body.points)
-    note = body.note or f"Adjusted by admin"
+    note = body.note or "Adjusted by admin"
     _send_loyalty_adjustment_email(body.email.lower(), abs_points, action, new_balance, note)
 
     return {"success": True, "newBalance": new_balance}

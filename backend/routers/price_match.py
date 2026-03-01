@@ -567,10 +567,10 @@ async def admin_respond_price_match(request_id: str, body: dict, username: str =
         raise HTTPException(status_code=404, detail="Request not found")
 
     response_map = {
-        "approved": f"Your price match request has been approved! We've verified the competitor's price and beaten it by $1. Your new price has been applied and is valid for 24 hours.",
-        "denied": f"After careful review, we were unable to verify the competitor's price from the URL provided. This may be due to a temporary listing, a different product variant, or the URL no longer being active. Please try submitting again with a direct product page link.",
-        "below_threshold": f"We appreciate you bringing this to our attention! Unfortunately, the verified price falls below our minimum match threshold for this product. We suggest using your reward points to bring the price down further — your loyalty deserves to be rewarded!",
-        "high_risk_url": f"We're sorry, but we were unable to process your price match request. Our security team identified the submitted URL as potentially unsafe — it exhibited indicators associated with malware, phishing, or other online threats. For your safety and ours, we are unable to verify pricing from sites that do not meet our security standards. If you believe this was an error, please reach out to our support team at support@redpep.shop with the product details and we'll be happy to assist you.",
+        "approved": "Your price match request has been approved! We've verified the competitor's price and beaten it by $1. Your new price has been applied and is valid for 24 hours.",
+        "denied": "After careful review, we were unable to verify the competitor's price from the URL provided. This may be due to a temporary listing, a different product variant, or the URL no longer being active. Please try submitting again with a direct product page link.",
+        "below_threshold": "We appreciate you bringing this to our attention! Unfortunately, the verified price falls below our minimum match threshold for this product. We suggest using your reward points to bring the price down further — your loyalty deserves to be rewarded!",
+        "high_risk_url": "We're sorry, but we were unable to process your price match request. Our security team identified the submitted URL as potentially unsafe — it exhibited indicators associated with malware, phishing, or other online threats. For your safety and ours, we are unable to verify pricing from sites that do not meet our security standards. If you believe this was an error, please reach out to our support team at support@redpep.shop with the product details and we'll be happy to assist you.",
     }
     response_text = admin_note or response_map[action]
 
@@ -634,7 +634,7 @@ async def admin_respond_price_match(request_id: str, body: dict, username: str =
         "approved": f"Price Match Approved: {product_name} - Red Pepper Labs",
         "denied": f"Price Match Update: {product_name} - Red Pepper Labs",
         "below_threshold": f"Price Match Update: {product_name} - Red Pepper Labs",
-        "high_risk_url": f"Price Match Request: Security Notice - Red Pepper Labs",
+        "high_risk_url": "Price Match Request: Security Notice - Red Pepper Labs",
     }
     price_info = ""
     if action == "approved" and update.get("matchedPrice"):

@@ -13,7 +13,7 @@ export default function AdminPartnersPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [form, setForm] = useState({ username: '', password: '', name: '', promoCode: '', commissionRate: 0.20 });
+  const [form, setForm] = useState({ username: '', password: '', name: '', promoCode: '', commissionRate: 0.20, promoDiscount: 10, compensationType: 'revenue_share', rewardPointsPerPeriod: 0 });
   const [editId, setEditId] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [msg, setMsg] = useState('');

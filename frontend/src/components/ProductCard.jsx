@@ -6,7 +6,7 @@ import { useCart } from '../context/CartContext';
 import { getProductImage } from '../data/productImages';
 import ProductImage from './ProductImage';
 
-export const ProductCard = ({ product, index, onViewDetails, outOfStock = false, lowStock = false, priceOverride, stockInfo, rating }) => {
+export const ProductCard = ({ product, index, onViewDetails, outOfStock = false, lowStock = false, priceOverride, stockInfo, rating, variantStock }) => {
   const [addedToCart, setAddedToCart] = useState(false);
   const { addToCart } = useCart();
   

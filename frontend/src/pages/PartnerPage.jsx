@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePartnerAuth } from '../context/PartnerAuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Copy, Check, Calendar, History } from 'lucide-react';
+import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -81,17 +81,7 @@ const PartnerDashboardContent = () => {
   const [emailSending, setEmailSending] = useState(false);
   const [emailMsg, setEmailMsg] = useState('');
   const [showBuyers, setShowBuyers] = useState(false);
-  const [copied, setCopied] = useState(false);
-
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
-
-  const copyPromoCode = () => {
-    if (data?.partner?.promoCode) {
-      navigator.clipboard.writeText(data.partner.promoCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
 
   useEffect(() => {
     fetch(`${API}/api/partners/dashboard`, { headers }).then(r => r.json()).then(setData).catch(() => {});

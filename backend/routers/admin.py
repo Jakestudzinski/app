@@ -697,6 +697,31 @@ async def admin_delete_promo_code(code_id: str, username: str = Depends(verify_t
     return {"success": True}
 
 
+@router.put("/admin/promo-codes/{code_id}")
+async def admin_update_promo_code(code_id: str, body: dict, username: str = Depends(verify_token)):
+    update = {}
+    if "discountValue" in body:
+        update["discountValue"] = body["discountValue"]
+    if "discountType" in body:
+        update["discountType"] = body["discountType"]
+    if "minOrder" in body:
+        update["minOrder"] = body["minOrder"]
+    if "maxUses" in body:
+        update["maxUses"] = body["maxUses"]
+    if "expiresAt" in body:
+        update["expiresAt"] = body["expiresAt"]
+    if "isActive" in body:
+        update["isActive"] = body["isActive"]
+    if not update:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    update["updatedAt"] = datetime.now(timezone.utc).isoformat()
+    result = await db.promo_codes.update_one({"id": code_id}, {"$set": update})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Promo code not found")
+    return {"success": True}
+
+
+
 # --- Admin: Abandoned Carts ---
 
 @router.get("/admin/abandoned-carts")

@@ -1,38 +1,37 @@
 import { useState } from 'react';
+import { getProductImage } from '../data/productImages';
 
-const DEFAULT_VIAL_IMG = "https://customer-assets.emergentagent.com/job_4887aa15-a4c1-4806-8e35-4dff2e3882cb/artifacts/6te8297f_image%20%2846%29.jpg";
-
-const ProductImage = ({ product, className = "", size = "md" }) => {
+const ProductImage = ({ productId, product, alt, className = "" }) => {
   const [error, setError] = useState(false);
+  const id = productId || product?.id;
+  const imgData = id ? getProductImage(id) : null;
   const customUrl = product?.imageUrl;
-  const src = (!error && customUrl) ? customUrl : DEFAULT_VIAL_IMG;
-  const showOverlay = src === DEFAULT_VIAL_IMG;
 
-  const sizeClasses = {
-    sm: "w-20 h-20",
-    md: "w-32 h-32",
-    lg: "w-48 h-48",
-  };
+  // Priority: custom URL from product > productImages lookup > fallback
+  const src = (!error && customUrl) ? customUrl : (imgData?.url || '');
+  const position = (!customUrl || error) ? imgData?.position : null;
 
   return (
-    <div className={`relative ${sizeClasses[size] || sizeClasses.md} ${className}`}>
-      <img
-        src={src}
-        alt={product?.name || "Product"}
-        className="w-full h-full object-contain"
-        onError={() => setError(true)}
-      />
-      {showOverlay && product?.name && (
-        <div className="absolute bottom-0 left-0 right-0 text-center pb-1 bg-gradient-to-t from-black/70 to-transparent pt-4">
-          <p className="text-[10px] font-bold text-white leading-tight px-1 drop-shadow-md">
-            {product.name}
-          </p>
-          {product.dosage && (
-            <p className="text-[8px] text-white/80 drop-shadow-md">
-              {product.dosage}
-            </p>
-          )}
-        </div>
+    <div className={`w-full h-full relative ${className}`}>
+      {position ? (
+        <div
+          className="w-full h-full"
+          style={{
+            backgroundImage: `url(${src})`,
+            backgroundSize: '600% 500%',
+            backgroundPosition: `${position.x}% ${position.y}%`,
+            backgroundRepeat: 'no-repeat',
+          }}
+          role="img"
+          aria-label={alt || 'Product'}
+        />
+      ) : (
+        <img
+          src={src}
+          alt={alt || 'Product'}
+          className="w-full h-full object-cover"
+          onError={() => setError(true)}
+        />
       )}
     </div>
   );

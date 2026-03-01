@@ -154,12 +154,10 @@ const PartnerDashboardContent = () => {
               </h1>
               <p className="text-[10px] text-[#52525B] font-mono flex items-center gap-2">
                 CODE: <span className="text-[#FFD700]">{data.partner.promoCode}</span>
-                <button onClick={copyPromoCode}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#FFD700]/10 hover:bg-[#FFD700]/20 text-[#FFD700] transition-colors"
-                  data-testid="copy-promo-btn">
-                  {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                  <span className="text-[9px]">{copied ? 'Copied!' : 'Copy'}</span>
-                </button>
+                <span className="text-[#A1A1AA]">—</span>
+                <span className="text-[#A1A1AA]" data-testid="promo-discount-text">
+                  Your coupon code currently gives {data.partner.promoDiscount || 0}% off of orders.
+                </span>
               </p>
             </div>
           </div>

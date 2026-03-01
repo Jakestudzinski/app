@@ -100,9 +100,6 @@ export default function AdminLayout() {
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-2">
-          <a href="/" className="flex items-center gap-2 text-sm text-[#A1A1AA] hover:text-white transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back to Site
-          </a>
           <button
             onClick={handleLogout}
             className="flex items-center gap-2 text-sm text-[#FF3B30] hover:text-white transition-colors"

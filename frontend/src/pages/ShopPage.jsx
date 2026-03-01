@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Filter, Truck } from 'lucide-react';
+import { SEOHead, BreadcrumbSchema, ProductListSchema } from '../components/SEOHead';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import {
@@ -176,6 +177,9 @@ export const ShopPage = () => {
 
   return (
     <div className="min-h-screen py-12" data-testid="shop-page">
+      <SEOHead path="/shop" />
+      <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]} />
+      <ProductListSchema products={filteredProducts} />
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         {/* Page header */}
         <motion.div

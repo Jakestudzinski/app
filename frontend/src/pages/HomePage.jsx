@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import { SEOHead, BreadcrumbSchema } from '../components/SEOHead';
 import { 
   FlaskConical, 
   Shield, 
@@ -92,6 +93,8 @@ export const HomePage = () => {
 
   return (
     <div className="min-h-screen" data-testid="home-page">
+      <SEOHead path="/" />
+      <BreadcrumbSchema items={[{ name: 'Home', path: '/' }]} />
       {/* Launch Countdown Banner */}
       <LaunchBanner />
 

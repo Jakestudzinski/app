@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileCheck, Download, Search, ExternalLink, Shield, Beaker, Mail, AlertCircle, Eye, X } from 'lucide-react';
+import { SEOHead, BreadcrumbSchema } from '../components/SEOHead';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import {
@@ -46,6 +47,8 @@ export const COAPage = () => {
 
   return (
     <div className="min-h-screen py-12" data-testid="coa-page">
+      <SEOHead path="/coa" />
+      <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Certificates of Analysis', path: '/coa' }]} />
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         {/* Page header */}
         <motion.div

@@ -41,6 +41,8 @@ const milestones = [
 export const AboutPage = () => {
   return (
     <div className="min-h-screen" data-testid="about-page">
+      <SEOHead path="/about" />
+      <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]} />
       {/* Hero Section */}
       <section className="py-20 md:py-32 relative overflow-hidden">
         <div className="absolute inset-0 hero-gradient opacity-50" />

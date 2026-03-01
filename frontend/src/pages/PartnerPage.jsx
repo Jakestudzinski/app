@@ -362,6 +362,39 @@ const PartnerDashboardContent = () => {
             {emailMsg && <p className="text-xs text-[#34C759]">{emailMsg}</p>}
           </div>
         )}
+
+        {/* Social Media Influencer Tips */}
+        <div className="mt-8 bg-[#0A0A0A] border border-[#FFD700]/20 p-6" data-testid="partner-tips-section">
+          <h3 className="text-sm font-black text-[#FFD700] uppercase tracking-wider mb-4">
+            Social Media Influencer Tips
+          </h3>
+          <ul className="space-y-3 text-xs text-[#A1A1AA] leading-relaxed">
+            <li className="flex items-start gap-2">
+              <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>
+              <span><strong className="text-white">Highlight the Benefits:</strong> Emphasize how RedPep products (like peptides for fat loss and energy) transform. Share personal stories or quick results to build trust and urgency.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>
+              <span><strong className="text-white">Use Your Unique Coupon Code Prominently:</strong> Always include your code (e.g., {data?.partner?.promoCode || 'YOURCODE'} for {data?.partner?.commissionRate ? `${Math.round(data.partner.commissionRate * 100)}%` : 'x%'} off) in every post, story, and bio link — remind followers it's exclusive to track sales and boost your commissions.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>
+              <span><strong className="text-white">Create Engaging Content:</strong> Post before/after photos, short video demos, or live Q&A sessions showing product use. Tag @redpepshop and use hashtags to increase visibility.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>
+              <span><strong className="text-white">Unique Features:</strong> Not many peptide companies offer rewards, price match, & ships from the U.S.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>
+              <span><strong className="text-white">Engage Your Audience:</strong> Respond to comments, ask for feedback, and encourage shares. Higher interaction leads to more referrals and repeat buyers.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>
+              <span><strong className="text-white">Track and Optimize:</strong> Monitor clicks/sales via your affiliate dashboard. Test different posts (e.g., Reels vs. Stories) and refine what converts best for max commissions.</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   );

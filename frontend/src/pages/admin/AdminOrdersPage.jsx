@@ -1,370 +1,569 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { useSearchParams } from 'react-router-dom';
-import { Package, Truck, Mail, RefreshCw, ChevronDown, ChevronUp, X, Send, StickyNote, Search } from 'lucide-react';
-import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { Textarea } from '../../components/ui/textarea';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '../../components/ui/select';
+import { Button } from '../../components/ui/button';
+import { Package, Search, ChevronLeft, ChevronRight, Eye, Truck, Clock, Check, X, AlertTriangle, DollarSign, RefreshCcw, Send, FileText, ArrowUpDown } from 'lucide-react';
 
-const STATUS_COLORS = {
-  pending: 'bg-[#FF9500]/20 text-[#FF9500]',
-  processing: 'bg-[#007AFF]/20 text-[#007AFF]',
-  shipped: 'bg-[#34C759]/20 text-[#34C759]',
-  completed: 'bg-[#34C759]/20 text-[#34C759]',
-  cancelled: 'bg-[#FF3B30]/20 text-[#FF3B30]',
-};
-
-const PAYMENT_COLORS = {
-  unpaid: 'bg-[#FF3B30]/20 text-[#FF3B30]',
-  paid: 'bg-[#34C759]/20 text-[#34C759]',
-  refunded: 'bg-[#FF9500]/20 text-[#FF9500]',
-};
+const API = process.env.REACT_APP_BACKEND_URL;
 
 export default function AdminOrdersPage() {
   const { token } = useAdminAuth();
-  const [searchParams] = useSearchParams();
   const [orders, setOrders] = useState([]);
+  const [totalOrders, setTotalOrders] = useState(0);
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [trackingForm, setTrackingForm] = useState({ carrier: '', trackingNumber: '' });
+  const [noteText, setNoteText] = useState('');
   const [loading, setLoading] = useState(true);
-  const [expandedOrder, setExpandedOrder] = useState(null);
-  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [trackingInput, setTrackingInput] = useState({});
-  const [noteInput, setNoteInput] = useState('');
-  const [actionLoading, setActionLoading] = useState('');
-  const API = process.env.REACT_APP_BACKEND_URL;
+  const [sortField, setSortField] = useState('createdAt');
+  const [sortDir, setSortDir] = useState(-1);
+  const [refundStats, setRefundStats] = useState({ totalRefunds: 0, totalAmount: 0 });
 
-  const fetchOrders = () => {
+  // Refund modal state
+  const [refundModal, setRefundModal] = useState(null); // { orderId, total, totalRefunded }
+  const [refundStep, setRefundStep] = useState('type'); // 'type' | 'amount' | 'confirm'
+  const [refundType, setRefundType] = useState('full');
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundReason, setRefundReason] = useState('');
+  const [refundLoading, setRefundLoading] = useState(false);
+  const [refundResult, setRefundResult] = useState(null);
+
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+  const limit = 20;
+
+  useEffect(() => { fetchOrders(); fetchRefundStats(); }, [page, statusFilter, sortField, sortDir]);
+
+  const fetchOrders = async () => {
     setLoading(true);
-    const params = new URLSearchParams();
-    if (searchQuery) params.set('search', searchQuery);
-    if (statusFilter && statusFilter !== 'all') params.set('status', statusFilter);
-    if (dateFrom) params.set('dateFrom', dateFrom);
-    if (dateTo) params.set('dateTo', dateTo);
-    fetch(`${API}/api/admin/orders?${params}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(d => setOrders(d.orders || []))
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    const params = new URLSearchParams({ page, limit, sort: sortField, dir: sortDir });
+    if (statusFilter !== 'all') params.set('status', statusFilter);
+    if (search) params.set('search', search);
+    const res = await fetch(`${API}/api/admin/orders?${params}`, { headers });
+    const data = await res.json();
+    setOrders(data.orders || []);
+    setTotalOrders(data.total || 0);
+    setLoading(false);
   };
 
-  useEffect(() => { fetchOrders(); }, [token, statusFilter, dateFrom, dateTo]);
+  const fetchRefundStats = async () => {
+    const res = await fetch(`${API}/api/admin/refunds/stats`, { headers });
+    const data = await res.json();
+    setRefundStats(data);
+  };
 
-
-  const updateStatus = async (orderId, status, paymentStatus) => {
-    setActionLoading(orderId);
-    const body = {};
-    if (status) body.status = status;
-    if (paymentStatus) body.paymentStatus = paymentStatus;
+  const updateStatus = async (orderId, status) => {
     await fetch(`${API}/api/admin/orders/${orderId}/status`, {
-      method: 'PATCH',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      method: 'PATCH', headers, body: JSON.stringify({ status }),
     });
     fetchOrders();
-    setActionLoading('');
+    if (selectedOrder?.orderId === orderId) {
+      setSelectedOrder(prev => ({ ...prev, status }));
+    }
   };
 
   const addTracking = async (orderId) => {
-    const t = trackingInput[orderId];
-    if (!t?.number) return;
-    setActionLoading(orderId);
+    if (!trackingForm.carrier || !trackingForm.trackingNumber) return;
     await fetch(`${API}/api/admin/orders/${orderId}/tracking`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trackingNumber: t.number, carrier: t.carrier || 'USPS' }),
+      method: 'POST', headers, body: JSON.stringify(trackingForm),
     });
-    setTrackingInput(p => ({ ...p, [orderId]: undefined }));
+    setTrackingForm({ carrier: '', trackingNumber: '' });
     fetchOrders();
-    setActionLoading('');
-  };
-
-  const resendConfirmation = async (orderId) => {
-    setActionLoading(orderId);
-    await fetch(`${API}/api/admin/orders/${orderId}/resend-confirmation`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setActionLoading('');
-    alert('Confirmation email resent!');
   };
 
   const addNote = async (orderId) => {
-    if (!noteInput.trim()) return;
-    setActionLoading(orderId);
+    if (!noteText.trim()) return;
     await fetch(`${API}/api/admin/orders/${orderId}/notes`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ note: noteInput }),
+      method: 'POST', headers, body: JSON.stringify({ note: noteText }),
     });
-    setNoteInput('');
-    fetchOrders();
-    setActionLoading('');
+    setNoteText('');
+    const res = await fetch(`${API}/api/admin/orders/${orderId}`, { headers });
+    const data = await res.json();
+    setSelectedOrder(data);
   };
 
+  const resendConfirmation = async (orderId) => {
+    await fetch(`${API}/api/admin/orders/${orderId}/resend-confirmation`, {
+      method: 'POST', headers,
+    });
+  };
+
+  // Refund handlers
+  const openRefundModal = (order) => {
+    const totalRefunded = order.totalRefunded || 0;
+    const remaining = order.total - totalRefunded;
+    setRefundModal({ orderId: order.orderId, total: order.total, totalRefunded, remaining });
+    setRefundStep('type');
+    setRefundType('full');
+    setRefundAmount(remaining.toFixed(2));
+    setRefundReason('');
+    setRefundResult(null);
+  };
+
+  const handleRefundTypeSelect = (type) => {
+    setRefundType(type);
+    if (type === 'full') {
+      setRefundAmount(refundModal.remaining.toFixed(2));
+    } else {
+      setRefundAmount('');
+    }
+    setRefundStep('amount');
+  };
+
+  const handleRefundConfirm = async () => {
+    setRefundLoading(true);
+    const res = await fetch(`${API}/api/admin/orders/${refundModal.orderId}/refund`, {
+      method: 'POST', headers,
+      body: JSON.stringify({ amount: parseFloat(refundAmount), type: refundType, reason: refundReason }),
+    });
+    const data = await res.json();
+    setRefundLoading(false);
+
+    if (data.success) {
+      setRefundResult({ success: true, refund: data.refund, totalRefunded: data.totalRefunded });
+      fetchOrders();
+      fetchRefundStats();
+    } else {
+      setRefundResult({ success: false, error: data.detail || 'Refund failed' });
+    }
+  };
+
+  const statusColors = {
+    pending: 'bg-[#FF9500]/20 text-[#FF9500]',
+    processing: 'bg-[#007AFF]/20 text-[#007AFF]',
+    shipped: 'bg-[#5856D6]/20 text-[#5856D6]',
+    completed: 'bg-[#34C759]/20 text-[#34C759]',
+    cancelled: 'bg-[#FF3B30]/20 text-[#FF3B30]',
+    refunded: 'bg-[#FF3B30]/20 text-[#FF3B30]',
+  };
+
+  const paymentColors = {
+    paid: 'text-[#34C759]',
+    pending: 'text-[#FF9500]',
+    failed: 'text-[#FF3B30]',
+    refunded: 'text-[#FF3B30]',
+    partial_refund: 'text-[#FF9500]',
+  };
+
+  const totalPages = Math.ceil(totalOrders / limit);
+
   return (
-    <div data-testid="admin-orders-page">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold text-white">Orders</h1>
-        <Button variant="ghost" size="sm" onClick={fetchOrders} className="text-[#A1A1AA]" data-testid="refresh-orders-btn">
-          <RefreshCw className="w-4 h-4" />
-        </Button>
+    <div className="space-y-4" data-testid="admin-orders-page">
+      {/* Header with Refund Stats */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-white">Orders</h1>
+          <p className="text-sm text-[#A1A1AA]">{totalOrders} total orders</p>
+        </div>
+        <div className="bg-[#0A0A0A] border border-white/10 px-4 py-2 flex items-center gap-4" data-testid="refund-stats">
+          <div className="flex items-center gap-2">
+            <RefreshCcw className="w-4 h-4 text-[#FF3B30]" />
+            <span className="text-xs text-[#A1A1AA]">Refunds:</span>
+            <span className="text-sm font-bold text-[#FF3B30]" data-testid="refund-count">{refundStats.totalRefunds}</span>
+          </div>
+          <div className="w-px h-6 bg-white/10" />
+          <div className="flex items-center gap-1">
+            <DollarSign className="w-3 h-3 text-[#FF3B30]" />
+            <span className="text-sm font-bold text-[#FF3B30]" data-testid="refund-total">{refundStats.totalAmount.toFixed(2)}</span>
+          </div>
+        </div>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 mb-6 items-center">
-        <div className="relative flex-1 max-w-xs">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#52525B]" />
+      <div className="flex items-center gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#52525B]" />
           <Input
-            placeholder="Search orders, name, email..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
+            value={search}
+            onChange={e => setSearch(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && fetchOrders()}
-            className="bg-[#1C1C1E] border-white/10 rounded-none h-9 pl-9 text-white text-sm"
-            data-testid="order-search-input"
+            placeholder="Search by order ID, email, name..."
+            className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-9 pl-10"
+            data-testid="order-search"
           />
         </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-36 bg-[#1C1C1E] border-white/10 rounded-none h-9" data-testid="order-status-filter">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
-            {['all', 'pending', 'processing', 'shipped', 'completed', 'cancelled'].map(s => (
-              <SelectItem key={s} value={s} className="capitalize">{s === 'all' ? 'All Status' : s}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Input
-          type="date"
-          value={dateFrom}
-          onChange={e => setDateFrom(e.target.value)}
-          className="bg-[#1C1C1E] border-white/10 rounded-none h-9 text-white text-sm w-36"
-          data-testid="date-from-input"
-        />
-        <span className="text-[#52525B] text-sm">to</span>
-        <Input
-          type="date"
-          value={dateTo}
-          onChange={e => setDateTo(e.target.value)}
-          className="bg-[#1C1C1E] border-white/10 rounded-none h-9 text-white text-sm w-36"
-          data-testid="date-to-input"
-        />
-        {(searchQuery || dateFrom || dateTo || statusFilter !== 'all') && (
-          <Button variant="ghost" size="sm" onClick={() => { setSearchQuery(''); setDateFrom(''); setDateTo(''); setStatusFilter('all'); }} className="text-[#FF3B30] text-xs">
-            Clear
-          </Button>
-        )}
+        {['all', 'pending', 'processing', 'shipped', 'completed', 'cancelled'].map(s => (
+          <button key={s} onClick={() => { setStatusFilter(s); setPage(1); }}
+            className={`text-xs px-3 py-1.5 font-bold uppercase ${statusFilter === s ? 'bg-[#FF3B30] text-white' : 'bg-[#1C1C1E] text-[#A1A1AA] hover:text-white'}`}
+            data-testid={`filter-${s}`}
+          >{s}</button>
+        ))}
       </div>
 
-      {loading ? (
-        <p className="text-[#A1A1AA]">Loading orders...</p>
-      ) : orders.length === 0 ? (
-        <p className="text-[#A1A1AA]">No orders found.</p>
-      ) : (
-        <div className="space-y-3">
-          {orders.map(order => (
-            <div key={order.orderId} className="bg-[#0A0A0A] border border-white/10" data-testid={`order-row-${order.orderId}`}>
-              {/* Order header row */}
-              <button
-                onClick={() => setExpandedOrder(expandedOrder === order.orderId ? null : order.orderId)}
-                className="w-full flex items-center justify-between p-4 text-left hover:bg-white/[0.02] transition-colors"
-              >
-                <div className="flex items-center gap-4 flex-wrap">
-                  <span className="text-sm font-bold text-[#FF3B30] font-mono">{order.orderId}</span>
-                  <span className={`px-2 py-0.5 text-[10px] font-bold uppercase ${STATUS_COLORS[order.status] || ''}`}>
+      {/* Orders Table */}
+      <div className="bg-[#0A0A0A] border border-white/10">
+        <table className="w-full">
+          <thead>
+            <tr className="text-[10px] text-[#52525B] uppercase tracking-wider border-b border-white/5">
+              <th className="text-left p-3 cursor-pointer" onClick={() => { setSortField('orderId'); setSortDir(d => d * -1); }}>
+                <span className="flex items-center gap-1">Order <ArrowUpDown className="w-3 h-3" /></span>
+              </th>
+              <th className="text-left p-3">Customer</th>
+              <th className="text-left p-3">Items</th>
+              <th className="text-right p-3 cursor-pointer" onClick={() => { setSortField('total'); setSortDir(d => d * -1); }}>
+                <span className="flex items-center gap-1 justify-end">Total <ArrowUpDown className="w-3 h-3" /></span>
+              </th>
+              <th className="text-center p-3">Status</th>
+              <th className="text-center p-3">Payment</th>
+              <th className="text-center p-3 cursor-pointer" onClick={() => { setSortField('createdAt'); setSortDir(d => d * -1); }}>
+                <span className="flex items-center gap-1 justify-center">Date <ArrowUpDown className="w-3 h-3" /></span>
+              </th>
+              <th className="text-center p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr><td colSpan={8} className="text-center py-8 text-[#52525B]">Loading...</td></tr>
+            ) : orders.length === 0 ? (
+              <tr><td colSpan={8} className="text-center py-8 text-[#52525B]">No orders found</td></tr>
+            ) : orders.map(order => (
+              <tr key={order.orderId} className="border-b border-white/5 hover:bg-white/[0.02]">
+                <td className="p-3">
+                  <button onClick={() => setSelectedOrder(order)} className="text-xs text-[#FF3B30] hover:underline font-mono" data-testid={`view-order-${order.orderId}`}>
+                    {order.orderId?.slice(0, 12)}
+                  </button>
+                </td>
+                <td className="p-3">
+                  <p className="text-xs text-white">{order.customer?.firstName} {order.customer?.lastName}</p>
+                  <p className="text-[10px] text-[#52525B]">{order.customer?.email}</p>
+                </td>
+                <td className="p-3 text-xs text-[#A1A1AA]">{order.items?.length || 0} item{order.items?.length !== 1 ? 's' : ''}</td>
+                <td className="p-3 text-right">
+                  <span className="text-sm font-bold text-white">${order.total?.toFixed(2)}</span>
+                  {order.totalRefunded > 0 && (
+                    <p className="text-[10px] text-[#FF3B30]">-${order.totalRefunded.toFixed(2)} refunded</p>
+                  )}
+                </td>
+                <td className="p-3 text-center">
+                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 ${statusColors[order.status] || 'text-[#A1A1AA]'}`}>
                     {order.status}
                   </span>
-                  <span className={`px-2 py-0.5 text-[10px] font-bold uppercase ${PAYMENT_COLORS[order.paymentStatus] || ''}`}>
-                    {order.paymentStatus}
+                </td>
+                <td className="p-3 text-center">
+                  <span className={`text-[10px] font-bold uppercase ${paymentColors[order.paymentStatus] || 'text-[#A1A1AA]'}`}>
+                    {order.paymentStatus?.replace('_', ' ')}
                   </span>
-                  <span className="text-sm text-[#A1A1AA]">
-                    {order.customer?.firstName} {order.customer?.lastName}
-                  </span>
-                  <span className="text-sm font-semibold text-white">${order.total?.toFixed(2)}</span>
+                </td>
+                <td className="p-3 text-center text-xs text-[#52525B]">{order.createdAt?.slice(0, 10)}</td>
+                <td className="p-3 text-center">
+                  <div className="flex items-center justify-center gap-1">
+                    <button onClick={() => setSelectedOrder(order)} className="p-1 hover:text-white text-[#52525B]" data-testid={`view-btn-${order.orderId}`}>
+                      <Eye className="w-3.5 h-3.5" />
+                    </button>
+                    <button onClick={() => openRefundModal(order)} className="p-1 hover:text-[#FF3B30] text-[#52525B]" title="Issue Refund" data-testid={`refund-btn-${order.orderId}`}>
+                      <RefreshCcw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3">
+          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
+            className="p-1.5 bg-[#1C1C1E] text-[#A1A1AA] hover:text-white disabled:opacity-30">
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <span className="text-xs text-[#A1A1AA]">{page} / {totalPages}</span>
+          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+            className="p-1.5 bg-[#1C1C1E] text-[#A1A1AA] hover:text-white disabled:opacity-30">
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Order Detail Drawer */}
+      {selectedOrder && (
+        <div className="fixed inset-0 bg-black/60 z-50 flex justify-end" onClick={() => setSelectedOrder(null)}>
+          <div className="w-full max-w-lg bg-[#0A0A0A] border-l border-white/10 overflow-y-auto" onClick={e => e.stopPropagation()} data-testid="order-detail-drawer">
+            <div className="p-4 border-b border-white/10 flex items-center justify-between sticky top-0 bg-[#0A0A0A] z-10">
+              <h2 className="text-sm font-bold text-white font-mono">{selectedOrder.orderId}</h2>
+              <button onClick={() => setSelectedOrder(null)} className="text-[#A1A1AA] hover:text-white"><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className="p-4 space-y-4">
+              {/* Customer */}
+              <div>
+                <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Customer</h3>
+                <p className="text-sm text-white">{selectedOrder.customer?.firstName} {selectedOrder.customer?.lastName}</p>
+                <p className="text-xs text-[#A1A1AA]">{selectedOrder.customer?.email}</p>
+                <p className="text-xs text-[#52525B]">{selectedOrder.customer?.phone}</p>
+              </div>
+
+              {/* Items */}
+              <div>
+                <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Items</h3>
+                {selectedOrder.items?.map((item, i) => (
+                  <div key={i} className="flex justify-between py-1 border-b border-white/5">
+                    <span className="text-xs text-[#A1A1AA]">{item.name} {item.dosage} x{item.quantity}</span>
+                    <span className="text-xs text-white">${(item.price * item.quantity).toFixed(2)}</span>
+                  </div>
+                ))}
+                <div className="flex justify-between py-2 font-bold">
+                  <span className="text-sm text-white">Total</span>
+                  <span className="text-sm text-white">${selectedOrder.total?.toFixed(2)}</span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-[#52525B]">{order.createdAt?.slice(0, 10)}</span>
-                  {expandedOrder === order.orderId ? <ChevronUp className="w-4 h-4 text-[#52525B]" /> : <ChevronDown className="w-4 h-4 text-[#52525B]" />}
-                </div>
-              </button>
-
-              {/* Expanded detail */}
-              {expandedOrder === order.orderId && (
-                <div className="border-t border-white/10 p-4 space-y-4">
-                  {/* Customer + Shipping */}
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-xs text-[#A1A1AA] uppercase mb-2">Customer</p>
-                      <p className="text-sm text-white">{order.customer?.firstName} {order.customer?.lastName}</p>
-                      <p className="text-sm text-[#A1A1AA]">{order.customer?.email}</p>
-                      <p className="text-sm text-[#A1A1AA]">{order.customer?.phone}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-[#A1A1AA] uppercase mb-2">Shipping Address</p>
-                      <p className="text-sm text-white">{order.shippingAddress?.address}</p>
-                      {order.shippingAddress?.apartment && <p className="text-sm text-white">{order.shippingAddress.apartment}</p>}
-                      <p className="text-sm text-white">
-                        {order.shippingAddress?.city}, {order.shippingAddress?.state} {order.shippingAddress?.zipCode}
-                      </p>
-                    </div>
+                {selectedOrder.totalRefunded > 0 && (
+                  <div className="flex justify-between py-1">
+                    <span className="text-xs text-[#FF3B30]">Refunded</span>
+                    <span className="text-xs text-[#FF3B30]">-${selectedOrder.totalRefunded?.toFixed(2)}</span>
                   </div>
+                )}
+              </div>
 
-                  {/* Items */}
-                  <div>
-                    <p className="text-xs text-[#A1A1AA] uppercase mb-2">Items</p>
-                    <div className="bg-[#050505] border border-white/5 divide-y divide-white/5">
-                      {order.items?.map((item, i) => (
-                        <div key={i} className="flex items-center justify-between px-3 py-2 text-sm">
-                          <span className="text-white">{item.name} ({item.dosage})</span>
-                          <span className="text-[#A1A1AA]">
-                            {item.isBulk ? `${item.bulkQty} units` : `x${item.quantity}`} — ${item.price?.toFixed(2)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex justify-end gap-6 mt-2 text-sm">
-                      <span className="text-[#A1A1AA]">Subtotal: ${order.subtotal?.toFixed(2)}</span>
-                      <span className="text-[#A1A1AA]">Shipping: ${order.shippingCost?.toFixed(2)}</span>
-                      <span className="text-white font-bold">Total: ${order.total?.toFixed(2)}</span>
-                    </div>
-                  </div>
-
-                  {/* Tracking info */}
-                  {order.trackingNumber && (
-                    <div className="bg-[#34C759]/10 border border-[#34C759]/20 p-3">
-                      <p className="text-xs text-[#34C759] font-bold mb-1">TRACKING</p>
-                      <p className="text-sm text-white">{order.carrier}: {order.trackingNumber}</p>
-                    </div>
-                  )}
-
-                  {/* Notes */}
-                  {order.notes?.length > 0 && (
-                    <div>
-                      <p className="text-xs text-[#A1A1AA] uppercase mb-2">Notes</p>
-                      <div className="space-y-2">
-                        {order.notes.map((n, i) => (
-                          <div key={i} className="bg-[#050505] border border-white/5 p-2 text-sm">
-                            <p className="text-white">{n.text}</p>
-                            <p className="text-[10px] text-[#52525B] mt-1">{n.author} — {n.createdAt?.slice(0, 16)}</p>
-                          </div>
-                        ))}
+              {/* Refund History */}
+              {selectedOrder.refunds?.length > 0 && (
+                <div>
+                  <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Refund History</h3>
+                  {selectedOrder.refunds.map(r => (
+                    <div key={r.id} className="bg-[#1C1C1E] border border-white/5 p-2 mb-1">
+                      <div className="flex justify-between">
+                        <span className="text-xs text-[#FF3B30] font-bold">-${r.amount.toFixed(2)} ({r.type})</span>
+                        <span className={`text-[9px] font-bold uppercase ${r.status === 'completed' ? 'text-[#34C759]' : r.status === 'failed_wc' ? 'text-[#FF3B30]' : 'text-[#FF9500]'}`}>{r.status}</span>
                       </div>
+                      {r.reason && <p className="text-[10px] text-[#A1A1AA] mt-1">{r.reason}</p>}
+                      <p className="text-[10px] text-[#52525B]">{r.createdAt?.slice(0, 10)} by {r.issuedBy}</p>
                     </div>
-                  )}
-
-                  {/* Actions */}
-                  <div className="border-t border-white/10 pt-4 space-y-3">
-                    <p className="text-xs text-[#A1A1AA] uppercase mb-2">Actions</p>
-
-                    {/* Status update */}
-                    <div className="flex flex-wrap gap-2">
-                      {['pending', 'processing', 'shipped', 'completed', 'cancelled'].map(s => (
-                        <Button
-                          key={s}
-                          size="sm"
-                          variant={order.status === s ? 'default' : 'outline'}
-                          disabled={actionLoading === order.orderId}
-                          onClick={() => updateStatus(order.orderId, s)}
-                          className={`rounded-none text-xs capitalize ${order.status === s ? 'bg-[#FF3B30] text-white' : 'border-white/10 text-[#A1A1AA]'}`}
-                          data-testid={`set-status-${s}-${order.orderId}`}
-                        >
-                          {s}
-                        </Button>
-                      ))}
-                    </div>
-
-                    {/* Payment status */}
-                    <div className="flex flex-wrap gap-2">
-                      {['unpaid', 'paid', 'refunded'].map(ps => (
-                        <Button
-                          key={ps}
-                          size="sm"
-                          variant={order.paymentStatus === ps ? 'default' : 'outline'}
-                          disabled={actionLoading === order.orderId}
-                          onClick={() => updateStatus(order.orderId, null, ps)}
-                          className={`rounded-none text-xs capitalize ${order.paymentStatus === ps ? 'bg-[#007AFF] text-white' : 'border-white/10 text-[#A1A1AA]'}`}
-                          data-testid={`set-payment-${ps}-${order.orderId}`}
-                        >
-                          {ps}
-                        </Button>
-                      ))}
-                    </div>
-
-                    {/* Tracking input */}
-                    {!order.trackingNumber && (
-                      <div className="flex gap-2">
-                        <Select
-                          value={trackingInput[order.orderId]?.carrier || 'USPS'}
-                          onValueChange={v => setTrackingInput(p => ({ ...p, [order.orderId]: { ...p[order.orderId], carrier: v } }))}
-                        >
-                          <SelectTrigger className="w-28 bg-[#1C1C1E] border-white/10 rounded-none h-9">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none">
-                            {['USPS', 'UPS', 'FedEx'].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                        <Input
-                          placeholder="Tracking number"
-                          value={trackingInput[order.orderId]?.number || ''}
-                          onChange={e => setTrackingInput(p => ({ ...p, [order.orderId]: { ...p[order.orderId], number: e.target.value } }))}
-                          className="flex-1 bg-[#1C1C1E] border-white/10 h-9 rounded-none text-white text-sm"
-                          data-testid={`tracking-input-${order.orderId}`}
-                        />
-                        <Button
-                          size="sm"
-                          onClick={() => addTracking(order.orderId)}
-                          disabled={actionLoading === order.orderId}
-                          className="bg-[#34C759] hover:bg-[#2da84c] text-white rounded-none h-9 px-4"
-                          data-testid={`send-tracking-${order.orderId}`}
-                        >
-                          <Truck className="w-4 h-4 mr-1" /> Ship
-                        </Button>
-                      </div>
-                    )}
-
-                    {/* Resend + Note */}
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => resendConfirmation(order.orderId)}
-                        disabled={actionLoading === order.orderId}
-                        className="border-white/10 text-[#A1A1AA] rounded-none h-9"
-                        data-testid={`resend-email-${order.orderId}`}
-                      >
-                        <Mail className="w-4 h-4 mr-1" /> Resend Confirmation
-                      </Button>
-                    </div>
-
-                    {/* Add note */}
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Add a note..."
-                        value={expandedOrder === order.orderId ? noteInput : ''}
-                        onChange={e => setNoteInput(e.target.value)}
-                        className="flex-1 bg-[#1C1C1E] border-white/10 h-9 rounded-none text-white text-sm"
-                        data-testid={`note-input-${order.orderId}`}
-                      />
-                      <Button
-                        size="sm"
-                        onClick={() => addNote(order.orderId)}
-                        disabled={actionLoading === order.orderId || !noteInput.trim()}
-                        className="bg-[#FF9500] hover:bg-[#e08600] text-white rounded-none h-9 px-4"
-                        data-testid={`add-note-${order.orderId}`}
-                      >
-                        <StickyNote className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               )}
+
+              {/* Status */}
+              <div>
+                <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Status</h3>
+                <div className="flex gap-1 flex-wrap">
+                  {['pending', 'processing', 'shipped', 'completed', 'cancelled'].map(s => (
+                    <button key={s} onClick={() => updateStatus(selectedOrder.orderId, s)}
+                      className={`text-[10px] font-bold uppercase px-2 py-1 ${selectedOrder.status === s ? statusColors[s] : 'bg-[#1C1C1E] text-[#52525B] hover:text-white'}`}
+                    >{s}</button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Payment Actions */}
+              <div>
+                <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Payment</h3>
+                <div className="flex gap-2">
+                  <span className={`text-xs font-bold uppercase ${paymentColors[selectedOrder.paymentStatus] || ''}`}>
+                    {selectedOrder.paymentStatus?.replace('_', ' ')}
+                  </span>
+                  <button onClick={() => openRefundModal(selectedOrder)}
+                    className="text-[10px] font-bold uppercase px-2 py-1 bg-[#FF3B30]/20 text-[#FF3B30] hover:bg-[#FF3B30]/30"
+                    data-testid="issue-refund-drawer-btn"
+                  >
+                    Issue Refund
+                  </button>
+                </div>
+              </div>
+
+              {/* Tracking */}
+              <div>
+                <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Tracking</h3>
+                {selectedOrder.tracking ? (
+                  <div className="bg-[#1C1C1E] p-2">
+                    <p className="text-xs text-white">{selectedOrder.tracking.carrier}: {selectedOrder.tracking.trackingNumber}</p>
+                  </div>
+                ) : (
+                  <div className="flex gap-1">
+                    <Input value={trackingForm.carrier} onChange={e => setTrackingForm(f => ({ ...f, carrier: e.target.value }))}
+                      placeholder="Carrier" className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-xs h-7 w-24" />
+                    <Input value={trackingForm.trackingNumber} onChange={e => setTrackingForm(f => ({ ...f, trackingNumber: e.target.value }))}
+                      placeholder="Tracking #" className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-xs h-7 flex-1" />
+                    <Button size="sm" onClick={() => addTracking(selectedOrder.orderId)} className="bg-[#5856D6] text-white rounded-none h-7 text-xs px-2">
+                      <Truck className="w-3 h-3" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Notes */}
+              <div>
+                <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Notes</h3>
+                {selectedOrder.notes?.map((n, i) => (
+                  <div key={i} className="bg-[#1C1C1E] p-2 mb-1">
+                    <p className="text-xs text-[#D4D4D8]">{n.text}</p>
+                    <p className="text-[10px] text-[#52525B]">{n.createdAt?.slice(0, 10)} — {n.author}</p>
+                  </div>
+                ))}
+                <div className="flex gap-1 mt-1">
+                  <Input value={noteText} onChange={e => setNoteText(e.target.value)} placeholder="Add note..."
+                    className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-xs h-7 flex-1" />
+                  <Button size="sm" onClick={() => addNote(selectedOrder.orderId)} className="bg-[#34C759] text-white rounded-none h-7 text-xs px-2">
+                    <FileText className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Resend Confirmation */}
+              <button onClick={() => resendConfirmation(selectedOrder.orderId)}
+                className="w-full text-xs text-[#A1A1AA] hover:text-white bg-[#1C1C1E] py-2 flex items-center justify-center gap-2">
+                <Send className="w-3 h-3" /> Resend Confirmation Email
+              </button>
             </div>
-          ))}
+          </div>
+        </div>
+      )}
+
+      {/* Refund Modal */}
+      {refundModal && (
+        <div className="fixed inset-0 bg-black/70 z-[60] flex items-center justify-center" onClick={() => setRefundModal(null)}>
+          <div className="bg-[#0A0A0A] border border-white/10 w-full max-w-md p-6" onClick={e => e.stopPropagation()} data-testid="refund-modal">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <RefreshCcw className="w-5 h-5 text-[#FF3B30]" />
+                Issue Refund
+              </h2>
+              <button onClick={() => setRefundModal(null)} className="text-[#A1A1AA] hover:text-white"><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className="bg-[#1C1C1E] p-3 mb-4">
+              <div className="flex justify-between text-xs">
+                <span className="text-[#A1A1AA]">Order:</span>
+                <span className="text-white font-mono">{refundModal.orderId?.slice(0, 12)}</span>
+              </div>
+              <div className="flex justify-between text-xs mt-1">
+                <span className="text-[#A1A1AA]">Order Total:</span>
+                <span className="text-white">${refundModal.total.toFixed(2)}</span>
+              </div>
+              {refundModal.totalRefunded > 0 && (
+                <div className="flex justify-between text-xs mt-1">
+                  <span className="text-[#A1A1AA]">Already Refunded:</span>
+                  <span className="text-[#FF3B30]">${refundModal.totalRefunded.toFixed(2)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-xs mt-1 pt-1 border-t border-white/10">
+                <span className="text-[#A1A1AA]">Refundable:</span>
+                <span className="text-[#34C759] font-bold">${refundModal.remaining.toFixed(2)}</span>
+              </div>
+            </div>
+
+            {refundResult ? (
+              /* Result */
+              <div className="text-center py-4">
+                {refundResult.success ? (
+                  <>
+                    <Check className="w-10 h-10 text-[#34C759] mx-auto mb-2" />
+                    <p className="text-sm text-white font-bold mb-1">Refund Issued</p>
+                    <p className="text-xs text-[#A1A1AA]">${refundResult.refund.amount.toFixed(2)} refunded</p>
+                    <p className="text-[10px] text-[#52525B] mt-1">
+                      Status: <span className={refundResult.refund.status === 'completed' ? 'text-[#34C759]' : 'text-[#FF9500]'}>{refundResult.refund.status}</span>
+                    </p>
+                    {refundResult.refund.wcError && (
+                      <p className="text-[10px] text-[#FF9500] mt-1">WC Note: {refundResult.refund.wcError}</p>
+                    )}
+                    <Button onClick={() => setRefundModal(null)} className="mt-4 bg-[#1C1C1E] text-white rounded-none text-xs">Close</Button>
+                  </>
+                ) : (
+                  <>
+                    <AlertTriangle className="w-10 h-10 text-[#FF3B30] mx-auto mb-2" />
+                    <p className="text-sm text-white font-bold mb-1">Refund Failed</p>
+                    <p className="text-xs text-[#FF3B30]">{refundResult.error}</p>
+                    <Button onClick={() => setRefundResult(null)} className="mt-4 bg-[#1C1C1E] text-white rounded-none text-xs">Try Again</Button>
+                  </>
+                )}
+              </div>
+            ) : refundStep === 'type' ? (
+              /* Step 1: Choose type */
+              <div>
+                <p className="text-sm text-[#A1A1AA] mb-4">Is this a partial or full refund?</p>
+                <div className="flex gap-3">
+                  <button onClick={() => handleRefundTypeSelect('full')}
+                    className="flex-1 py-4 bg-[#FF3B30]/10 border border-[#FF3B30]/30 hover:bg-[#FF3B30]/20 transition-colors text-center"
+                    data-testid="refund-type-full">
+                    <DollarSign className="w-6 h-6 text-[#FF3B30] mx-auto mb-1" />
+                    <p className="text-sm font-bold text-white">Full Refund</p>
+                    <p className="text-xs text-[#A1A1AA]">${refundModal.remaining.toFixed(2)}</p>
+                  </button>
+                  <button onClick={() => handleRefundTypeSelect('partial')}
+                    className="flex-1 py-4 bg-[#FF9500]/10 border border-[#FF9500]/30 hover:bg-[#FF9500]/20 transition-colors text-center"
+                    data-testid="refund-type-partial">
+                    <DollarSign className="w-6 h-6 text-[#FF9500] mx-auto mb-1" />
+                    <p className="text-sm font-bold text-white">Partial Refund</p>
+                    <p className="text-xs text-[#A1A1AA]">Custom amount</p>
+                  </button>
+                </div>
+              </div>
+            ) : refundStep === 'amount' ? (
+              /* Step 2: Enter amount */
+              <div>
+                <p className="text-sm text-[#A1A1AA] mb-3">
+                  {refundType === 'full' ? 'Full refund amount:' : 'Enter refund amount:'}
+                </p>
+                <div className="relative mb-3">
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#52525B]" />
+                  <Input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    max={refundModal.remaining}
+                    value={refundAmount}
+                    onChange={e => setRefundAmount(e.target.value)}
+                    disabled={refundType === 'full'}
+                    className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-lg h-12 pl-9 font-bold"
+                    data-testid="refund-amount-input"
+                  />
+                </div>
+                <Input
+                  value={refundReason}
+                  onChange={e => setRefundReason(e.target.value)}
+                  placeholder="Reason for refund (optional)"
+                  className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-xs h-9 mb-4"
+                  data-testid="refund-reason-input"
+                />
+                <div className="flex gap-2">
+                  <Button onClick={() => setRefundStep('type')} className="flex-1 bg-[#1C1C1E] text-white rounded-none text-xs">Back</Button>
+                  <Button onClick={() => setRefundStep('confirm')}
+                    disabled={!refundAmount || parseFloat(refundAmount) <= 0 || parseFloat(refundAmount) > refundModal.remaining}
+                    className="flex-1 bg-[#FF3B30] text-white rounded-none text-xs"
+                    data-testid="refund-next-btn"
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              /* Step 3: Confirm */
+              <div>
+                <div className="bg-[#FF3B30]/10 border border-[#FF3B30]/30 p-4 mb-4">
+                  <p className="text-sm text-white font-bold mb-2 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-[#FF3B30]" />
+                    Are you sure you want to issue this refund?
+                  </p>
+                  <div className="text-xs space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-[#A1A1AA]">Type:</span>
+                      <span className="text-white font-bold uppercase">{refundType}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#A1A1AA]">Amount:</span>
+                      <span className="text-[#FF3B30] font-bold text-base">${parseFloat(refundAmount).toFixed(2)}</span>
+                    </div>
+                    {refundReason && (
+                      <div className="flex justify-between">
+                        <span className="text-[#A1A1AA]">Reason:</span>
+                        <span className="text-white">{refundReason}</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-[#FF9500] mt-2">This will process a refund through WooCommerce and return funds to the customer.</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button onClick={() => setRefundStep('amount')} className="flex-1 bg-[#1C1C1E] text-white rounded-none text-xs">Back</Button>
+                  <Button onClick={handleRefundConfirm} disabled={refundLoading}
+                    className="flex-1 bg-[#FF3B30] text-white rounded-none text-xs"
+                    data-testid="refund-confirm-btn"
+                  >
+                    {refundLoading ? 'Processing...' : 'Confirm Refund'}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

@@ -71,6 +71,7 @@ class ReviewSubmitRequest(BaseModel):
     rating: int
     text: str
     productName: Optional[str] = None
+    productId: Optional[str] = None
 
 class LoyaltyRedeemRequest(BaseModel):
     points: int

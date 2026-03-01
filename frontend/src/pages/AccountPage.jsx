@@ -83,15 +83,20 @@ export const AccountPage = () => {
     if (!reviewForm.text.trim()) return;
     if (!reviewForm.productId) { setReviewMsg('Please select a product'); return; }
     setReviewMsg('');
-    const res = await fetch(`${BACKEND_URL}/api/reviews`, { method: 'POST', headers, body: JSON.stringify(reviewForm) });
-    if (res.ok) {
-      setReviewForm({ rating: 5, text: '', productId: '', productName: '' });
-      setReviewMsg('Review submitted! Thank you.');
-      const r = await fetch(`${BACKEND_URL}/api/auth/reviews`, { headers });
-      setMyReviews((await r.json()).reviews || []);
-    } else {
-      const d = await res.json();
-      setReviewMsg(d.detail || 'Error submitting review');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/reviews`, { method: 'POST', headers, body: JSON.stringify(reviewForm) });
+      const data = await res.json();
+      if (res.ok) {
+        setReviewForm({ rating: 5, text: '', productId: '', productName: '' });
+        setReviewMsg('Review submitted! Thank you.');
+        const r = await fetch(`${BACKEND_URL}/api/auth/reviews`, { headers });
+        const reviewsData = await r.json();
+        setMyReviews(reviewsData.reviews || []);
+      } else {
+        setReviewMsg(data.detail || 'Error submitting review');
+      }
+    } catch (err) {
+      setReviewMsg('Error submitting review. Please try again.');
     }
   };
 

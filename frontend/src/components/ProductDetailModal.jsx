@@ -235,20 +235,24 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
             {!isBulkOnly && hasBulkPricing && (
               <div className="flex gap-2 mb-4">
                 <button
-                  onClick={() => setPurchaseMode('single')}
+                  onClick={() => { if (!variantStock || variantStock.individualInStock !== false) setPurchaseMode('single'); }}
+                  disabled={variantStock?.individualInStock === false}
                   className={`flex-1 py-3 px-4 text-sm font-semibold transition-all ${
+                    variantStock?.individualInStock === false ? 'bg-[#1C1C1E] text-[#52525B] cursor-not-allowed line-through' :
                     purchaseMode === 'single' ? 'bg-[#FF3B30] text-white' : 'bg-[#1C1C1E] text-[#A1A1AA] hover:text-white'
                   }`}
                 >
-                  Single Unit
+                  Single Unit {variantStock?.individualInStock === false && '(OOS)'}
                 </button>
                 <button
-                  onClick={() => setPurchaseMode('bulk')}
+                  onClick={() => { if (!variantStock || variantStock.bulkInStock !== false) setPurchaseMode('bulk'); }}
+                  disabled={variantStock?.bulkInStock === false}
                   className={`flex-1 py-3 px-4 text-sm font-semibold transition-all ${
+                    variantStock?.bulkInStock === false ? 'bg-[#1C1C1E] text-[#52525B] cursor-not-allowed line-through' :
                     purchaseMode === 'bulk' ? 'bg-[#FF3B30] text-white' : 'bg-[#1C1C1E] text-[#A1A1AA] hover:text-white'
                   }`}
                 >
-                  Bulk Order
+                  Bulk Order {variantStock?.bulkInStock === false && '(OOS)'}
                 </button>
               </div>
             )}

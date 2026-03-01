@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useEffect } from 'react';
 
 const DOMAIN = 'https://redpep.shop';
 const SITE_NAME = 'Red Pepper Labs';

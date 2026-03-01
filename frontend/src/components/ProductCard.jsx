@@ -65,6 +65,16 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
               OUT OF STOCK
             </span>
           )}
+          {!outOfStock && variantStock && !variantStock.individualInStock && (
+            <span className="bg-[#FF9500] px-2 py-1 text-[10px] font-bold text-white tracking-wider">
+              INDIVIDUAL OOS
+            </span>
+          )}
+          {!outOfStock && variantStock && !variantStock.bulkInStock && (
+            <span className="bg-[#FF9500] px-2 py-1 text-[10px] font-bold text-white tracking-wider">
+              BULK OOS
+            </span>
+          )}
           {!outOfStock && lowStock && (
             <span className="bg-[#FF9500] px-2 py-1 text-[10px] font-bold text-white tracking-wider animate-pulse">
               LOW STOCK

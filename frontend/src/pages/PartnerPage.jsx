@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { usePartnerAuth } from '../context/PartnerAuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';

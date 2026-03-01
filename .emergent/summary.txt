@@ -1,33 +1,33 @@
 <analysis>**original_problem_statement**: The user wants to build a professional and trustworthy peptide website named Red Pepper Labs, modeled after .
 
 **PRODUCT REQUIREMENTS:**
-The initial goal was to build a full-featured e-commerce and marketing site. The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking, an inventory management system, a price match guarantee feature with web scraping and manual admin approval, and most recently, a complete partner/affiliate program.
+The initial goal was to build a full-featured e-commerce and marketing site. The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking, an inventory management system, a price match guarantee feature with web scraping and manual admin approval, and a complete partner/affiliate program. Recent additions include a customer analytics dashboard, a product review system, and significant UI/UX enhancements across the site.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A feature-rich full-stack application using React, FastAPI, and MongoDB. The site features a complete customer journey from browsing to checkout via WooCommerce. It includes a sophisticated admin panel with analytics, user management, product/inventory management, a content management system, a manual review queue for price match requests, and an email blast tool. The backend has been made more robust with server-side price enforcement, ensuring it is the single source of truth for all transactions.
+A feature-rich full-stack application using a modular FastAPI backend, React frontend, and MongoDB database. The backend was recently refactored from a single monolithic file into a scalable router-based architecture, significantly improving maintainability.
 
-A complete, multi-faceted Partner/Affiliate program has been implemented, including a dedicated partner login and dashboard for tracking commissions and performance, and a corresponding management section in the main admin panel.
+The site includes a full e-commerce flow, a comprehensive admin panel with customer analytics, user/product/partner management, and a product review moderation system. The partner portal is fully functional with commission tracking, a payment history, and influencer-focused tips. The customer-facing site features a dynamic rewards page, an improved shop/search experience, and a new product review system. All major features have been regression tested and are stable.
 
 **Last working item**:
-The agent implemented the entire Partner/Affiliate Program, a major feature involving significant backend and frontend work. This includes partner authentication, a dedicated partner dashboard, commission and click tracking, and an admin interface for managing partners.
+The agent received a new list of enhancement requests and bug fixes from the user. The agent has analyzed the request and created a plan but has not started the implementation.
 
--   **Last item agent was working**: Implementing the full Partner/Affiliate Program.
--   **Status**: USER VERIFICATION PENDING
--   **Agent Testing Done**: Y (Manual end-to-end testing via  and screenshots was performed, confirming functionality.)
--   **Which testing method agent to use?**: . The agent correctly identified that a comprehensive regression test is required for this massive new feature before concluding the task.
+-   **Last item agent was working**: Planning the implementation for a new set of user requests.
+-   **Status**: NOT STARTED
+-   **Agent Testing Done**: N/A
+-   **Which testing method agent to use?**: . After implementing all changes in the new batch, a full regression test is required to ensure no new issues are introduced.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: (P0) Comprehensive Regression Test for Partner Program**
-    -   **Description**: The new Partner/Affiliate program is a major new feature set that touches orders, promotions, and adds new authentication flows and UIs. While manually tested, it needs a full regression test to ensure it hasn't broken other parts of the application.
-    -   **Attempted fixes**: None.
+-   **Issue 1: (P0) Implement Latest User Feedback Batch**
+    -   **Description**: The user has requested several changes that need to be implemented.
     -   **Next debug checklist**:
-        1.  Call  with a clear directive to test the new partner functionality (login, dashboard data) and perform a full regression test on existing core features like checkout, admin panel, and price matching.
-        2.  Review the test report for any failures.
-        3.  Fix any identified bugs.
-    -   **Why fix this issue and what will be achieved with the fix?**: To validate the stability and correctness of the largest feature added to date and ensure the application is production-ready.
+        1.  In , remove the promo code copy button and replace it with a text line stating the discount percentage (e.g., Your coupon code currently gives X% off of orders.).
+        2.  In , remove the Back to Site link from the sidebar, as the sign-out functionality now correctly redirects to the homepage.
+        3.  In  or its parent component, adjust the CSS to ensure product images fill their container as they did previously, fixing the layout issue reported by the user.
+        4.  In , ensure the Edit Partner modal/form presents the same options as the Add New Partner form (specifically including  and ).
+    -   **Why fix this issue and what will be achieved with the fix?**: To address the user's latest feedback and improve the UI/UX as requested.
     -   **Status**: NOT STARTED
     -   **Is recurring issue?**: N
     -   **Should Test frontend/backend/both after fix?**: Both.
@@ -38,34 +38,43 @@ The agent implemented the entire Partner/Affiliate Program, a major feature invo
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
+    -   **(P1) Add Star Ratings to Product Reviews**: The user requested the ability to rate and leave reviews. Text reviews are implemented, but star ratings are missing. This involves updating the review model, submission form, and display components.
     -   **(P1) Blog/Research Section**: Build a new section of the website for blog posts or research articles to improve SEO and user engagement.
     -   **(P1) Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch for authenticity/quality assurance.
 -   **Future Tasks:**
-    -   **(P0 - URGENT) Refactor Backend**: The main  file is now dangerously large (approaching 3000 lines) and complex. It urgently needs to be refactored by splitting logic into multiple FastAPI routers (e.g., , , ) to improve maintainability and prevent future bugs. This should be the highest priority after the current feature is validated.
-    -   **(P2) Centralize Product Data**: Consolidate the static  and database products into a single API source of truth for the frontend.
+    -   **(P2) Centralize Product Data**: Consolidate the static  and the database products into a single API-driven source of truth for the frontend to eliminate data duplication.
 
 **Completed work in this session**
--   **Feature Validation**: Successfully tested and deployed two previously unverified features (Trial Data button and Rewards page).
--   **Checkout & Pricing Overhaul (Absolute Fixes)**:
-    -   Fixed multiple critical bugs in the WooCommerce checkout flow, ensuring correct calculation of shipping, application of discounts, and redemption of loyalty points.
-    -   **Implemented server-side price enforcement**: The backend now ignores frontend-sent prices and recalculates all totals based on database values, making pricing robust and authoritative.
-    -   Fixed persistent issues where sale prices were not correctly applied in the cart or at checkout.
--   **Price Match Enhancements**:
-    -   Implemented separate  and  for more granular admin control.
-    -   Added a customer-facing checkbox to specify bulk price match requests.
-    -   **Implemented a URL Security Scanner**: Automatically scans user-submitted URLs for manual price matches, flags high-risk links, and provides a new High Risk response option for admins.
--   **Dynamic Content & UI Improvements**:
-    -   Made the Rewards page fully dynamic, fetching loyalty tier data from an API that is configurable in the admin panel.
-    -   Added a Rewards link to the main header navigation.
-    -   Cleaned up text on the homepage and implemented various user-requested UI tweaks on the Rewards page and footer.
--   **Partner/Affiliate Program (Major Feature)**:
-    -   Built a complete backend system for partner management, authentication, commission tracking (20% of revenue), and click tracking.
-    -   Created a secure, dedicated partner dashboard with a unique dark theme for partners to track their earnings, clicks, and customer data.
-    -   Integrated partner management (CRUD operations) into the main admin panel.
-    -   Added a Partners login link in the site footer.
+-   **CRITICAL Backend Refactoring**: Successfully refactored the monolithic  (over 3,300 lines) into a clean, modular, router-based architecture (, ). Verified with 100% regression test pass rate.
+-   **Admin Panel Enhancements**:
+    -   Launched a new **Customer Analytics** page with KPIs, loyalty tier distribution, and top customer tables.
+    -   Enhanced the Admin Partners page to show clicks and conversion rates for the current pay period.
+    -   Enabled editing of promo code discount percentages.
+    -   Added compensation type (revenue vs. points) and promo discount % fields to the Add Partner form.
+-   **Partner Portal Enhancements**:
+    -   Added a payment history section to the Payments tab.
+    -   Added display of pay period dates.
+    -   Added a Social Media Influencer Tips section.
+    -   Dynamically display commission/points information based on the partner's chosen compensation type.
+-   **Customer-Facing Features**:
+    -   Implemented a **Product Review System** allowing users to leave reviews (with profanity filtering) and admins to moderate them.
+    -   Improved the **Shop Page UI** by replacing the purchase type filter dropdown with inline buttons, removing the view toggle, and ensuring individual products are sorted first.
+    -   Implemented a **sitewide scroll-to-top** on page navigation.
+-   **Bug Fixes & UX Fixes**:
+    -   Fixed a critical bug on the **Rewards Page** where tier perk descriptions were static and did not update when an admin changed the multiplier values.
+    -   Configured Admin and Partner portal logout to redirect to the main homepage.
 
 **Earlier issues found/mentioned but not fixed**
--   None.
+-   **Issue 1: Star Ratings for Product Reviews are Missing**
+    -   **Description**: The user requested the ability to rate and leave reviews. The agent implemented text-only reviews, missing the rating part of the request.
+    -   **Debug checklist**:
+        1.  Update the  MongoDB collection and Pydantic  to include a  field (e.g., 1-5).
+        2.  Update the review submission endpoint in  to accept the rating.
+        3.  Update the review submission form on the frontend () to include a star rating input component.
+        4.  Update the review display components to show the star rating alongside the text.
+    -   **Why to solve this issue and what will be achieved with this?**: To fully implement the user's feature request and provide a more standard e-commerce review experience.
+    -   **Should Test frontend/backend/both after fix**: Both.
+    -   **Is recurring issue?**: N
 
 **Known issue recurrence from previous fork**
 -   None.
@@ -74,74 +83,85 @@ The agent implemented the entire Partner/Affiliate Program, a major feature invo
 
 
 **Key Technical Concepts**
--   **Partner/Affiliate Program**: A new system with its own authentication, dashboard, and commission/click tracking logic integrated into the main order flow.
--   **Server-Side Price Enforcement**: A critical architectural shift where the backend recalculates all order totals, ignoring client-side prices to ensure transactional integrity. This is the absolute fix for pricing bugs.
--   **URL Security Scanning**: A backend service that performs heuristic checks (SSL, TLDs, keywords) on user-submitted URLs to identify potential security threats.
--   **Dynamic Frontend Content**: The Rewards page was converted from static to fully dynamic, fetching its configuration from an admin-configurable API endpoint.
--   **Robust Error Handling**: Implemented a retry mechanism for failed WooCommerce order creations, improving the user experience on checkout failures.
+-   **FastAPI Routers**: The entire backend was refactored from a monolithic  into a modular and maintainable structure using .
+-   **Dynamic Perk Rendering**: The Rewards page bug was fixed by parsing perk description strings from the database and dynamically injecting the correct multiplier value on the frontend.
+-   **Profanity Filter**: A backend profanity filter was implemented for product reviews, which was then hardened by the testing agent to prevent partial-word matches.
+-   **Component-Based UI Logic**: Frontend changes were implemented by modifying specific React components for the Shop filters, Partner dashboard, and Admin panels.
 
 **key DB schema**
--   **users**: No change.
--   **products**: No change.
--   **stock**:  (Replaced ).
--   **price_match_requests**:  (Added fields).
--   **orders**:  (Added for debugging WC API failures).
--   **partners**:  (New collection).
--   **commission_logs**:  (New collection).
--   **partner_clicks**:  (New collection).
+-   **partners**: Added  (e.g., revenue_share, points) and .
+-   **reviews (New Collection)**: . **Note**: This is missing a  field, which was part of the original request.
+-   **promo_codes**: The  is now editable via an admin endpoint.
+
+**changes in tech stack**
+-   None. The stack remains React, FastAPI, and MongoDB. The primary change was the architectural refactoring of the backend.
 
 **All files of reference**
--   **/app/backend/server.py**: **Heavily modified**. Contains the entire new Partner Program logic (models, API endpoints, auth), the URL security scanner, server-side price enforcement logic, and fixes for checkout calculations.
--   **/app/frontend/src/pages/partner/PartnerDashboardPage.jsx**: **New file**. The UI for the partner portal.
--   **/app/frontend/src/components/admin/AdminPartnersPage.jsx**: **New file**. The admin UI for managing partners.
--   **/app/frontend/src/context/PartnerAuthContext.js**: **New file**. State management for partner login.
--   **/app/frontend/src/pages/RewardsPage.jsx**: Refactored to fetch tier data from the backend API.
--   **/app/frontend/src/context/CartContext.js**: Refactored to fetch live pricing from an API, making sale prices robust.
--   **/app/frontend/src/components/admin/AdminPriceMatchQueuePage.jsx**: Updated to show URL scan results and a High Risk button.
--   **/app/frontend/src/pages/OrderCompletePage.jsx**: Updated with a robust retry mechanism for failed checkouts.
--   **/app/backend/woocommerce_service.py**: Updated to fix bugs with fee lines and to force sale prices by setting both  and .
+-   **Backend Refactor**: All files within  and  are new and  is completely rewritten.
+-   **New Features & Pages**:
+    -   
+    -   
+-   **Key Modified Files**:
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
+    -   
 
 **Areas that need refactoring**:
--   ****: This is a **P0, URGENT** priority. The file has become unmaintainably large and complex. It must be broken down into FastAPI routers. The recent addition of the entire partner program makes this critical for the project's health.
+-   **Centralize Product Data**: The task to consolidate  with the database products into a single API source is still outstanding and should be considered for a future session.
+
+**key api endpoints**
+-   : Retrieves data for the new customer analytics dashboard.
+-   : Updates the discount percentage of an existing promo code.
+-   : Updates a partner's details, including the new compensation fields.
+-   : Submits a new product review.
+-   : Fetches all approved reviews for a specific product.
+-   : Censors or manages a specific review.
 
 **Critical Info for New Agent**
--   **IMMEDIATE ACTION**: Your first task is to run a comprehensive regression test using . The Partner Program was a massive feature, and while it was tested manually, a full regression sweep is essential before proceeding.
--   **URGENT REFACTOR**: After validating the partner program, the absolute next priority is to refactor the monolithic  file. Do not add more features until this technical debt is addressed. Propose a plan to the user to break it into logical routers (, , , , , etc.).
+-   Your immediate priority is to implement the latest batch of user requests detailed in the **All Pending/In progress Issue list**.
+-   The backend has been significantly refactored and is now much more modular. Familiarize yourself with the new  and  structure. Do not look for endpoint logic in .
+-   A key feature that was missed in the last implementation is **star ratings for product reviews**. This is listed under  and should be prioritized after the current batch of fixes.
+-   The user is highly engaged and provides feedback in batches. The recommended workflow is: Plan -> Implement Batch -> Test -> Get User Verification -> Plan Next Batch.
 
 **documents and test reports created in this job**
--    will be updated upon .
--   A new test report will be created in  after the next test run.
+-    (updated)
+-    (latest test report from the last feature batch)
+-    (test report from the backend refactoring verification)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: Requested the entire Partner/Affiliate program. **(DONE, PENDING REGRESSION TEST)**
-2.  **User**: Reported sale prices are still not working for some items. **(DONE - Absolute server-side fix implemented)**
-3.  **User**: Reported sale prices weren't showing at checkout. **(ATTEMPTED FIX 1, later superseded by absolute fix)**
-4.  **User**: Reported checkout fails for discounts/rewards. **(DONE - Retry mechanism and logging implemented)**
-5.  **User**: Requested URL security scanning for price match submissions. **(DONE)**
-6.  **User**: Asked for the checkout total to be accurate, including all discounts, fees, and shipping rules. **(DONE - Multiple bugs fixed)**
-7.  **User**: Asked to add a bulk-price-match option for customers. **(DONE)**
-8.  **User**: Requested separate floor prices for single and bulk items. **(DONE)**
-9.  **User**: Requested dynamic loyalty tiers on the Rewards page, accurate revenue stats, and a minor text change. **(DONE)**
-10. **User**: Requested multiple UI tweaks to the Rewards page and footer. **(DONE)**
+1.  **User**: Requested fixes for partner portal, admin UI, and product image sizing. **(PENDING)**
+2.  **User**: Reported a bug on the Rewards page where tier perk text was static and not updating. **(RESOLVED)**
+3.  **User**: 
+4.  **User**: 
+5.  **User**: 
+6.  **User**: Requested a large batch of features including a copy button in the partner portal, payment history, pay period dates, admin partner analytics, and dynamic rewards page dollar amounts. **(RESOLVED)**
+7.  **User**: 
+8.  **User**: 
+9.  **User**: Requested a very large batch of features: sign-out redirects, partner compensation options, new product image logic, editable promo codes, product reviews, scroll-to-top, shop page UI changes, and partner portal tips. **(MOSTLY RESOLVED, missed star ratings)**
+10. **User**: 
 
 **Project Health Check:**
--   **Broken**: None known.
+-   **Broken**: A minor product image layout issue was reported by the user and is pending a fix. Otherwise, the application is stable.
 -   **Mocked**: None.
 
 **3rd Party Integrations**
--   **WooCommerce**: Live integration for checkout.
--   **SMTP (Hostinger)**: Used for all automated outgoing emails.
--   **BeautifulSoup4**: Used in the backend for web scraping competitor prices.
+-   **WooCommerce**: Used for the checkout process.
+-   **SMTP (Hostinger)**: Used for automated emails.
+-   **BeautifulSoup4**: Used for the price-match web scraping feature.
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. It was used earlier in the session. The very next step is to use it again for the Partner Program feature.
+-   **Testing agent used after significant changes**: YES. The agent was used successfully after the major backend refactor and after implementing a large batch of new features.
 -   **Troubleshoot agent used after agent stuck in loop**: NO.
 -   **Test files created**: None.
--   **Known regressions**: None known, but the risk is high due to the size of the last feature.
+-   **Known regressions**: None. The last test run passed with a 100% success rate. A minor UI bug with image sizing was introduced and reported by the user.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
--   **Partner**: A test partner  /  was created with promo code .
+-   **Partner**:  / 
 
 **What agent forgot to execute**
--   The agent correctly identified that a full regression test is the necessary next step after implementing the large partner program and did not prematurely finish the task. No steps were forgotten.</analysis>
+-   The agent did not implement **star ratings** for the product review system, even though the user's request was to rate and leave reviews. Only the text review functionality was built. This has been noted as a pending task.</analysis>

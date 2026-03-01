@@ -184,7 +184,11 @@ const PartnerDashboardContent = () => {
             {/* Total Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <StatCard label="Total Revenue" value={`$${s.totalRevenue.toFixed(2)}`} sub={`${s.totalOrders} orders`} icon={DollarSign} />
-              <StatCard label="Total Commission" value={`$${s.totalCommission.toFixed(2)}`} sub={`${rate}% rate`} icon={TrendingUp} color="#34C759" />
+              {data.partner.compensationType === 'reward_points' ? (
+                <StatCard label="Reward Points" value={`${(data.partner.rewardPointsPerPeriod || 0).toLocaleString()}`} sub="per pay period" icon={TrendingUp} color="#AF52DE" />
+              ) : (
+                <StatCard label="Total Commission" value={`$${s.totalCommission.toFixed(2)}`} sub={`${rate}% rate`} icon={TrendingUp} color="#34C759" />
+              )}
               <StatCard label="Total Clicks" value={s.totalClicks.toLocaleString()} icon={MousePointerClick} color="#FF6B35" />
               <StatCard label="Conversion Rate" value={s.totalClicks > 0 ? `${((s.totalOrders / s.totalClicks) * 100).toFixed(1)}%` : '0%'} sub="clicks to orders" icon={Eye} color="#AF52DE" />
             </div>

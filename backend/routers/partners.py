@@ -74,6 +74,9 @@ async def partner_dashboard(partner=Depends(verify_partner_token)):
 
     payouts = await db.partner_payouts.find({"partnerId": pid}, {"_id": 0}).sort("createdAt", -1).to_list(20)
 
+    promo = await db.promo_codes.find_one({"code": p["promoCode"], "isPartnerCode": True}, {"_id": 0})
+    promo_discount = promo.get("discountValue", 0) if promo else 0
+
     return {
         "partner": {
             "name": p["name"],
@@ -84,6 +87,7 @@ async def partner_dashboard(partner=Depends(verify_partner_token)):
             "rewardPointsPerPeriod": p.get("rewardPointsPerPeriod", 0),
             "paymentMethod": p.get("paymentMethod"),
             "paymentHandle": p.get("paymentHandle"),
+            "promoDiscount": promo_discount,
         },
         "stats": {
             "totalRevenue": round(total_revenue, 2),
@@ -285,6 +289,13 @@ async def admin_update_partner(partner_id: str, body: dict, username: str = Depe
         update["passwordHash"] = bcrypt.hash(body["password"])
     update["updatedAt"] = datetime.now(timezone.utc).isoformat()
     await db.partners.update_one({"partnerId": partner_id}, {"$set": update})
+    if "promoDiscount" in body:
+        partner = await db.partners.find_one({"partnerId": partner_id}, {"_id": 0, "promoCode": 1})
+        if partner:
+            await db.promo_codes.update_one(
+                {"code": partner["promoCode"], "isPartnerCode": True},
+                {"$set": {"discountValue": float(body["promoDiscount"])}}
+            )
     return {"success": True}
 
 

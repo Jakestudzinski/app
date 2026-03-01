@@ -109,6 +109,8 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
+      <SEOHead path="/shop" product={product} />
+      <ProductSchema product={product} rating={reviewCount > 0 ? { avg: reviewAvg, count: reviewCount } : null} />
       <DialogContent className="bg-[#0A0A0A] border border-white/10 max-w-[590px] p-0 rounded-none overflow-hidden [&>button]:text-white [&>button]:opacity-100 [&>button]:top-3 [&>button]:right-3 [&>button]:z-20 [&>button]:bg-[#1C1C1E] [&>button]:rounded-full [&>button]:p-1.5 [&>button]:border [&>button]:border-white/20 [&>button]:hover:bg-[#FF3B30]" data-testid="product-detail-modal">
         {/* Top accent line */}
         <div className="h-1 bg-gradient-to-r from-[#FF3B30] to-[#FF9500]" />

@@ -144,7 +144,7 @@ async def process_wc_webhook(db: AsyncIOMotorDatabase, order_data: dict):
 
 
 async def check_and_issue_rewards(db: AsyncIOMotorDatabase):
-    """Check for referrals eligible for rewards and issue discount codes."""
+    """Check for referrals eligible for rewards and update contest standings."""
     now = datetime.now(timezone.utc).isoformat()
 
     eligible = await db.referrals.find(
@@ -157,43 +157,20 @@ async def check_and_issue_rewards(db: AsyncIOMotorDatabase):
         # Verify at least one purchase has payment verified
         verified = any(p.get("paymentVerified") for p in ref.get("referredPurchases", []))
         if not verified:
-            # Check again later or expire if too old
             created = ref.get("createdAt", "")
             if created and created < (datetime.now(timezone.utc) - timedelta(days=30)).isoformat():
                 await db.referrals.update_one({"id": ref["id"]}, {"$set": {"status": "expired"}})
             continue
 
-        # Generate discount code: 33% off single vial
-        code = f"REFER33-{uuid.uuid4().hex[:6].upper()}"
-        promo = {
-            "id": str(uuid.uuid4()),
-            "code": code,
-            "discountType": "percentage",
-            "discountValue": 33,
-            "minOrder": 0,
-            "maxUses": 1,
-            "usedCount": 0,
-            "isActive": True,
-            "singleVialOnly": True,  # Custom flag - enforce in checkout
-            "expiresAt": (datetime.now(timezone.utc) + timedelta(days=90)).isoformat(),
-            "createdBy": "referral_system",
-            "referralId": ref["id"],
-            "createdAt": datetime.now(timezone.utc).isoformat(),
-        }
-        await db.promo_codes.insert_one(promo)
-
+        # Mark referral as rewarded (contest entry counted automatically via leaderboard)
         await db.referrals.update_one(
             {"id": ref["id"]},
-            {"$set": {"status": "rewarded", "discountCode": code, "rewardedAt": now}}
+            {"$set": {"status": "rewarded", "rewardedAt": now}}
         )
-
-        # Send reward email
-        _send_referral_reward_email(ref["referrerEmail"], code)
 
         await _log_referral_event(db, "reward_issued", {
             "referralCode": ref["referralCode"],
             "referrerEmail": ref["referrerEmail"],
-            "discountCode": code,
         })
 
         issued += 1
@@ -211,9 +188,9 @@ def send_referral_email(email: str, referral_code: str, site_url: str):
         <div style="padding:32px 24px;">
             <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
                  alt="Red Pepper Labs" style="height:64px;width:64px;margin-bottom:16px;" />
-            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">Share &amp; Earn 33% Off!</h1>
+            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">Share &amp; Enter the Referral Contest!</h1>
             <p style="color:#A1A1AA;font-size:14px;line-height:1.6;margin:0 0 24px;">
-                Thank you for your purchase! Share your unique referral link on social media and earn a <strong style="color:#FF3B30;">33% discount</strong> on any single vial when someone makes a purchase.
+                Thank you for your purchase! Share your unique referral link and enter our <strong style="color:#FFD700;">90-day referral contest</strong>. The top referrer wins <strong style="color:#34C759;">$200 in reward points</strong>.
             </p>
 
             <div style="background:#111;border:1px solid #FF3B30;padding:16px;margin-bottom:24px;text-align:center;">
@@ -223,24 +200,12 @@ def send_referral_email(email: str, referral_code: str, site_url: str):
                 </p>
             </div>
 
-            <h2 style="color:#fff;font-size:16px;margin:0 0 12px;">How to Share:</h2>
+            <h2 style="color:#fff;font-size:16px;margin:0 0 12px;">Follow Us:</h2>
             <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:16px;">
-                <p style="color:#fff;font-size:14px;margin:0 0 8px;"><strong>Twitter/X:</strong> Tag <span style="color:#FF3B30;">@RedPepLabs</span></p>
-                <p style="color:#A1A1AA;font-size:13px;margin:0;">Post your referral link and tag us in your tweet.</p>
+                <p style="color:#fff;font-size:14px;margin:0 0 8px;"><strong>Twitter/X:</strong> <span style="color:#FF3B30;">@redpeplabs</span></p>
             </div>
             <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
-                <p style="color:#fff;font-size:14px;margin:0 0 8px;"><strong>TikTok:</strong> Tag <span style="color:#FF3B30;">@redpepshop</span></p>
-                <p style="color:#A1A1AA;font-size:13px;margin:0;">Mention your referral link in your video or bio.</p>
-            </div>
-
-            <div style="background:#FF9500;padding:1px 0;margin:24px 0;"></div>
-
-            <div style="background:#111;border:1px solid #FF9500;padding:16px;margin-bottom:24px;">
-                <p style="color:#FF9500;font-size:13px;font-weight:bold;margin:0 0 8px;">IMPORTANT: 7-DAY VERIFICATION PERIOD</p>
-                <p style="color:#A1A1AA;font-size:13px;margin:0;line-height:1.5;">
-                    After a verified purchase is made through your link, there is a <strong style="color:#fff;">7-day waiting period</strong> for share verification.
-                    Once verified, your 33% discount code for any single vial (excluding bulk orders) will be automatically emailed to you.
-                </p>
+                <p style="color:#fff;font-size:14px;margin:0 0 8px;"><strong>TikTok:</strong> <span style="color:#FF3B30;">@pepelabs</span></p>
             </div>
 
             <p style="color:#52525B;font-size:11px;text-align:center;margin:24px 0 0;">
@@ -250,38 +215,15 @@ def send_referral_email(email: str, referral_code: str, site_url: str):
         </div>
     </div>"""
 
-    return _send_email(email, "Share & Earn 33% Off Your Next Order!", html)
-
-
-def _send_referral_reward_email(email: str, discount_code: str):
-    html = f"""
-    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
-        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
-        <div style="padding:32px 24px;">
-            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
-                 alt="Red Pepper Labs" style="height:64px;width:64px;margin-bottom:16px;" />
-            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">Your Referral Reward is Ready!</h1>
-            <p style="color:#A1A1AA;font-size:14px;margin:0 0 24px;">
-                Your referral has been verified. Here's your 33% discount code for any single vial:
-            </p>
-            <div style="background:#111;border:2px solid #34C759;padding:24px;margin-bottom:24px;text-align:center;">
-                <p style="color:#34C759;font-size:28px;font-weight:bold;margin:0;letter-spacing:3px;">{discount_code}</p>
-                <p style="color:#A1A1AA;font-size:12px;margin:8px 0 0;">33% off any single vial (excludes bulk orders) | Valid for 90 days</p>
-            </div>
-            <p style="color:#52525B;font-size:11px;text-align:center;margin:24px 0 0;">
-                Red Pepper Labs | support@redpep.shop
-            </p>
-        </div>
-    </div>"""
-    return _send_email(email, "Your 33% Referral Reward Code!", html)
+    return _send_email(email, "Share & Enter the Referral Contest!", html)
 
 
 def send_referral_program_notification(emails: list, enabled: bool):
     """Notify mailing list when referral program is toggled."""
     if enabled:
-        subject = "Referral Program Now Active - Earn 33% Off!"
+        subject = "Referral Program Now Active!"
         headline = "Our Referral Program is Live!"
-        message = "Share your unique referral link with friends. When they make a purchase, you'll earn a <strong style='color:#FF3B30;'>33% discount</strong> on any single vial after a 7-day verification period."
+        message = "Share your unique referral link with friends. When they make a purchase through your link, you enter our <strong style='color:#FFD700;'>90-day referral contest</strong>. Top referrer wins <strong style='color:#34C759;'>$200 in reward points</strong>!"
     else:
         subject = "Referral Program Update"
         headline = "Referral Program Paused"

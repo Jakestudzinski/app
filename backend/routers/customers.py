@@ -239,39 +239,62 @@ async def submit_social_referral_claim(
 
 @router.get("/auth/social-referral-status")
 async def get_social_referral_status(email: str = Depends(verify_customer_token)):
-    """Get customer's social referral claim history and contest percentile."""
-    claims = await db.social_referral_claims.find(
-        {"email": email}, {"_id": 0}
-    ).sort("createdAt", -1).to_list(20)
-    ninety_days_ago = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
-    can_claim = not any(
-        c.get("createdAt", "") >= ninety_days_ago and c.get("status") != "rejected" for c in claims
-    )
+    """Get customer's referral contest status and percentile ranking."""
     cycle = get_current_contest_cycle()
+    cycle_start = cycle.get("startDate", "")
 
-    percentile = None
-    rank = None
-    total_participants = 0
+    # Get this customer's referral buy count in current cycle
+    my_referrals = await db.referrals.find(
+        {"referrerEmail": email, "referredPurchases": {"$exists": True, "$ne": []}},
+        {"_id": 0}
+    ).to_list(100)
+
     my_buys = 0
-    all_approved = await db.social_referral_claims.find(
-        {"contestCycleId": cycle["cycleId"], "status": "approved"},
-        {"_id": 0, "email": 1, "referredBuys": 1}
-    ).sort("referredBuys", -1).to_list(500)
-    total_participants = len(all_approved)
+    for ref in my_referrals:
+        for p in ref.get("referredPurchases", []):
+            if p.get("purchasedAt", "") >= cycle_start:
+                my_buys += 1
+
+    # Get all participants' buy counts for ranking
+    pipeline = [
+        {"$match": {"referredPurchases": {"$exists": True, "$ne": []}}},
+        {"$project": {
+            "referrerEmail": 1,
+            "purchases": {
+                "$filter": {
+                    "input": "$referredPurchases",
+                    "as": "p",
+                    "cond": {"$gte": ["$$p.purchasedAt", cycle_start]}
+                }
+            }
+        }},
+        {"$project": {
+            "referrerEmail": 1,
+            "buyCount": {"$size": "$purchases"}
+        }},
+        {"$match": {"buyCount": {"$gt": 0}}},
+        {"$group": {
+            "_id": "$referrerEmail",
+            "totalBuys": {"$sum": "$buyCount"}
+        }},
+        {"$sort": {"totalBuys": -1}}
+    ]
+    all_participants = await db.referrals.aggregate(pipeline).to_list(500)
+    total_participants = len(all_participants)
+
+    rank = None
+    percentile = 0
     if total_participants > 0:
-        for i, entry in enumerate(all_approved):
-            if entry.get("email") == email:
+        for i, entry in enumerate(all_participants):
+            if entry.get("_id") == email:
                 rank = i + 1
-                my_buys = entry.get("referredBuys", 0)
                 break
         if rank is not None:
             percentile = round(((total_participants - rank) / total_participants) * 100)
-        else:
-            percentile = 0
 
     return {
-        "claims": claims,
-        "canClaim": can_claim,
+        "claims": [],
+        "canClaim": False,
         "currentCycle": cycle,
         "contest": {
             "rank": rank,

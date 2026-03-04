@@ -17,6 +17,7 @@ import { getAllProducts } from '../data/products';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 import ProductImage from '../components/ProductImage';
 import PriceMatchBanner from '../components/PriceMatchBanner';
+import { LaunchBanner } from '../components/LaunchBanner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const staticProducts = getAllProducts();
@@ -190,11 +191,12 @@ export const ShopPage = () => {
   };
 
   return (
-    <div className="min-h-screen py-12" data-testid="shop-page">
+    <div className="min-h-screen" data-testid="shop-page">
       <SEOHead path="/shop" />
       <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]} />
       <ProductListSchema products={filteredProducts} />
-      <div className="max-w-7xl mx-auto px-4 md:px-8">
+      <LaunchBanner />
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-12">
         {/* Page header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

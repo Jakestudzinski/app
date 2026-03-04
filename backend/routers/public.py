@@ -282,14 +282,38 @@ async def get_referral_program_status():
 async def public_referral_leaderboard():
     """Public leaderboard showing top 3 anonymized referrers for current cycle."""
     cycle = get_current_contest_cycle()
-    top = await db.social_referral_claims.find(
-        {"contestCycleId": cycle["cycleId"], "status": "approved", "referredBuys": {"$gt": 0}},
-        {"_id": 0, "email": 1, "referredBuys": 1, "platform": 1}
-    ).sort("referredBuys", -1).limit(3).to_list(3)
+    cycle_start = cycle.get("startDate", "")
+
+    # Aggregate from referrals collection - count purchases within current cycle
+    pipeline = [
+        {"$match": {"referredPurchases": {"$exists": True, "$ne": []}}},
+        {"$project": {
+            "referrerEmail": 1,
+            "purchases": {
+                "$filter": {
+                    "input": "$referredPurchases",
+                    "as": "p",
+                    "cond": {"$gte": ["$$p.purchasedAt", cycle_start]}
+                }
+            }
+        }},
+        {"$project": {
+            "referrerEmail": 1,
+            "buyCount": {"$size": "$purchases"}
+        }},
+        {"$match": {"buyCount": {"$gt": 0}}},
+        {"$group": {
+            "_id": "$referrerEmail",
+            "totalBuys": {"$sum": "$buyCount"}
+        }},
+        {"$sort": {"totalBuys": -1}},
+        {"$limit": 3}
+    ]
+    top = await db.referrals.aggregate(pipeline).to_list(3)
 
     leaderboard = []
     for i, entry in enumerate(top):
-        email = entry.get("email", "")
+        email = entry.get("_id", "")
         if "@" in email:
             user, domain = email.split("@", 1)
             masked = user[0] + "*" * min(len(user) - 2, 5) + (user[-1] if len(user) > 1 else "") + "@" + domain
@@ -298,8 +322,8 @@ async def public_referral_leaderboard():
         leaderboard.append({
             "rank": i + 1,
             "email": masked,
-            "buys": entry.get("referredBuys", 0),
-            "platform": entry.get("platform", ""),
+            "buys": entry.get("totalBuys", 0),
+            "platform": "referral",
         })
 
     return {"leaderboard": leaderboard, "cycle": cycle}

@@ -27,7 +27,7 @@ function buildTwitterText(code) {
 
 function buildTikTokCaption(code) {
   const link = code ? ` Link in bio or visit ${window.location.origin}/r/${code}` : '';
-  return `POV: You finally found a legit peptide supplier for your research. @redpepshop has 99%+ purity with COAs on every single batch — for in-vitro lab use only.${link} #peptideresearch #lablife #research #redpepperlabs`;
+  return `POV: You finally found a legit peptide supplier for your research. @pepelabs has 99%+ purity with COAs on every single batch — for in-vitro lab use only.${link} #peptideresearch #lablife #research #redpepperlabs`;
 }
 
 export const ReferralLeaderboard = () => {
@@ -134,9 +134,9 @@ export const ReferralLeaderboard = () => {
           className="bg-[#050505] border border-white/10 p-5"
           data-testid="share-section"
         >
-          <p className="text-sm font-bold text-white mb-1 text-center">Want to compete? Share and start earning referrals.</p>
+          <p className="text-sm font-bold text-white mb-1 text-center">Want to compete? Share your referral link!</p>
           <p className="text-xs text-[#52525B] mb-4 text-center">
-            Post about us, tag us, and climb the leaderboard. Top referrer wins $200 in reward points every 90 days.
+            Share your referral link and climb the leaderboard. Top referrer wins $200 in reward points every 90 days.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button

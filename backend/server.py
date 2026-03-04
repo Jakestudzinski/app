@@ -55,37 +55,50 @@ async def startup_tasks():
 
     # Seed default data if not present (preserves data across deployments)
     try:
-        await seed_default_data()
+        from seed_export import import_seed_data
+        imported = await import_seed_data(db)
+        if not imported:
+            await seed_default_data()
+        # Always export current state for next deployment
+        from seed_export import export_seed_data
+        await export_seed_data(db)
     except Exception as e:
         logger.error(f"Error seeding default data: {e}")
 
 
 async def seed_default_data():
-    """Seed essential data if not already present. Ensures sale prices, partners, etc. persist."""
-    from passlib.hash import bcrypt
+    """Seed essential data if not already present. Ensures partners, pricing, promo codes persist across deployments."""
 
-    # Seed default partner if none exist
+    # ── Partners ──────────────────────────────────────────────────────
     partner_count = await db.partners.count_documents({})
     if partner_count == 0:
-        logger.info("Seeding default partner data...")
-        partner_id = "partner-testinfluencer"
-        await db.partners.insert_one({
-            "partnerId": partner_id,
-            "username": "testinfluencer",
-            "passwordHash": bcrypt.hash("test123"),
-            "name": "Test Influencer",
-            "promoCode": "TESTFLU",
-            "commissionRate": 0.20,
-            "compensationType": "revenue_share",
-            "rewardPointsPerPeriod": 0,
-            "isActive": True,
-            "paymentMethod": None,
-            "paymentHandle": None,
-            "createdAt": "2026-01-01T00:00:00+00:00",
-        })
-        existing_promo = await db.promo_codes.find_one({"code": "TESTFLU"})
-        if not existing_promo:
-            await db.promo_codes.insert_one({
+        logger.info("Seeding partner data...")
+        partners = [
+            {
+                "partnerId": "2230f771-f9b",
+                "username": "testinfluencer",
+                "passwordHash": "$2b$12$8exKQb1BwFktCY/qa3txsuhJ9QPvdVqZGYFG6brVK4KyaAcKKrviO",
+                "name": "Test Influencer",
+                "promoCode": "TESTFLU",
+                "commissionRate": 0.20,
+                "isActive": True,
+                "paymentMethod": "zelle",
+                "paymentHandle": "555-123-4567",
+                "createdAt": "2026-02-28T18:13:26.566952+00:00",
+                "compensationType": "revenue_share",
+                "rewardPointsPerPeriod": 0,
+            },
+        ]
+        for p in partners:
+            await db.partners.insert_one(p)
+        logger.info(f"Seeded {len(partners)} partner(s).")
+
+    # ── Partner Promo Codes ───────────────────────────────────────────
+    partner_promo_count = await db.promo_codes.count_documents({"isPartnerCode": True})
+    if partner_promo_count == 0:
+        logger.info("Seeding partner promo codes...")
+        promos = [
+            {
                 "code": "TESTFLU",
                 "discountType": "fixed",
                 "discountValue": 15,
@@ -94,10 +107,34 @@ async def seed_default_data():
                 "usedCount": 0,
                 "isActive": True,
                 "isPartnerCode": True,
-                "partnerId": partner_id,
-                "createdAt": "2026-01-01T00:00:00+00:00",
-            })
-        logger.info("Default partner data seeded.")
+                "partnerId": "2230f771-f9b",
+                "createdAt": "2026-02-28T18:13:26+00:00",
+            },
+        ]
+        for p in promos:
+            existing = await db.promo_codes.find_one({"code": p["code"]})
+            if not existing:
+                await db.promo_codes.insert_one(p)
+        logger.info(f"Seeded {len(promos)} partner promo code(s).")
+
+    # ── Product Pricing (sale prices, floor prices) ───────────────────
+    pricing_count = await db.product_pricing.count_documents({})
+    if pricing_count == 0:
+        logger.info("Seeding product pricing...")
+        pricing_data = [
+            {"productId": "bpc157-10mg", "onSale": False, "singlePrice": 40, "bulkPrice": 300, "floorPrice": None},
+            {"productId": "motsc-10mg", "onSale": False, "singlePrice": 40, "bulkPrice": 300, "floorPrice": None},
+            {"productId": "bpc157_5mg", "onSale": False, "singlePrice": 42, "bulkPrice": 300, "floorPrice": None},
+            {"productId": "bpc-157", "onSale": False, "singlePrice": 45.0, "bulkPrice": 380.0, "floorPrice": None},
+            {"productId": "bac-water", "onSale": True, "singlePrice": 8, "bulkPrice": None, "floorPrice": None},
+        ]
+        for p in pricing_data:
+            await db.product_pricing.update_one(
+                {"productId": p["productId"]},
+                {"$set": p},
+                upsert=True,
+            )
+        logger.info(f"Seeded {len(pricing_data)} product pricing override(s).")
 
     # Ensure loyalty config exists
     loyalty_config = await db.app_settings.find_one({"key": "loyalty_config"})

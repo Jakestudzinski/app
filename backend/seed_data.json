@@ -1,0 +1,108 @@
+{
+  "partners": [
+    {
+      "partnerId": "2230f771-f9b",
+      "username": "testinfluencer",
+      "passwordHash": "$2b$12$8exKQb1BwFktCY/qa3txsuhJ9QPvdVqZGYFG6brVK4KyaAcKKrviO",
+      "name": "Test Influencer",
+      "promoCode": "TESTFLU",
+      "commissionRate": 0.2,
+      "isActive": true,
+      "paymentMethod": "zelle",
+      "paymentHandle": "555-123-4567",
+      "createdAt": "2026-02-28T18:13:26.566952+00:00",
+      "updatedAt": "2026-03-04T03:15:32.805295+00:00",
+      "compensationType": "revenue_share",
+      "rewardPointsPerPeriod": 0
+    }
+  ],
+  "partner_promos": [
+    {
+      "code": "TESTFLU",
+      "discountType": "fixed",
+      "discountValue": 15,
+      "minOrder": 0,
+      "maxUses": 0,
+      "usedCount": 1,
+      "isActive": true,
+      "isPartnerCode": true,
+      "partnerId": "2230f771-f9b",
+      "createdAt": "2026-02-28T18:13:26.596494+00:00"
+    }
+  ],
+  "product_pricing": [
+    {
+      "productId": "test-pricing-product-iter16",
+      "bulkPrice": 650,
+      "onSale": true,
+      "singlePrice": 75,
+      "updatedAt": "2026-02-26T20:28:51.655169+00:00",
+      "updatedBy": "admin"
+    },
+    {
+      "productId": "test-no-sale-iter16",
+      "bulkPrice": 900,
+      "onSale": false,
+      "singlePrice": 100,
+      "updatedAt": "2026-02-26T20:28:52.326776+00:00",
+      "updatedBy": "admin"
+    },
+    {
+      "productId": "test-fields-iter16",
+      "bulkPrice": 400,
+      "onSale": true,
+      "singlePrice": 50,
+      "updatedAt": "2026-02-26T20:28:52.971226+00:00",
+      "updatedBy": "admin"
+    },
+    {
+      "productId": "bpc157-10mg",
+      "bulkPrice": 300,
+      "onSale": false,
+      "singlePrice": 40,
+      "updatedAt": "2026-02-28T02:08:57.163810+00:00",
+      "updatedBy": "admin",
+      "displayName": "BPC-157",
+      "trialDataUrl": "https://pubmed.ncbi.nlm.nih.gov/?term=BPC-157"
+    },
+    {
+      "productId": "motsc-10mg",
+      "bulkPrice": 300,
+      "displayName": "MOTS-C",
+      "onSale": false,
+      "singlePrice": 40,
+      "updatedAt": "2026-02-27T02:09:53.059131+00:00",
+      "updatedBy": "admin"
+    },
+    {
+      "productId": "bpc157_5mg",
+      "bulkPrice": 300,
+      "displayName": null,
+      "onSale": false,
+      "singlePrice": 42,
+      "trialDataUrl": "https://pubmed.ncbi.nlm.nih.gov/?term=BPC-157",
+      "updatedAt": "2026-02-28T01:50:08.243622+00:00",
+      "updatedBy": "admin"
+    },
+    {
+      "productId": "bpc-157",
+      "bulkPrice": 380.0,
+      "displayName": null,
+      "onSale": false,
+      "singlePrice": 45.0,
+      "trialDataUrl": null,
+      "updatedAt": "2026-02-28T02:35:14.973284+00:00",
+      "updatedBy": "admin"
+    },
+    {
+      "productId": "bac-water",
+      "bulkPrice": null,
+      "displayName": "Bacteriostatic Water",
+      "onSale": true,
+      "singlePrice": 8,
+      "trialDataUrl": null,
+      "updatedAt": "2026-02-28T07:46:24.983060+00:00",
+      "updatedBy": "admin"
+    }
+  ]
+}

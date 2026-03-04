@@ -3,6 +3,7 @@ from database import db
 from auth import verify_token, verify_partner_token, create_partner_token
 from helpers import get_loyalty_settings, get_customer_tier, get_pay_period, DEFAULT_TIERS
 from email_service import _send_email
+from seed_export import export_seed_data
 from datetime import datetime, timezone
 import uuid
 import logging
@@ -281,6 +282,7 @@ async def admin_create_partner(body: dict, username: str = Depends(verify_token)
             "createdAt": datetime.now(timezone.utc).isoformat(),
         })
 
+    await export_seed_data(db)
     return {"success": True, "partnerId": partner_id, "promoCode": promo_code}
 
 
@@ -304,6 +306,7 @@ async def admin_update_partner(partner_id: str, body: dict, username: str = Depe
                 {"code": partner["promoCode"], "isPartnerCode": True},
                 {"$set": {"discountValue": float(body["promoDiscount"])}}
             )
+    await export_seed_data(db)
     return {"success": True}
 
 
@@ -313,6 +316,7 @@ async def admin_delete_partner(partner_id: str, username: str = Depends(verify_t
     if partner:
         await db.partners.delete_one({"partnerId": partner_id})
         await db.promo_codes.delete_one({"code": partner["promoCode"], "isPartnerCode": True})
+    await export_seed_data(db)
     return {"success": True}
 
 

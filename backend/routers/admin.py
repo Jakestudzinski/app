@@ -17,6 +17,7 @@ from email_service import (
 from referral_service import (
     check_and_issue_rewards, send_referral_program_notification,
 )
+from seed_export import export_seed_data
 from datetime import datetime, timezone, timedelta
 import uuid
 import asyncio
@@ -176,6 +177,7 @@ async def admin_update_pricing(product_id: str, body: dict, username: str = Depe
         {"$set": update},
         upsert=True,
     )
+    await export_seed_data(db)
     return {"success": True, "productId": product_id}
 
 

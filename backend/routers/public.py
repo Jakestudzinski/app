@@ -88,14 +88,42 @@ async def debug_wc_config():
 
 @router.post("/track-visit")
 async def track_visit(req: Request):
-    """Track unique visitors by IP."""
+    """Track unique visitors by IP with geolocation."""
     ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown")
     if ip and "," in ip:
         ip = ip.split(",")[0].strip()
     now = datetime.now(timezone.utc)
+    date_str = now.strftime("%Y-%m-%d")
+
+    # Check if we already have geo for this IP
+    existing = await db.visitor_logs.find_one({"ip": ip, "geo": {"$exists": True}}, {"_id": 0, "geo": 1})
+    geo = existing.get("geo") if existing else None
+
+    # Fetch geo if not cached (free API, no key needed)
+    if not geo and ip not in ("unknown", "127.0.0.1", "localhost"):
+        try:
+            import httpx
+            async with httpx.AsyncClient(timeout=3) as client:
+                r = await client.get(f"http://ip-api.com/json/{ip}?fields=status,country,regionName,city,isp")
+                if r.status_code == 200:
+                    data = r.json()
+                    if data.get("status") == "success":
+                        geo = {
+                            "country": data.get("country", ""),
+                            "region": data.get("regionName", ""),
+                            "city": data.get("city", ""),
+                            "isp": data.get("isp", ""),
+                        }
+        except Exception:
+            pass
+
+    update = {"$set": {"ip": ip, "date": date_str, "lastVisit": now.isoformat()}, "$inc": {"hits": 1}}
+    if geo:
+        update["$set"]["geo"] = geo
+
     await db.visitor_logs.update_one(
-        {"ip": ip, "date": now.strftime("%Y-%m-%d")},
-        {"$set": {"ip": ip, "date": now.strftime("%Y-%m-%d"), "lastVisit": now.isoformat()}, "$inc": {"hits": 1}},
+        {"ip": ip, "date": date_str},
+        update,
         upsert=True,
     )
     return {"ok": True}

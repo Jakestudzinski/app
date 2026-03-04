@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { LayoutDashboard, Package, Users, MessageSquare, LogOut, Send, Tag, ShoppingCart, Share2, Star, Boxes, Award, Eye, TrendingUp, TrendingDown, Minus, X, PlusCircle, Crown, Handshake, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Package, Users, MessageSquare, LogOut, Send, Tag, ShoppingCart, Share2, Star, Boxes, Award, Eye, TrendingUp, TrendingDown, Minus, X, PlusCircle, Crown, Handshake, BarChart3, MapPin, Globe, Wifi } from 'lucide-react';
 
 const navItems = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
@@ -35,7 +35,9 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const [visitors, setVisitors] = useState(null);
   const [showLog, setShowLog] = useState(false);
+  const [logTab, setLogTab] = useState('daily'); // 'daily' | 'ips'
   const [visitorLog, setVisitorLog] = useState([]);
+  const [visitorIPs, setVisitorIPs] = useState([]);
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -52,6 +54,10 @@ export default function AdminLayout() {
       fetch(`${API}/api/admin/visitor-log`, { headers })
         .then(r => r.json())
         .then(d => setVisitorLog(d.log || []))
+        .catch(() => {});
+      fetch(`${API}/api/admin/visitor-ips`, { headers })
+        .then(r => r.json())
+        .then(d => setVisitorIPs(d.visitors || []))
         .catch(() => {});
     }
     setShowLog(!showLog);
@@ -113,7 +119,7 @@ export default function AdminLayout() {
 
       {/* Main content */}
       <main className="flex-1 ml-56">
-        {/* Top bar with visitor stats */}
+        {/* Top bar with visitor stats: Today, Week, Month, Total */}
         <div className="sticky top-0 z-10 bg-[#0A0A0A]/95 backdrop-blur border-b border-white/10 px-8 py-3 flex items-center justify-end">
           {visitors && (
             <button
@@ -122,71 +128,121 @@ export default function AdminLayout() {
               data-testid="visitor-stats-btn"
             >
               <div className="flex items-center gap-1.5">
-                <Eye className="w-4 h-4 text-[#007AFF]" />
-                <span className="text-xs font-bold text-white">{visitors.totalUnique.toLocaleString()}</span>
-                <span className="text-[10px] text-[#52525B]">/</span>
-                <span className="text-[10px] text-[#A1A1AA]">{visitors.totalHits?.toLocaleString()}</span>
-                <span className="text-[10px] text-[#52525B]">total</span>
-              </div>
-              <div className="h-4 w-px bg-white/10" />
-              <div className="flex items-center gap-1.5">
                 <span className="text-xs text-white font-semibold">{visitors.today}</span>
-                <span className="text-[10px] text-[#52525B]">/</span>
-                <span className="text-[10px] text-[#A1A1AA]">{visitors.todayHits || 0}</span>
                 <span className="text-[10px] text-[#52525B]">today</span>
                 <Trend current={visitors.today} previous={visitors.yesterday} />
               </div>
               <div className="h-4 w-px bg-white/10" />
               <div className="flex items-center gap-1.5">
                 <span className="text-xs text-white font-semibold">{visitors.thisWeek}</span>
-                <span className="text-[10px] text-[#52525B]">/</span>
-                <span className="text-[10px] text-[#A1A1AA]">{visitors.thisWeekHits || 0}</span>
                 <span className="text-[10px] text-[#52525B]">week</span>
                 <Trend current={visitors.thisWeek} previous={visitors.prevWeek} />
               </div>
               <div className="h-4 w-px bg-white/10" />
               <div className="flex items-center gap-1.5">
                 <span className="text-xs text-white font-semibold">{visitors.thisMonth}</span>
-                <span className="text-[10px] text-[#52525B]">/</span>
-                <span className="text-[10px] text-[#A1A1AA]">{visitors.thisMonthHits || 0}</span>
                 <span className="text-[10px] text-[#52525B]">month</span>
                 <Trend current={visitors.thisMonth} previous={visitors.prevMonth} />
+              </div>
+              <div className="h-4 w-px bg-white/10" />
+              <div className="flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#007AFF]" />
+                <span className="text-xs font-bold text-white">{visitors.totalUnique.toLocaleString()}</span>
+                <span className="text-[10px] text-[#52525B]">total</span>
               </div>
             </button>
           )}
         </div>
 
-        {/* Visitor log popup */}
+        {/* Visitor detail panel */}
         {showLog && (
           <div className="fixed inset-0 z-50 flex items-start justify-end pt-16 pr-8" onClick={() => setShowLog(false)}>
             <div
-              className="bg-[#0A0A0A] border border-white/10 w-80 max-h-[70vh] overflow-y-auto shadow-2xl"
+              className="bg-[#0A0A0A] border border-white/10 w-96 max-h-[75vh] overflow-hidden shadow-2xl flex flex-col"
               onClick={e => e.stopPropagation()}
               data-testid="visitor-log-panel"
             >
-              <div className="sticky top-0 bg-[#0A0A0A] border-b border-white/10 px-4 py-3 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-[#007AFF]" /> Visitor Log
-                </h3>
-                <button onClick={() => setShowLog(false)} className="text-[#52525B] hover:text-white">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              {visitorLog.length === 0 ? (
-                <p className="text-sm text-[#52525B] p-4">No data yet</p>
-              ) : (
-                <div className="divide-y divide-white/5">
-                  {visitorLog.map(entry => (
-                    <div key={entry.date} className="px-4 py-2.5 flex items-center justify-between">
-                      <span className="text-xs text-[#A1A1AA]">{entry.date}</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs text-white font-semibold">{entry.uniqueVisitors} unique</span>
-                        <span className="text-[10px] text-[#52525B]">{entry.totalHits} hits</span>
-                      </div>
-                    </div>
-                  ))}
+              <div className="sticky top-0 bg-[#0A0A0A] border-b border-white/10 px-4 py-3">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    <Eye className="w-4 h-4 text-[#007AFF]" /> Visitor Details
+                  </h3>
+                  <button onClick={() => setShowLog(false)} className="text-[#52525B] hover:text-white">
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-              )}
+                {/* Tabs */}
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => setLogTab('daily')}
+                    className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${logTab === 'daily' ? 'bg-[#FF3B30] text-white' : 'text-[#52525B] hover:text-white'}`}
+                    data-testid="visitor-tab-daily"
+                  >Daily Log</button>
+                  <button
+                    onClick={() => setLogTab('ips')}
+                    className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${logTab === 'ips' ? 'bg-[#FF3B30] text-white' : 'text-[#52525B] hover:text-white'}`}
+                    data-testid="visitor-tab-ips"
+                  >IP Addresses</button>
+                </div>
+              </div>
+
+              <div className="overflow-y-auto flex-1">
+                {logTab === 'daily' ? (
+                  visitorLog.length === 0 ? (
+                    <p className="text-sm text-[#52525B] p-4">No data yet</p>
+                  ) : (
+                    <div className="divide-y divide-white/5">
+                      {visitorLog.map(entry => (
+                        <div key={entry.date} className="px-4 py-2.5 flex items-center justify-between">
+                          <span className="text-xs text-[#A1A1AA]">{entry.date}</span>
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs text-white font-semibold">{entry.uniqueVisitors} unique</span>
+                            <span className="text-[10px] text-[#52525B]">{entry.totalHits} hits</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                ) : (
+                  visitorIPs.length === 0 ? (
+                    <p className="text-sm text-[#52525B] p-4">No visitor data yet</p>
+                  ) : (
+                    <div className="divide-y divide-white/5">
+                      {visitorIPs.map(v => (
+                        <div key={v.ip} className="px-4 py-3" data-testid={`visitor-ip-${v.ip}`}>
+                          <div className="flex items-center justify-between mb-1">
+                            <code className="text-xs text-[#FF9500] font-mono">{v.ip}</code>
+                            <span className="text-[10px] text-white font-semibold">{v.totalHits} hits</span>
+                          </div>
+                          {v.geo && (v.geo.city || v.geo.country) ? (
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <MapPin className="w-3 h-3 text-[#34C759]" />
+                              <span className="text-[10px] text-[#A1A1AA]">
+                                {[v.geo.city, v.geo.region, v.geo.country].filter(Boolean).join(', ')}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <Globe className="w-3 h-3 text-[#52525B]" />
+                              <span className="text-[10px] text-[#52525B]">Location unavailable</span>
+                            </div>
+                          )}
+                          {v.geo?.isp && (
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <Wifi className="w-3 h-3 text-[#52525B]" />
+                              <span className="text-[10px] text-[#52525B]">{v.geo.isp}</span>
+                            </div>
+                          )}
+                          <div className="flex items-center gap-3 text-[10px] text-[#52525B]">
+                            <span>{v.daysActive} day{v.daysActive !== 1 ? 's' : ''} active</span>
+                            <span>Last: {v.lastSeen}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                )}
+              </div>
             </div>
           </div>
         )}

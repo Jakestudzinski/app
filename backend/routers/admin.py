@@ -126,6 +126,48 @@ async def admin_get_visitor_log(username: str = Depends(verify_token)):
     return {"log": log}
 
 
+@router.get("/admin/visitor-ips")
+async def admin_get_visitor_ips(username: str = Depends(verify_token)):
+    """Get individual visitor IPs with geolocation, hit counts, and last seen."""
+    pipeline = [
+        {"$group": {
+            "_id": "$ip",
+            "totalHits": {"$sum": "$hits"},
+            "firstSeen": {"$min": "$date"},
+            "lastSeen": {"$max": "$date"},
+            "daysActive": {"$addToSet": "$date"},
+            "geo": {"$first": "$geo"},
+        }},
+        {"$project": {
+            "_id": 0,
+            "ip": "$_id",
+            "totalHits": 1,
+            "firstSeen": 1,
+            "lastSeen": 1,
+            "daysActive": {"$size": "$daysActive"},
+            "geo": 1,
+        }},
+        {"$sort": {"lastSeen": -1}},
+        {"$limit": 200},
+    ]
+    visitors = await db.visitor_logs.aggregate(pipeline).to_list(200)
+    return {"visitors": visitors}
+
+
+@router.delete("/admin/orders/{order_id}")
+async def admin_delete_order(order_id: str, username: str = Depends(verify_token)):
+    """Delete an order (typically pending/unpaid orders)."""
+    order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    # Delete the order
+    await db.orders.delete_one({"orderId": order_id})
+    # Clean up related partner commission if pending
+    if order.get("partnerCommissionPending"):
+        await db.partner_commissions.delete_many({"orderId": order_id})
+    return {"success": True}
+
+
 # --- Admin: Stock & Inventory ---
 
 @router.get("/admin/stock")

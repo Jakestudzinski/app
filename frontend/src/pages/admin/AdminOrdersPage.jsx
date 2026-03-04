@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
-import { Package, Search, ChevronLeft, ChevronRight, Eye, Truck, Clock, Check, X, AlertTriangle, DollarSign, RefreshCcw, Send, FileText, ArrowUpDown } from 'lucide-react';
+import { Package, Search, ChevronLeft, ChevronRight, Eye, Truck, Clock, Check, X, AlertTriangle, DollarSign, RefreshCcw, Send, FileText, ArrowUpDown, Trash2 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -87,6 +87,16 @@ export default function AdminOrdersPage() {
     await fetch(`${API}/api/admin/orders/${orderId}/resend-confirmation`, {
       method: 'POST', headers,
     });
+  };
+
+  const deleteOrder = async (orderId) => {
+    if (!window.confirm(`Delete order ${orderId.slice(0, 12)}? This cannot be undone.`)) return;
+    await fetch(`${API}/api/admin/orders/${orderId}`, {
+      method: 'DELETE', headers,
+    });
+    fetchOrders();
+    fetchRefundStats();
+    if (selectedOrder?.orderId === orderId) setSelectedOrder(null);
   };
 
   // Refund handlers
@@ -254,6 +264,11 @@ export default function AdminOrdersPage() {
                     <button onClick={() => openRefundModal(order)} className="p-1 hover:text-[#FF3B30] text-[#52525B]" title="Issue Refund" data-testid={`refund-btn-${order.orderId}`}>
                       <RefreshCcw className="w-3.5 h-3.5" />
                     </button>
+                    {(order.paymentStatus === 'unpaid' || order.status === 'pending') && (
+                      <button onClick={() => deleteOrder(order.orderId)} className="p-1 hover:text-[#FF3B30] text-[#52525B]" title="Delete Order" data-testid={`delete-btn-${order.orderId}`}>
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

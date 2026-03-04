@@ -128,7 +128,7 @@ export const Header = () => {
                 {TWITTER_ICON}
               </a>
               <a
-                href="https://tiktok.com/@pepelabs"
+                href="https://www.tiktok.com/@redpeplabs"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hidden sm:flex p-2 text-[#A1A1AA] hover:text-white transition-colors"
@@ -218,7 +218,7 @@ export const Header = () => {
                   <a href="https://twitter.com/redpeplabs" target="_blank" rel="noopener noreferrer" className="text-[#A1A1AA] hover:text-white transition-colors">
                     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                   </a>
-                  <a href="https://tiktok.com/@pepelabs" target="_blank" rel="noopener noreferrer" className="text-[#A1A1AA] hover:text-white transition-colors">
+                  <a href="https://www.tiktok.com/@redpeplabs" target="_blank" rel="noopener noreferrer" className="text-[#A1A1AA] hover:text-white transition-colors">
                     <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.72a8.19 8.19 0 0 0 4.76 1.52V6.79a4.84 4.84 0 0 1-1-.1z"/></svg>
                   </a>
                 </div>
@@ -279,7 +279,7 @@ export const Header = () => {
             <div className="flex gap-3">
               <div className="bg-[#1C1C1E] border border-white/10 px-3 py-1.5 flex-1">
                 <p className="text-[10px] text-[#52525B] uppercase mb-0.5">TikTok</p>
-                <p className="text-sm text-white font-semibold" data-testid="tiktok-handle">@pepelabs</p>
+                <p className="text-sm text-white font-semibold" data-testid="tiktok-handle">@redpeplabs</p>
               </div>
               <div className="bg-[#1C1C1E] border border-white/10 px-3 py-1.5 flex-1">
                 <p className="text-[10px] text-[#52525B] uppercase mb-0.5">Twitter / X</p>

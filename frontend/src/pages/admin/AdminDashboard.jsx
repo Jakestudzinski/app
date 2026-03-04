@@ -43,8 +43,6 @@ export default function AdminDashboard() {
   };
 
   const statCards = stats ? [
-    { label: 'Total Orders', value: stats.totalOrders, icon: Package, color: '#FF3B30', link: '/admin/orders' },
-    { label: 'Pending', value: stats.pendingOrders, icon: Clock, color: '#FF9500', link: '/admin/orders?status=pending' },
     { label: 'Shipped', value: stats.shippedOrders, icon: Truck, color: '#34C759', link: '/admin/orders?status=shipped' },
     { label: 'Completed', value: stats.completedOrders, icon: CheckCircle, color: '#007AFF', link: '/admin/orders?status=completed' },
     { label: 'All-time Revenue', value: `$${stats.totalRevenue.toFixed(2)}`, icon: DollarSign, color: '#FF3B30' },

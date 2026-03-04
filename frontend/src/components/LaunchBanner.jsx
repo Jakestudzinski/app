@@ -61,7 +61,7 @@ export const LaunchBanner = () => {
             </p>
             {timeLeft.launched && (
               <p className="text-[9px] sm:text-[10px] text-[#FF9500] mt-0.5 font-semibold animate-pulse">
-                Prices are on a fire sale for the first 2 days of opening!
+                Sale prices are good for the first 2 days after launch! Don't worry — prices will still stay very affordable.
               </p>
             )}
           </div>

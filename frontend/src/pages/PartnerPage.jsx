@@ -437,7 +437,7 @@ const PartnerDashboardContent = () => {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>
-              <span><strong className="text-white">Create Engaging Content:</strong> Post before/after photos, short video demos, or live Q&A sessions showing product use. Tag @pepelabs and use hashtags to increase visibility.</span>
+              <span><strong className="text-white">Create Engaging Content:</strong> Post before/after photos, short video demos, or live Q&A sessions showing product use. Tag @redpeplabs and use hashtags to increase visibility.</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>

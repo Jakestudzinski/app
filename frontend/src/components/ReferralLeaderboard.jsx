@@ -27,7 +27,7 @@ function buildTwitterText(code) {
 
 function buildTikTokCaption(code) {
   const link = code ? ` Link in bio or visit ${window.location.origin}/r/${code}` : '';
-  return `POV: You finally found a legit peptide supplier for your research. @pepelabs has 99%+ purity with COAs on every single batch — for in-vitro lab use only.${link} #peptideresearch #lablife #research #redpepperlabs`;
+  return `POV: You finally found a legit peptide supplier for your research. @redpeplabs has 99%+ purity with COAs on every single batch — for in-vitro lab use only.${link} #peptideresearch #lablife #research #redpepperlabs`;
 }
 
 export const ReferralLeaderboard = () => {

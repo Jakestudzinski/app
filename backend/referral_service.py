@@ -205,7 +205,7 @@ def send_referral_email(email: str, referral_code: str, site_url: str):
                 <p style="color:#fff;font-size:14px;margin:0 0 8px;"><strong>Twitter/X:</strong> <span style="color:#FF3B30;">@redpeplabs</span></p>
             </div>
             <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
-                <p style="color:#fff;font-size:14px;margin:0 0 8px;"><strong>TikTok:</strong> <span style="color:#FF3B30;">@pepelabs</span></p>
+                <p style="color:#fff;font-size:14px;margin:0 0 8px;"><strong>TikTok:</strong> <span style="color:#FF3B30;">@redpeplabs</span></p>
             </div>
 
             <p style="color:#52525B;font-size:11px;text-align:center;margin:24px 0 0;">

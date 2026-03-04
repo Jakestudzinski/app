@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight } from 'lucide-react';
 
 export default function AdminDashboard() {
   const { token } = useAdminAuth();
   const [stats, setStats] = useState(null);
   const [analytics, setAnalytics] = useState(null);
+  const [wcBalance, setWcBalance] = useState(null);
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -14,9 +15,11 @@ export default function AdminDashboard() {
     Promise.all([
       fetch(`${API}/api/admin/stats`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/analytics`, { headers }).then(r => r.json()),
-    ]).then(([s, a]) => {
+      fetch(`${API}/api/admin/woocommerce/balance`, { headers }).then(r => r.json()),
+    ]).then(([s, a, w]) => {
       setStats(s);
       setAnalytics(a);
+      setWcBalance(w);
     });
   }, [token]);
 
@@ -60,7 +63,44 @@ export default function AdminDashboard() {
 
   return (
     <div data-testid="admin-dashboard">
-      <h1 className="text-2xl font-bold text-white mb-6">Dashboard</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-white">Dashboard</h1>
+        {/* WooCommerce Payments Overview */}
+        {wcBalance && (
+          <div className="flex items-center gap-3" data-testid="wc-balance-overview">
+            <div className="bg-[#0A0A0A] border border-[#34C759]/30 px-4 py-2.5 flex items-center gap-2.5">
+              <Wallet className="w-4 h-4 text-[#34C759]" />
+              <div>
+                <p className="text-[9px] text-[#52525B] uppercase tracking-wider font-bold">Net Balance</p>
+                <p className="text-lg font-black text-[#34C759]">${wcBalance.netBalance?.toFixed(2)}</p>
+              </div>
+            </div>
+            <div className="bg-[#0A0A0A] border border-white/10 px-4 py-2.5 flex items-center gap-2.5">
+              <ArrowUpRight className="w-4 h-4 text-[#007AFF]" />
+              <div>
+                <p className="text-[9px] text-[#52525B] uppercase tracking-wider font-bold">Collected</p>
+                <p className="text-lg font-black text-[#007AFF]">${wcBalance.totalCollected?.toFixed(2)}</p>
+              </div>
+            </div>
+            <div className="bg-[#0A0A0A] border border-white/10 px-4 py-2.5 flex items-center gap-2.5">
+              <ArrowDownRight className="w-4 h-4 text-[#FF9500]" />
+              <div>
+                <p className="text-[9px] text-[#52525B] uppercase tracking-wider font-bold">Refunded</p>
+                <p className="text-lg font-black text-[#FF9500]">${wcBalance.totalRefunded?.toFixed(2)}</p>
+              </div>
+            </div>
+            {wcBalance.pendingCount > 0 && (
+              <div className="bg-[#0A0A0A] border border-[#FF3B30]/30 px-4 py-2.5 flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-[#FF3B30]" />
+                <div>
+                  <p className="text-[9px] text-[#52525B] uppercase tracking-wider font-bold">Pending ({wcBalance.pendingCount})</p>
+                  <p className="text-lg font-black text-[#FF3B30]">${wcBalance.pendingTotal?.toFixed(2)}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {!stats ? (
         <p className="text-[#A1A1AA]">Loading...</p>

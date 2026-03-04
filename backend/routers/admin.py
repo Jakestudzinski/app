@@ -12,7 +12,7 @@ from helpers import (
 )
 from email_service import (
     send_order_confirmation, send_tracking_email, send_blast_email,
-    send_abandoned_cart_email, _send_email,
+    send_abandoned_cart_email, _send_email, send_refund_email,
 )
 from referral_service import (
     check_and_issue_rewards, send_referral_program_notification,
@@ -368,6 +368,34 @@ async def admin_update_order_status(order_id: str, body: OrderStatusUpdate, user
     result = await db.orders.update_one({"orderId": order_id}, {"$set": update_fields})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Order not found")
+
+    # If marking as paid, also process partner commission if pending
+    if body.paymentStatus == "paid":
+        order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
+        if order and order.get("partnerCommissionPending") and order.get("partnerId"):
+            commissionable_amount = round(order.get("total", 0) + order.get("loyaltyDiscount", 0), 2)
+            commission_rate = order.get("partnerCommissionRate", 0.20)
+            commission_earned = round(commissionable_amount * commission_rate, 2)
+            customer_email = order.get("customer", {}).get("email", "").lower()
+            await db.partner_commissions.insert_one({
+                "partnerId": order["partnerId"],
+                "orderId": order["orderId"],
+                "customerEmail": customer_email,
+                "orderTotal": round(order.get("total", 0), 2),
+                "loyaltyPointsValue": order.get("loyaltyDiscount", 0),
+                "commissionableAmount": commissionable_amount,
+                "commissionRate": commission_rate,
+                "commissionEarned": commission_earned,
+                "createdAt": datetime.now(timezone.utc).isoformat(),
+            })
+            await db.orders.update_one(
+                {"orderId": order_id},
+                {"$set": {
+                    "partnerCommission": commission_earned,
+                    "partnerCommissionPending": False,
+                }}
+            )
+
     return {"success": True}
 
 
@@ -485,11 +513,62 @@ async def admin_issue_refund(order_id: str, body: dict, username: str = Depends(
         }
     )
 
+    # Send refund notification email to customer
+    try:
+        loop = asyncio.get_event_loop()
+        loop.run_in_executor(None, send_refund_email, order, amount, reason)
+    except Exception as e:
+        logger.error(f"Failed to send refund email for order {order_id}: {e}")
+
     return {
         "success": True,
         "refund": refund_record,
         "totalRefunded": new_total_refunded,
         "paymentStatus": payment_status,
+    }
+
+
+@router.get("/admin/woocommerce/balance")
+async def admin_woocommerce_balance(username: str = Depends(verify_token)):
+    """Get WooCommerce payments overview: total collected, refunds, net balance."""
+    # Total revenue from paid orders
+    revenue_pipeline = [
+        {"$match": {"paymentStatus": "paid"}},
+        {"$group": {"_id": None, "total": {"$sum": "$total"}, "count": {"$sum": 1}}},
+    ]
+    revenue_result = await db.orders.aggregate(revenue_pipeline).to_list(1)
+    total_collected = revenue_result[0]["total"] if revenue_result else 0
+    paid_order_count = revenue_result[0]["count"] if revenue_result else 0
+
+    # Total refunds
+    refund_pipeline = [
+        {"$match": {"refunds": {"$exists": True, "$ne": []}}},
+        {"$unwind": "$refunds"},
+        {"$group": {"_id": None, "total": {"$sum": "$refunds.amount"}, "count": {"$sum": 1}}},
+    ]
+    refund_result = await db.orders.aggregate(refund_pipeline).to_list(1)
+    total_refunded = refund_result[0]["total"] if refund_result else 0
+    refund_count = refund_result[0]["count"] if refund_result else 0
+
+    # Pending orders (unpaid)
+    pending_pipeline = [
+        {"$match": {"paymentStatus": {"$in": ["unpaid", "pending"]}}},
+        {"$group": {"_id": None, "total": {"$sum": "$total"}, "count": {"$sum": 1}}},
+    ]
+    pending_result = await db.orders.aggregate(pending_pipeline).to_list(1)
+    total_pending = pending_result[0]["total"] if pending_result else 0
+    pending_count = pending_result[0]["count"] if pending_result else 0
+
+    net_balance = round(total_collected - total_refunded, 2)
+
+    return {
+        "totalCollected": round(total_collected, 2),
+        "paidOrders": paid_order_count,
+        "totalRefunded": round(total_refunded, 2),
+        "refundCount": refund_count,
+        "netBalance": net_balance,
+        "pendingTotal": round(total_pending, 2),
+        "pendingCount": pending_count,
     }
 
 

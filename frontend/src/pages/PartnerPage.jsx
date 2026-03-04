@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePartnerAuth } from '../context/PartnerAuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History } from 'lucide-react';
+import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History, Copy, Link2 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -81,7 +81,16 @@ const PartnerDashboardContent = () => {
   const [emailSending, setEmailSending] = useState(false);
   const [emailMsg, setEmailMsg] = useState('');
   const [showBuyers, setShowBuyers] = useState(false);
+  const [urlCopied, setUrlCopied] = useState(false);
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+  const copyPartnerUrl = () => {
+    const url = data?.partner?.partnerUrl || `https://redpep.shop/shop?code=${data?.partner?.promoCode}`;
+    navigator.clipboard.writeText(url).then(() => {
+      setUrlCopied(true);
+      setTimeout(() => setUrlCopied(false), 2000);
+    });
+  };
 
   useEffect(() => {
     fetch(`${API}/api/partners/dashboard`, { headers }).then(r => r.json()).then(setData).catch(() => {});
@@ -146,7 +155,7 @@ const PartnerDashboardContent = () => {
                 CODE: <span className="text-[#FFD700]">{data.partner.promoCode}</span>
                 <span className="text-[#A1A1AA]">—</span>
                 <span className="text-[#A1A1AA]" data-testid="promo-discount-text">
-                  Your coupon code currently gives {data.partner.promoDiscount || 0}% off of orders.
+                  Your coupon code currently gives customers {data.partner.promoDiscountType === 'fixed' ? `$${data.partner.promoDiscount || 0}` : `${data.partner.promoDiscount || 0}%`} off orders.
                 </span>
               </p>
             </div>
@@ -159,14 +168,35 @@ const PartnerDashboardContent = () => {
                   data-testid={`partner-tab-${t}`}>{t}</button>
               ))}
             </div>
-            <button onClick={() => { logout(); navigate('/'); }} className="text-[#52525B] hover:text-[#FF3B30] transition-colors" data-testid="partner-logout-btn">
-              <LogOut className="w-4 h-4" />
+            <button onClick={() => { logout(); navigate('/'); }} className="flex items-center gap-1.5 text-[#A1A1AA] hover:text-[#FF3B30] transition-colors bg-[#1C1C1E] border border-white/10 px-3 py-1.5" data-testid="partner-logout-btn">
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="text-[10px] font-bold uppercase tracking-wider">Logout</span>
             </button>
           </div>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-8">
+        {/* Partner URL Banner - Big and prominent at top */}
+        <div className="mb-6 bg-gradient-to-r from-[#FF3B30]/10 to-[#FF9500]/10 border-2 border-[#FF3B30]/30 p-5" data-testid="partner-url-banner">
+          <div className="flex items-center gap-2 mb-2">
+            <Link2 className="w-5 h-5 text-[#FF3B30]" />
+            <span className="text-xs font-bold text-[#FF3B30] uppercase tracking-wider">Your Personal Referral Link</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex-1 bg-[#0A0A0A] border border-white/10 px-4 py-3 font-mono text-sm text-[#FFD700] overflow-x-auto" data-testid="partner-url-display">
+              {data.partner.partnerUrl || `https://redpep.shop/shop?code=${data.partner.promoCode}`}
+            </div>
+            <Button
+              onClick={copyPartnerUrl}
+              className={`rounded-none h-11 px-6 font-bold text-sm ${urlCopied ? 'bg-[#34C759] hover:bg-[#34C759]' : 'bg-[#FF3B30] hover:bg-[#D62F24]'} text-white`}
+              data-testid="copy-partner-url-btn"
+            >
+              {urlCopied ? 'Copied!' : <><Copy className="w-4 h-4 mr-1.5" /> Copy</>}
+            </Button>
+          </div>
+          <p className="text-[10px] text-[#A1A1AA] mt-2">Share this link with your audience. When they use it, your promo code is auto-applied at checkout.</p>
+        </div>
         {tab === 'dashboard' && (
           <div className="space-y-6">
             {/* Total Stats */}
@@ -371,7 +401,7 @@ const PartnerDashboardContent = () => {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>
-              <span><strong className="text-white">Use Your Unique Coupon Code Prominently:</strong> Always include your code (e.g., {data?.partner?.promoCode || 'YOURCODE'} for {data?.partner?.commissionRate ? `${Math.round(data.partner.commissionRate * 100)}%` : 'x%'} off) in every post, story, and bio link — remind followers it's exclusive to track sales and boost your commissions.</span>
+              <span><strong className="text-white">Use Your Unique Coupon Code Prominently:</strong> Always include your code (e.g., {data?.partner?.promoCode || 'YOURCODE'} for {data?.partner?.promoDiscountType === 'fixed' ? `$${data?.partner?.promoDiscount || 0}` : `${data?.partner?.promoDiscount || 0}%`} off) in every post, story, and bio link — remind followers it's exclusive to track sales and boost your commissions.</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-[#FF3B30] mt-0.5 font-bold">&#9679;</span>

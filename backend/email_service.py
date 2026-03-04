@@ -275,3 +275,56 @@ def send_abandoned_cart_email(cart: dict):
     </div>"""
 
     return _send_email(to_email, subject_line, html)
+
+
+def send_refund_email(order: dict, refund_amount: float, refund_reason: str = ""):
+    """Send refund notification email to customer."""
+    customer = order.get("customer", {})
+    to_email = customer.get("email")
+    if not to_email:
+        return False
+
+    reason_block = ""
+    if refund_reason:
+        reason_block = f'<p style="color:#A1A1AA;font-size:13px;margin:0 0 16px;">Reason: {refund_reason}</p>'
+
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:64px;width:64px;margin-bottom:16px;" />
+            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">Refund Processed</h1>
+            <p style="color:#A1A1AA;margin:0 0 24px;font-size:14px;">
+                Hi {customer.get('firstName', 'there')}, a refund has been processed for your order.
+            </p>
+
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#FF3B30;font-weight:bold;margin:0 0 8px;">Order #{order.get('orderId','')}</p>
+                <p style="color:#A1A1AA;font-size:13px;margin:0 0 4px;">Original Total: ${order.get('total', 0):.2f}</p>
+            </div>
+
+            <div style="background:#111;border:2px solid #34C759;padding:24px;margin-bottom:24px;text-align:center;">
+                <p style="color:#34C759;font-size:10px;letter-spacing:2px;margin:0 0 8px;">REFUND AMOUNT</p>
+                <p style="color:#34C759;font-size:32px;font-weight:bold;margin:0;">${refund_amount:.2f}</p>
+            </div>
+
+            {reason_block}
+
+            <p style="color:#A1A1AA;font-size:13px;line-height:1.6;margin:0 0 24px;">
+                This refund will be returned to your original payment method. Please allow 5-10 business days for the refund to appear on your statement.
+            </p>
+
+            <p style="color:#A1A1AA;font-size:13px;">
+                If you have any questions about this refund, please contact us at
+                <a href="mailto:support@redpep.shop" style="color:#FF3B30;">support@redpep.shop</a>.
+            </p>
+
+            <p style="color:#52525B;font-size:11px;text-align:center;margin:24px 0 0;">
+                FOR RESEARCH PURPOSES ONLY. Not for human consumption.<br>
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+
+    return _send_email(to_email, f"Refund Processed - Order #{order.get('orderId','')}", html)

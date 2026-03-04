@@ -135,25 +135,19 @@ async def create_order(request: dict):
         }
         await db.orders.insert_one(order_doc)
 
-        # Track partner commission if promo code belongs to a partner
+        # Store partner info on order for deferred commission tracking (only on payment)
         if promo_code:
             partner = await db.partners.find_one({"promoCode": promo_code.upper(), "isActive": True}, {"_id": 0})
             if partner:
-                commissionable_amount = round(total + loyalty_discount, 2)
-                commission_rate = partner.get("commissionRate", 0.20)
-                commission_earned = round(commissionable_amount * commission_rate, 2)
-                await db.partner_commissions.insert_one({
-                    "partnerId": partner["partnerId"],
-                    "orderId": order_id,
-                    "customerEmail": customer_email,
-                    "orderTotal": round(total, 2),
-                    "loyaltyPointsValue": loyalty_discount,
-                    "commissionableAmount": commissionable_amount,
-                    "commissionRate": commission_rate,
-                    "commissionEarned": commission_earned,
-                    "createdAt": datetime.now(timezone.utc).isoformat(),
-                })
-                await db.orders.update_one({"orderId": order_id}, {"$set": {"partnerId": partner["partnerId"], "partnerCommission": commission_earned}})
+                await db.orders.update_one(
+                    {"orderId": order_id},
+                    {"$set": {
+                        "partnerId": partner["partnerId"],
+                        "partnerPromoCode": promo_code.upper(),
+                        "partnerCommissionRate": partner.get("commissionRate", 0.20),
+                        "partnerCommissionPending": True,
+                    }}
+                )
 
         # Create WooCommerce order and get payment URL
         wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
@@ -309,10 +303,42 @@ async def wc_webhook(request: Request):
             wc_id = str(body.get("id", ""))
             order = await db.orders.find_one({"wcOrderId": wc_id}, {"_id": 0})
         if order:
+            # Set both paymentStatus and status
             await db.orders.update_one(
                 {"orderId": order["orderId"]},
-                {"$set": {"paymentStatus": "paid"}}
+                {"$set": {
+                    "paymentStatus": "paid",
+                    "status": "completed",
+                    "paidAt": datetime.now(timezone.utc).isoformat(),
+                }}
             )
+
+            # Track partner commission now that payment is confirmed
+            if order.get("partnerCommissionPending") and order.get("partnerId"):
+                customer_email = order.get("customer", {}).get("email", "").lower()
+                commissionable_amount = round(order.get("total", 0) + order.get("loyaltyDiscount", 0), 2)
+                commission_rate = order.get("partnerCommissionRate", 0.20)
+                commission_earned = round(commissionable_amount * commission_rate, 2)
+                await db.partner_commissions.insert_one({
+                    "partnerId": order["partnerId"],
+                    "orderId": order["orderId"],
+                    "customerEmail": customer_email,
+                    "orderTotal": round(order.get("total", 0), 2),
+                    "loyaltyPointsValue": order.get("loyaltyDiscount", 0),
+                    "commissionableAmount": commissionable_amount,
+                    "commissionRate": commission_rate,
+                    "commissionEarned": commission_earned,
+                    "createdAt": datetime.now(timezone.utc).isoformat(),
+                })
+                await db.orders.update_one(
+                    {"orderId": order["orderId"]},
+                    {"$set": {
+                        "partnerCommission": commission_earned,
+                        "partnerCommissionPending": False,
+                    }}
+                )
+
+            # Send order confirmation email
             loop = asyncio.get_event_loop()
             loop.run_in_executor(None, send_order_confirmation, order)
 

@@ -76,6 +76,10 @@ async def partner_dashboard(partner=Depends(verify_partner_token)):
 
     promo = await db.promo_codes.find_one({"code": p["promoCode"], "isPartnerCode": True}, {"_id": 0})
     promo_discount = promo.get("discountValue", 0) if promo else 0
+    promo_discount_type = promo.get("discountType", "percentage") if promo else "percentage"
+
+    # Build partner referral URL
+    partner_url = f"https://redpep.shop/shop?code={p['promoCode']}"
 
     return {
         "partner": {
@@ -88,6 +92,8 @@ async def partner_dashboard(partner=Depends(verify_partner_token)):
             "paymentMethod": p.get("paymentMethod"),
             "paymentHandle": p.get("paymentHandle"),
             "promoDiscount": promo_discount,
+            "promoDiscountType": promo_discount_type,
+            "partnerUrl": partner_url,
         },
         "stats": {
             "totalRevenue": round(total_revenue, 2),

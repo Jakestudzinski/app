@@ -15,6 +15,14 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
   const displayName = priceOverride?.displayName || product.name;
   const isNew = product.dateAdded && (Date.now() - new Date(product.dateAdded).getTime()) < 30 * 24 * 60 * 60 * 1000;
 
+  // Determine if the quick add button should be disabled based on variant stock
+  const isQuickAddDisabled = (() => {
+    if (outOfStock) return true;
+    if (!variantStock) return false;
+    if (isBulkOnly) return !variantStock.bulkInStock;
+    return !variantStock.individualInStock;
+  })();
+
   const displaySingle = priceOverride?.singlePrice ?? product.singlePrice;
   const displayBulk = priceOverride?.bulkPrice ?? product.bulkPrice;
   const singleDown = priceOverride?.singlePrice != null && priceOverride.singlePrice < product.singlePrice;
@@ -202,12 +210,13 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
           >
             Details
           </Button>
-          {outOfStock ? (
+          {isQuickAddDisabled ? (
             <Button 
               disabled
               className="flex-1 rounded-none h-10 text-sm font-semibold bg-[#333] text-[#666] cursor-not-allowed"
+              data-testid={`add-cart-${product.id}`}
             >
-              Unavailable
+              {outOfStock ? 'Unavailable' : 'Out of Stock'}
             </Button>
           ) : (
             <Button 

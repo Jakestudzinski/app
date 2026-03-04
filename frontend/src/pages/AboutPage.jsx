@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Shield, 
@@ -9,10 +10,15 @@ import {
   ChevronRight,
   Microscope,
   Target,
-  Zap
+  Zap,
+  Tag
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { SEOHead, BreadcrumbSchema } from '../components/SEOHead';
+import { individualProducts } from '../data/products';
+import ProductImage from '../components/ProductImage';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 const values = [
   {
@@ -40,6 +46,16 @@ const milestones = [
 ];
 
 export const AboutPage = () => {
+  const [pricingOverrides, setPricingOverrides] = useState({});
+  const featuredCompounds = individualProducts.slice(0, 6);
+
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/pricing`)
+      .then(r => r.json())
+      .then(d => setPricingOverrides(d || {}))
+      .catch(() => {});
+  }, []);
+
   return (
     <div className="min-h-screen" data-testid="about-page">
       <SEOHead path="/about" />
@@ -260,6 +276,80 @@ export const AboutPage = () => {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Compounds with Sale Prices */}
+      <section className="py-20" data-testid="featured-compounds-section">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <div className="text-center mb-12">
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              className="text-sm text-[#FF3B30] uppercase tracking-widest mb-4"
+            >
+              Featured Compounds
+            </motion.p>
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-3xl md:text-4xl font-bold text-white"
+            >
+              RESEARCH-GRADE PEPTIDES
+            </motion.h2>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {featuredCompounds.map((product, index) => {
+              const override = pricingOverrides[product.id];
+              const onSale = override?.onSale;
+              const salePrice = override?.singlePrice;
+              const hasSalePrice = onSale && salePrice != null && salePrice < product.singlePrice;
+
+              return (
+                <motion.div
+                  key={product.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.05 }}
+                  className="bg-[#0A0A0A] border border-white/5 hover:border-[#FF3B30]/30 transition-all p-4 group"
+                  data-testid={`featured-compound-${product.id}`}
+                >
+                  <div className="aspect-square mb-3 overflow-hidden relative">
+                    <ProductImage productId={product.id} alt={product.name} />
+                    {hasSalePrice && (
+                      <div className="absolute top-1 right-1 bg-[#FFD700] px-1.5 py-0.5">
+                        <span className="text-[9px] font-black text-black">SALE</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-xs font-bold text-white group-hover:text-[#FF3B30] transition-colors truncate">{product.name}</p>
+                  <p className="text-[10px] text-[#52525B] mb-2">{product.dosage}</p>
+                  <div className="flex items-center gap-1.5">
+                    {hasSalePrice ? (
+                      <>
+                        <span className="text-[10px] text-[#52525B] line-through">${product.singlePrice}</span>
+                        <span className="text-sm font-black text-[#FF3B30]">${salePrice}</span>
+                      </>
+                    ) : (
+                      <span className="text-sm font-black text-white">${override?.singlePrice ?? product.singlePrice}</span>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          <div className="text-center mt-8">
+            <Link to="/shop">
+              <Button className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none px-8 h-10 font-bold text-sm" data-testid="about-view-all-btn">
+                <FlaskConical className="w-4 h-4 mr-2" /> View All Products
+              </Button>
+            </Link>
           </div>
         </div>
       </section>

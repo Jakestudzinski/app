@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ArrowLeft, AlertTriangle, Info } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { SEOHead } from '../components/SEOHead';
 import { Button } from '../components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
 import ProductImage from '../components/ProductImage';
 
 export const CartPage = () => {
@@ -172,8 +173,27 @@ export const CartPage = () => {
                     <span className="text-[#A1A1AA]">Subtotal</span>
                     <span className="text-white font-semibold">${getSubtotal().toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#A1A1AA]">Shipping</span>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#A1A1AA] flex items-center gap-1.5">
+                      Shipping
+                      <TooltipProvider delayDuration={200}>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Info className="w-3.5 h-3.5 text-[#52525B] hover:text-[#A1A1AA] cursor-help transition-colors" data-testid="shipping-info-tooltip-trigger" />
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="bg-[#1C1C1E] border border-white/10 text-white p-3 max-w-[220px]" data-testid="shipping-info-tooltip">
+                            <p className="text-[11px] font-semibold mb-1.5 text-[#FF3B30]">Shipping Timeline</p>
+                            <div className="space-y-1 text-[10px] text-[#A1A1AA]">
+                              <p>Processing: <span className="text-white font-medium">1-2 business days</span></p>
+                              <p>Delivery: <span className="text-white font-medium">3-5 business days</span></p>
+                              <div className="border-t border-white/10 mt-1.5 pt-1.5">
+                                <p className="text-[#FFD700] font-medium">Total: 4-7 business days</p>
+                              </div>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </span>
                     <span className="text-white font-semibold">${getShipping().toFixed(2)}</span>
                   </div>
                   <p className="text-xs text-[#52525B]">

@@ -1590,3 +1590,36 @@ async def update_seo_keywords(body: dict, user=Depends(verify_token)):
         upsert=True,
     )
     return {"success": True, "keywords": keywords}
+
+
+
+# ── Partner Broadcast Banner ──────────────────────────────────────────
+@router.get("/admin/partner-banner")
+async def get_partner_banner(username: str = Depends(verify_token)):
+    """Get current partner broadcast banner."""
+    banner = await db.app_settings.find_one({"key": "partner_banner"}, {"_id": 0})
+    if not banner:
+        return {"enabled": False, "message": "", "type": "info"}
+    return {
+        "enabled": banner.get("enabled", False),
+        "message": banner.get("message", ""),
+        "type": banner.get("type", "info"),
+        "updatedAt": banner.get("updatedAt", ""),
+    }
+
+
+@router.post("/admin/partner-banner")
+async def update_partner_banner(body: dict, username: str = Depends(verify_token)):
+    """Update partner broadcast banner."""
+    await db.app_settings.update_one(
+        {"key": "partner_banner"},
+        {"$set": {
+            "key": "partner_banner",
+            "enabled": body.get("enabled", False),
+            "message": body.get("message", ""),
+            "type": body.get("type", "info"),
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }},
+        upsert=True,
+    )
+    return {"success": True}

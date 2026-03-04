@@ -1,13 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
 
 export default function AdminDashboard() {
   const { token } = useAdminAuth();
   const [stats, setStats] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [wcBalance, setWcBalance] = useState(null);
+  const [banner, setBanner] = useState({ enabled: false, message: '', type: 'info' });
+  const [bannerSaving, setBannerSaving] = useState(false);
+  const [bannerSaved, setBannerSaved] = useState(false);
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -16,12 +21,26 @@ export default function AdminDashboard() {
       fetch(`${API}/api/admin/stats`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/analytics`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/woocommerce/balance`, { headers }).then(r => r.json()),
-    ]).then(([s, a, w]) => {
+      fetch(`${API}/api/admin/partner-banner`, { headers }).then(r => r.json()),
+    ]).then(([s, a, w, b]) => {
       setStats(s);
       setAnalytics(a);
       setWcBalance(w);
+      if (b) setBanner({ enabled: b.enabled || false, message: b.message || '', type: b.type || 'info' });
     });
   }, [token]);
+
+  const saveBanner = async () => {
+    setBannerSaving(true);
+    await fetch(`${API}/api/admin/partner-banner`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(banner),
+    });
+    setBannerSaving(false);
+    setBannerSaved(true);
+    setTimeout(() => setBannerSaved(false), 2000);
+  };
 
   const statCards = stats ? [
     { label: 'Total Orders', value: stats.totalOrders, icon: Package, color: '#FF3B30', link: '/admin/orders' },
@@ -136,6 +155,71 @@ export default function AdminDashboard() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Partner Broadcast Banner */}
+          <div className="mb-8 bg-[#0A0A0A] border border-white/10 p-5" data-testid="partner-banner-admin">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-[#FF9500]" />
+                <h3 className="text-sm font-bold text-white uppercase">Partner Broadcast Banner</h3>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <span className="text-[10px] text-[#52525B] uppercase">{banner.enabled ? 'Active' : 'Off'}</span>
+                <button
+                  onClick={() => setBanner(b => ({ ...b, enabled: !b.enabled }))}
+                  className={`w-10 h-5 rounded-full transition-colors relative ${banner.enabled ? 'bg-[#34C759]' : 'bg-[#333]'}`}
+                  data-testid="banner-toggle"
+                >
+                  <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${banner.enabled ? 'left-5.5 translate-x-1' : 'left-0.5'}`} />
+                </button>
+              </label>
+            </div>
+            <div className="flex gap-3 items-end">
+              <div className="flex-1">
+                <label className="text-[10px] text-[#52525B] uppercase block mb-1">Message</label>
+                <Input
+                  value={banner.message}
+                  onChange={e => setBanner(b => ({ ...b, message: e.target.value }))}
+                  placeholder="e.g., New commission rates starting next month!"
+                  className="bg-[#1C1C1E] border-white/10 text-white h-9 text-sm rounded-none"
+                  data-testid="banner-message-input"
+                />
+              </div>
+              <div className="w-32">
+                <label className="text-[10px] text-[#52525B] uppercase block mb-1">Type</label>
+                <select
+                  value={banner.type}
+                  onChange={e => setBanner(b => ({ ...b, type: e.target.value }))}
+                  className="w-full bg-[#1C1C1E] border border-white/10 text-white h-9 text-sm px-2"
+                  data-testid="banner-type-select"
+                >
+                  <option value="info">Info</option>
+                  <option value="warning">Warning</option>
+                  <option value="success">Success</option>
+                  <option value="promo">Promo</option>
+                </select>
+              </div>
+              <Button
+                onClick={saveBanner}
+                disabled={bannerSaving}
+                className={`rounded-none h-9 px-4 text-sm font-bold ${bannerSaved ? 'bg-[#34C759] hover:bg-[#34C759]' : 'bg-[#FF3B30] hover:bg-[#D62F24]'} text-white`}
+                data-testid="banner-save-btn"
+              >
+                {bannerSaved ? <><CheckCircle className="w-3.5 h-3.5 mr-1" /> Saved</> : <><Save className="w-3.5 h-3.5 mr-1" /> Save</>}
+              </Button>
+            </div>
+            {banner.enabled && banner.message && (
+              <div className={`mt-3 p-3 border text-sm ${
+                banner.type === 'warning' ? 'bg-[#FF9500]/10 border-[#FF9500]/30 text-[#FF9500]' :
+                banner.type === 'success' ? 'bg-[#34C759]/10 border-[#34C759]/30 text-[#34C759]' :
+                banner.type === 'promo' ? 'bg-[#FFD700]/10 border-[#FFD700]/30 text-[#FFD700]' :
+                'bg-[#007AFF]/10 border-[#007AFF]/30 text-[#007AFF]'
+              }`} data-testid="banner-preview">
+                <p className="text-[10px] text-[#52525B] mb-1">Preview (as partners will see it):</p>
+                {banner.message}
+              </div>
+            )}
           </div>
 
           {/* Analytics section */}

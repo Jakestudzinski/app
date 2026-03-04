@@ -68,13 +68,13 @@ async def seed_default_data():
     partner_count = await db.partners.count_documents({})
     if partner_count == 0:
         logger.info("Seeding default partner data...")
-        partner_id = "default-001"
+        partner_id = "partner-testinfluencer"
         await db.partners.insert_one({
             "partnerId": partner_id,
-            "username": "test",
-            "passwordHash": bcrypt.hash("test"),
-            "name": "Test Partner",
-            "promoCode": "REDPEP15",
+            "username": "testinfluencer",
+            "passwordHash": bcrypt.hash("test123"),
+            "name": "Test Influencer",
+            "promoCode": "TESTFLU",
             "commissionRate": 0.20,
             "compensationType": "revenue_share",
             "rewardPointsPerPeriod": 0,
@@ -83,11 +83,10 @@ async def seed_default_data():
             "paymentHandle": None,
             "createdAt": "2026-01-01T00:00:00+00:00",
         })
-        # Create the partner promo code with $15 fixed discount
-        existing_promo = await db.promo_codes.find_one({"code": "REDPEP15"})
+        existing_promo = await db.promo_codes.find_one({"code": "TESTFLU"})
         if not existing_promo:
             await db.promo_codes.insert_one({
-                "code": "REDPEP15",
+                "code": "TESTFLU",
                 "discountType": "fixed",
                 "discountValue": 15,
                 "minOrder": 0,

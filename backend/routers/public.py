@@ -336,3 +336,17 @@ async def get_price_match_count():
     """Public endpoint for total successful price matches."""
     count = await db.price_match_log.count_documents({"status": {"$in": ["matched", "manual_approved"]}})
     return {"count": count}
+
+
+
+@router.get("/partner-banner")
+async def public_partner_banner():
+    """Public endpoint for partner broadcast banner."""
+    banner = await db.app_settings.find_one({"key": "partner_banner"}, {"_id": 0})
+    if not banner or not banner.get("enabled"):
+        return {"enabled": False, "message": "", "type": "info"}
+    return {
+        "enabled": True,
+        "message": banner.get("message", ""),
+        "type": banner.get("type", "info"),
+    }

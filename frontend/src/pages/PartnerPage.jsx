@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePartnerAuth } from '../context/PartnerAuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History, Copy, Link2 } from 'lucide-react';
+import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History, Copy, Link2, Megaphone, X } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -82,6 +82,7 @@ const PartnerDashboardContent = () => {
   const [emailMsg, setEmailMsg] = useState('');
   const [showBuyers, setShowBuyers] = useState(false);
   const [urlCopied, setUrlCopied] = useState(false);
+  const [broadcastBanner, setBroadcastBanner] = useState(null);
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   const copyPartnerUrl = () => {
@@ -94,6 +95,9 @@ const PartnerDashboardContent = () => {
 
   useEffect(() => {
     fetch(`${API}/api/partners/dashboard`, { headers }).then(r => r.json()).then(setData).catch(() => {});
+    fetch(`${API}/api/partner-banner`).then(r => r.json()).then(b => {
+      if (b && b.enabled) setBroadcastBanner(b);
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -177,6 +181,34 @@ const PartnerDashboardContent = () => {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-8">
+        {/* Broadcast Banner */}
+        {broadcastBanner && broadcastBanner.message && (
+          <div className={`mb-6 p-4 border flex items-center justify-between ${
+            broadcastBanner.type === 'warning' ? 'bg-[#FF9500]/10 border-[#FF9500]/30' :
+            broadcastBanner.type === 'success' ? 'bg-[#34C759]/10 border-[#34C759]/30' :
+            broadcastBanner.type === 'promo' ? 'bg-[#FFD700]/10 border-[#FFD700]/30' :
+            'bg-[#007AFF]/10 border-[#007AFF]/30'
+          }`} data-testid="partner-broadcast-banner">
+            <div className="flex items-center gap-3">
+              <Megaphone className={`w-5 h-5 flex-shrink-0 ${
+                broadcastBanner.type === 'warning' ? 'text-[#FF9500]' :
+                broadcastBanner.type === 'success' ? 'text-[#34C759]' :
+                broadcastBanner.type === 'promo' ? 'text-[#FFD700]' :
+                'text-[#007AFF]'
+              }`} />
+              <p className={`text-sm font-medium ${
+                broadcastBanner.type === 'warning' ? 'text-[#FF9500]' :
+                broadcastBanner.type === 'success' ? 'text-[#34C759]' :
+                broadcastBanner.type === 'promo' ? 'text-[#FFD700]' :
+                'text-[#007AFF]'
+              }`}>{broadcastBanner.message}</p>
+            </div>
+            <button onClick={() => setBroadcastBanner(null)} className="text-[#52525B] hover:text-white p-1" data-testid="dismiss-broadcast-btn">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* Partner URL Banner - Big and prominent at top */}
         <div className="mb-6 bg-gradient-to-r from-[#FF3B30]/10 to-[#FF9500]/10 border-2 border-[#FF3B30]/30 p-5" data-testid="partner-url-banner">
           <div className="flex items-center gap-2 mb-2">

@@ -17,12 +17,12 @@ Build a professional, trustworthy peptide research supply website named "Red Pep
 - WooCommerce checkout integration
 - Per-variant inventory control (individual/bulk stock)
 - Promo codes (percentage & fixed dollar)
-- Loyalty points system with tiered rewards
+- Loyalty points system with tiered rewards (lifetime-based, never drops)
 - Order tracking & management
 
 ### Admin Panel (/admin)
 - Dashboard with KPI cards, revenue breakdown, recent orders
-- **WooCommerce Payments Overview** (Net Balance, Collected, Refunded, Pending) - NEW
+- WooCommerce Payments Overview (Net Balance, Collected, Refunded, Pending)
 - Orders management with status/payment updates
 - Customer management & analytics
 - Product management with pricing overrides (sale prices, floor prices)
@@ -30,63 +30,62 @@ Build a professional, trustworthy peptide research supply website named "Red Pep
 - Partner/affiliate management
 - Promo code management
 - Review moderation
-- Referral tracking
+- Referral tracking + admin can award reward points to contest winners via Loyalty panel
 - Loyalty settings configuration
 - SEO dashboard (keywords, sitemap, robots.txt)
-- Direct WooCommerce refund processing with **email notifications** - NEW
+- Direct WooCommerce refund processing with email notifications
 - Price match guarantee system (web scraping)
 - Email blast tool
 - Abandoned cart tracking
 
 ### Partner Portal (/partners)
 - Partner login & dashboard
-- **Individual referral URL** prominently displayed at top - NEW
-- Commission tracking (daily/monthly/period)
-- Click tracking
-- Payment history
-- Buyer analytics
-- **Visible logout button with text** - NEW
-- **Correct promo discount display ($15 fixed)** - NEW
-- Social media marketing tips
+- Individual referral URL prominently displayed at top
+- Commission tracking (daily/monthly/period) - only on paid orders
+- Click tracking, payment history, buyer analytics
+- Visible logout button, correct promo discount display ($15 fixed)
+- Social media marketing tips (updated TikTok @pepelabs)
 
 ### Customer-Facing
 - Age verification gate (21+)
-- Shop page with filtering, stock status, sale badges
-- Product detail modals with reviews & ratings
-- "Verified Purchase" badges on reviews
-- **About page with Featured Compounds + sale prices** - NEW
+- Shop page with LaunchBanner, filtering, stock status, sale badges, fire sale text
+- Product detail modals with reviews & ratings, verified purchase badges
+- OOS products: Add to Cart disabled per variant stock
+- About page with Featured Compounds section + sale prices
 - Rewards/loyalty page with tier progression
-- Referral system
-- Order lookup
-- Contact form
+- **Referral system**: Sign in → generate unique URL → share → purchases count toward 90-day contest ($200 reward points prize)
+- Order lookup, contact form
+
+### Social Media Integration
+- **Twitter/X**: @redpeplabs - icon in header top-right
+- **TikTok**: @pepelabs - icon in header top-right
+- Both link to respective accounts
 
 ### SEO
 - Dynamic meta tags, Open Graph, canonical URLs
-- JSON-LD schemas (Organization, Website, Breadcrumb, Product, ItemList)
-- Sitemap.xml & robots.txt generation
-- Google Search Console verification
+- JSON-LD schemas, Sitemap.xml & robots.txt, Google Search Console verification
 - Admin SEO keyword management
 
 ### Technical Features
-- **Partner commissions deferred to payment confirmation** (not order creation) - NEW
-- **OOS products: Add to Cart disabled per variant stock** - NEW
-- **Tier levels based on lifetime points** (don't drop on spending) - VERIFIED
-- **Data seeding on startup** for persistence across deployments - NEW
-- Webhook-based order completion: WC payment → status "completed" + paymentStatus "paid"
+- Partner commissions deferred to payment confirmation
+- Data seeding on startup for persistence across deployments
+- Webhook-based order completion: WC payment -> status "completed" + paymentStatus "paid"
+- LaunchBanner on both Home and Shop pages with fire sale text
 
 ## Key Credentials
 - **Admin**: admin / Peptiderichgang
 - **Partner**: testinfluencer / test123
 
-## Key API Endpoints
-- `POST /api/admin/login` - Admin auth
-- `GET /api/admin/woocommerce/balance` - Payments overview
-- `POST /api/admin/orders/{id}/refund` - Process refund + email
-- `PATCH /api/admin/orders/{id}/status` - Update order/payment status (triggers commission if marking paid)
-- `POST /api/webhooks/woocommerce` - WC webhook (sets completed + paid + commissions)
-- `GET /api/partners/dashboard` - Partner data with URL, discount type
-- `GET /api/pricing` - Product pricing overrides
-- `GET /api/stock` - Per-variant stock status
+## Changes Made This Session
+1. Removed 33% referral discount from all pages (frontend + backend)
+2. Removed "submit your post for 33% off" claim form
+3. Referral program now: sign in -> generate URL -> share -> purchases enter 90-day contest
+4. TikTok @redpepshop -> @pepelabs everywhere
+5. Added Twitter (@redpeplabs) and TikTok (@pepelabs) icons to header top-right
+6. LaunchBanner added to Shop page
+7. Fire sale text added to LaunchBanner (shows after launch date)
+8. Backend leaderboard now uses referrals collection (not social_referral_claims)
+9. Referral emails updated (no 33%, updated handles)
 
 ## NOT Doing (per user request)
 - Batch Number Lookup Tool

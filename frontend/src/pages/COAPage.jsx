@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FileCheck, Download, Search, ExternalLink, Shield, Beaker, Mail, AlertCircle, Eye, X } from 'lucide-react';
+import { FileCheck, Search, ExternalLink, Shield, Beaker, Mail, AlertCircle, Eye, X } from 'lucide-react';
 import { SEOHead, BreadcrumbSchema } from '../components/SEOHead';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
@@ -63,8 +63,20 @@ export const COAPage = () => {
             CERTIFICATES OF ANALYSIS
           </h1>
           <p className="text-[#A1A1AA] max-w-2xl">
-            We ensure 99%+ purity through rigorous third-party testing. View and download 
+            We ensure 99%+ purity through rigorous HPLC testing. View 
             certificates for all our research compounds.
+          </p>
+        </motion.div>
+
+        {/* Vendor COA notice */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className="mb-8"
+        >
+          <p className="text-sm text-[#A1A1AA] italic" data-testid="vendor-coa-notice">
+            To keep prices low, vendor COAs are available. As we grow, we will eventually implement third-party testing.
           </p>
         </motion.div>
 
@@ -79,9 +91,9 @@ export const COAPage = () => {
             <div className="feature-icon mb-4">
               <Shield className="w-6 h-6 text-[#FF3B30]" />
             </div>
-            <h3 className="text-lg font-bold text-white mb-2">Third-Party Verified</h3>
+            <h3 className="text-lg font-bold text-white mb-2">Vendor Verified</h3>
             <p className="text-sm text-[#A1A1AA]">
-              All testing performed by NST (North South Precision Testing) to ensure unbiased results.
+              All COAs provided by our trusted manufacturing vendors for transparency.
             </p>
           </div>
           <div className="bg-[#0A0A0A] border border-white/10 p-6">
@@ -212,17 +224,6 @@ export const COAPage = () => {
                 <h3 className="text-lg font-bold text-white">{selectedCOA?.product}</h3>
                 <p className="text-sm text-[#A1A1AA]">Batch: {selectedCOA?.batchNumber} • Purity: {selectedCOA?.purity}</p>
               </div>
-              <a 
-                href={selectedCOA?.imageUrl} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-[#FF3B30] hover:text-white"
-              >
-                <Button variant="ghost" size="sm" className="rounded-none">
-                  <Download className="w-4 h-4 mr-2" />
-                  Download
-                </Button>
-              </a>
             </div>
             <div className="overflow-auto max-h-[70vh] bg-white">
               {selectedCOA && (

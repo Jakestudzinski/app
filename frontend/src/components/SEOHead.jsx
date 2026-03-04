@@ -6,14 +6,14 @@ const DEFAULT_IMAGE = 'https://customer-assets.emergentagent.com/job_774f8a34-10
 
 const SEO_DEFAULTS = {
   title: 'Red Pepper Labs | Premium Research Peptides & Compounds',
-  description: 'Red Pepper Labs — your trusted source for premium research peptides. Shop BPC-157, GHK-Cu, GLP-1, Retatrutide, TB-500 & more. 99%+ purity, third-party tested, fast shipping. Biohacking starts here.',
+  description: 'Red Pepper Labs — your trusted source for premium research peptides. Shop BPC-157, GHK-Cu, GLP-1, Retatrutide, TB-500 & more. 99%+ purity, COA tested, fast shipping. Biohacking starts here.',
   keywords: 'research peptides, buy peptides, BPC-157, GHK-Cu, GLP-1, retatrutide, reta, biohacking, peptide research, TB-500, MOTS-C, tesamorelin, 5-Amino-1MQ, Red Pepper Labs, peptide supplier, high purity peptides',
 };
 
 const PAGE_SEO = {
   '/': {
     title: 'Red Pepper Labs | Premium Research Peptides — BPC-157, GHK-Cu, GLP, Retatrutide',
-    description: 'Red Pepper Labs is your trusted source for premium research peptides. 99%+ purity, third-party COA tested. Shop BPC-157, GHK-Cu, GLP-1, TB-500, Retatrutide & 25+ compounds. Fast shipping, bulk discounts, loyalty rewards.',
+    description: 'Red Pepper Labs is your trusted source for premium research peptides. 99%+ purity, COA tested. Shop BPC-157, GHK-Cu, GLP-1, TB-500, Retatrutide & 25+ compounds. Fast shipping, bulk discounts, loyalty rewards.',
     keywords: 'research peptides, buy peptides online, peptide shop, BPC-157, GHK-Cu, GLP-1, retatrutide, biohacking, peptide supplier, Red Pepper Labs, bulk peptides, high purity peptides, peptide research chemicals',
   },
   '/shop': {
@@ -22,9 +22,9 @@ const PAGE_SEO = {
     keywords: 'buy peptides, peptide shop, BPC-157 for sale, GHK-Cu buy, GLP-1 peptide, retatrutide buy, biohacking peptides, bulk peptides, research chemicals, peptide vials, TB-500, MOTS-C, NAD+, AOD-9604, ipamorelin',
   },
   '/coa': {
-    title: 'Certificates of Analysis (COA) | Third-Party Tested Peptides — Red Pepper Labs',
-    description: 'View certificates of analysis for all Red Pepper Labs research peptides. Every batch is third-party tested for 99%+ purity. Transparent quality assurance for BPC-157, GHK-Cu, GLP & more.',
-    keywords: 'peptide COA, certificate of analysis, third party tested peptides, peptide purity, BPC-157 COA, GHK-Cu purity, research peptide quality, lab tested peptides',
+    title: 'Certificates of Analysis (COA) | Peptide Purity Testing — Red Pepper Labs',
+    description: 'View certificates of analysis for all Red Pepper Labs research peptides. Every batch tested for 99%+ purity. Transparent quality assurance for BPC-157, GHK-Cu, GLP & more.',
+    keywords: 'peptide COA, certificate of analysis, peptide purity, BPC-157 COA, GHK-Cu purity, research peptide quality, lab tested peptides',
   },
   '/about': {
     title: 'About Red Pepper Labs | Trusted Peptide Research Supplier',
@@ -84,7 +84,7 @@ function getProductSEO(product) {
   const price = product.singlePrice || product.bulkPrice;
   return {
     title: `${name} — Research Peptide | Red Pepper Labs`,
-    description: `Buy ${name} research peptide from Red Pepper Labs. ${product.description?.slice(0, 140)}. 99%+ purity, third-party tested. From $${price}.`,
+    description: `Buy ${name} research peptide from Red Pepper Labs. ${product.description?.slice(0, 140)}. 99%+ purity, COA tested. From $${price}.`,
     keywords: `${product.name}, ${product.name} peptide, buy ${product.name}, ${product.name} research, ${product.dosage} ${product.name}, biohacking ${product.name}`,
   };
 }

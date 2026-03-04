@@ -166,6 +166,9 @@ export const CartSlideout = () => {
                     <span className="text-[#A1A1AA]">Shipping</span>
                     <span className="text-white">${getShipping().toFixed(2)}</span>
                   </div>
+                  <p className="text-[10px] text-[#52525B]" data-testid="slideout-processing-notice">
+                    Please allow up to 2 days for processing.
+                  </p>
                   <div className="flex justify-between text-lg font-bold pt-2 border-t border-white/10">
                     <span className="text-white">Total</span>
                     <span className="text-[#FF3B30]">${getTotal().toFixed(2)}</span>

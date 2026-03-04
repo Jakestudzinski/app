@@ -729,6 +729,9 @@ export const CheckoutPage = () => {
                       Add ${(FREE_SHIPPING_THRESHOLD - getSubtotal()).toFixed(0)} more for free shipping!
                     </p>
                   )}
+                  <p className="text-[10px] text-[#52525B]" data-testid="checkout-processing-notice">
+                    Please allow up to 2 days for processing.
+                  </p>
                   {promoResult && (
                     <div className="flex justify-between text-sm">
                       <span className="text-[#34C759]">Promo Discount</span>

@@ -39,7 +39,7 @@ const features = [
   {
     icon: Shield,
     title: '99%+ Purity',
-    description: 'Rigorous third-party HPLC testing ensures the highest quality research compounds.'
+    description: 'Rigorous HPLC testing ensures the highest quality research compounds.'
   },
   {
     icon: Truck,
@@ -65,7 +65,7 @@ const faqs = [
   },
   {
     question: 'Do you provide Certificates of Analysis (COAs)?',
-    answer: 'Yes. Certificates of Analysis are available for all products. We ensure 99%+ purity through rigorous third-party testing to provide the highest quality research peptides.'
+    answer: 'Yes. Certificates of Analysis are available for all products. We ensure 99%+ purity through rigorous HPLC testing to provide the highest quality research peptides.'
   },
   {
     question: 'What is your shipping time?',
@@ -352,7 +352,7 @@ export const HomePage = () => {
               </p>
               <ul className="space-y-4 mb-8">
                 {[
-                  'Third-party HPLC testing on every batch',
+                  'HPLC testing on every batch',
                   'Lyophilized powder for maximum stability',
                   'Vacuum sealed under nitrogen',
                   'Current COAs always available',

@@ -179,6 +179,9 @@ export const CartPage = () => {
                   <p className="text-xs text-[#52525B]">
                     Flat rate shipping: ${SHIPPING_RATE} for all US orders
                   </p>
+                  <p className="text-[10px] text-[#52525B]" data-testid="processing-notice">
+                    Please allow up to 2 days for processing.
+                  </p>
                   <div className="border-t border-white/10 pt-4">
                     <div className="flex justify-between">
                       <span className="text-white font-bold text-lg">Total</span>

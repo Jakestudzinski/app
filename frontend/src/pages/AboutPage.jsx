@@ -258,8 +258,8 @@ export const AboutPage = () => {
                       <span className="text-[#FF3B30] text-sm font-bold">3</span>
                     </div>
                     <div>
-                      <p className="text-white font-semibold">Independent Verification</p>
-                      <p className="text-sm text-[#A1A1AA]">Independent lab testing for unbiased quality assurance</p>
+                      <p className="text-white font-semibold">Vendor Verification</p>
+                      <p className="text-sm text-[#A1A1AA]">Vendor-provided COAs for quality assurance</p>
                     </div>
                   </li>
                 </ul>

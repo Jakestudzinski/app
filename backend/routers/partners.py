@@ -21,8 +21,11 @@ async def partner_login(body: dict):
     partner = await db.partners.find_one({"username": username, "isActive": True}, {"_id": 0})
     if not partner:
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    pw_hash = partner.get("passwordHash")
+    if not pw_hash:
+        raise HTTPException(status_code=401, detail="Account not configured. Contact admin.")
     from passlib.hash import bcrypt
-    if not bcrypt.verify(password, partner["passwordHash"]):
+    if not bcrypt.verify(password, pw_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     token = create_partner_token(partner["partnerId"], partner["username"])
     return {

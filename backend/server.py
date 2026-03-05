@@ -44,6 +44,28 @@ api_router.include_router(price_match_router)
 app.include_router(api_router)
 
 
+@app.get("/api/health")
+async def health_check():
+    """Health check with MongoDB connectivity test."""
+    try:
+        result = await db.command("ping")
+        collections = await db.list_collection_names()
+        partner_count = await db.partners.count_documents({})
+        pricing_count = await db.product_pricing.count_documents({})
+        visitor_count = await db.visitor_logs.count_documents({})
+        return {
+            "status": "healthy",
+            "mongo": "connected",
+            "db_name": db.name,
+            "collections": len(collections),
+            "partners": partner_count,
+            "pricing": pricing_count,
+            "visitors": visitor_count,
+        }
+    except Exception as e:
+        return {"status": "unhealthy", "error": str(e)}
+
+
 @app.on_event("startup")
 async def startup_tasks():
     try:
@@ -55,15 +77,26 @@ async def startup_tasks():
 
     # Seed default data if not present (preserves data across deployments)
     try:
-        from seed_export import import_seed_data
+        from seed_export import import_seed_data, SEED_FILE
+        logger.info(f"Seed file path: {SEED_FILE}, exists: {os.path.exists(SEED_FILE)}")
         imported = await import_seed_data(db)
-        if not imported:
+        if imported:
+            logger.info("Seed data imported successfully from seed_data.json")
+        elif not os.path.exists(SEED_FILE):
+            logger.info("No seed file found, using default data")
             await seed_default_data()
+        else:
+            logger.info("Collections already populated, skipping seed import")
         # Always export current state for next deployment
         from seed_export import export_seed_data
         await export_seed_data(db)
     except Exception as e:
-        logger.error(f"Error seeding default data: {e}")
+        logger.error(f"Error seeding default data: {e}", exc_info=True)
+        # Still try to seed defaults if import fails
+        try:
+            await seed_default_data()
+        except Exception as e2:
+            logger.error(f"Error with fallback seed: {e2}")
 
 
 async def seed_default_data():

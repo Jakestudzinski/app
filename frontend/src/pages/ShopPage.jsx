@@ -397,7 +397,7 @@ export const ShopPage = () => {
                   data-testid={`recently-viewed-${product.id}`}
                 >
                   <div className="aspect-square mb-2 overflow-hidden">
-                    <ProductImage productId={product.id} alt={product.name} />
+                    <ProductImage productId={product.id} product={product} alt={product.name} />
                   </div>
                   <p className="text-xs font-semibold text-white truncate group-hover:text-[#FF3B30] transition-colors">
                     {product.name}

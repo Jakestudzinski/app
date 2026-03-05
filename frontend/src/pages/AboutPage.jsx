@@ -320,7 +320,7 @@ export const AboutPage = () => {
                   data-testid={`featured-compound-${product.id}`}
                 >
                   <div className="aspect-square mb-3 overflow-hidden relative">
-                    <ProductImage productId={product.id} alt={product.name} />
+                    <ProductImage productId={product.id} product={product} alt={product.name} />
                     {hasSalePrice && (
                       <div className="absolute top-1 right-1 bg-[#FFD700] px-1.5 py-0.5">
                         <span className="text-[9px] font-black text-black">SALE</span>

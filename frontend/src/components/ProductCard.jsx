@@ -120,6 +120,7 @@ export const ProductCard = ({ product, index, onViewDetails, outOfStock = false,
         {/* Product image */}
         <ProductImage 
           productId={product.id} 
+          product={product}
           alt={product.name}
           className="group-hover:scale-105 transition-transform duration-300"
         />

@@ -623,6 +623,7 @@ export const CheckoutPage = () => {
                       <div className="w-16 h-16 bg-[#1C1C1E] flex-shrink-0 overflow-hidden">
                         <ProductImage
                           productId={item.id}
+                          product={item}
                           alt={item.name}
                         />
                       </div>

@@ -87,6 +87,7 @@ export const CartSlideout = () => {
                       <div className="w-20 h-20 bg-[#050505] flex-shrink-0 overflow-hidden">
                         <ProductImage
                           productId={item.id}
+                          product={item}
                           alt={item.name}
                         />
                       </div>

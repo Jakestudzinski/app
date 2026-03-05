@@ -48,6 +48,7 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
+- 2026-03-05: Default product image — new products without a custom image now use the blank vial photo with dynamically overlaid product name + dosage text matching existing label style (black bold Arial, centered below logo)
 - 2026-03-05: Fixed visitor feed sorting — now sorts by `lastVisit` timestamp (not date string), most recent first. Added time display to live visitor feed.
 - 2026-03-05: Fixed featured compounds sale prices on homepage — was missing pricing API fetch, now shows sale badges + strikethrough prices
 - 2026-03-05: Added partner password change — new PUT /api/partners/change-password endpoint + UI in Payment tab

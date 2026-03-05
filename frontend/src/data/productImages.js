@@ -84,6 +84,8 @@ const gridPositions = {
   'sermorelin-10mg-bulk': { x: 100, y: 100 },
 };
 
+const BLANK_VIAL = 'https://customer-assets.emergentagent.com/job_850f5074-77fb-44c1-90f4-4648a2b37c04/artifacts/k4h22mjz_blank%20vial.jpg';
+
 // Get image URL and crop position for a product
 export const getProductImage = (productId) => {
   // Check dedicated individual photos first
@@ -99,8 +101,9 @@ export const getProductImage = (productId) => {
     return { url: VIALS_GRID, position };
   }
 
-  // Fallback
-  return { url: VIALS_GRID, position: { x: 50, y: 50 } };
+  // Fallback — blank vial (text overlay handled by ProductImage component)
+  return { url: BLANK_VIAL, position: null, isBlankVial: true };
 };
 
 export const PRODUCT_GRID_IMAGE = VIALS_GRID;
+export { BLANK_VIAL };

@@ -164,6 +164,7 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
             <div className="bg-[#050505] border border-white/5 aspect-square flex items-center justify-center relative overflow-hidden">
               <ProductImage 
                 productId={product.id} 
+                product={product}
                 alt={product.name}
               />
               <div className="absolute bottom-3 left-3 right-3 bg-black/60 p-2">
@@ -394,7 +395,7 @@ export const ProductDetailModal = ({ product, isOpen, onClose, relatedProducts =
                     data-testid={`related-product-${rp.id}`}
                   >
                     <div className="aspect-square mb-2 overflow-hidden">
-                      <ProductImage productId={rp.id} alt={rp.name} />
+                      <ProductImage productId={rp.id} product={rp} alt={rp.name} />
                     </div>
                     <p className="text-xs font-semibold text-white truncate group-hover:text-[#FF3B30] transition-colors">
                       {rp.name}

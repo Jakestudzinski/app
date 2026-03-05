@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Plus, Pencil, Trash2, Package, Search, X, Save, Image } from 'lucide-react';
+import { Plus, Pencil, Trash2, Package, Search, X, Save } from 'lucide-react';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
@@ -252,11 +252,17 @@ export default function AdminProductsPage() {
               className="bg-[#0A0A0A] border border-white/5 p-4 flex items-center gap-4"
               data-testid={`custom-product-${product.id}`}
             >
-              <div className="w-12 h-12 bg-[#111] border border-white/10 flex-shrink-0 overflow-hidden flex items-center justify-center">
+              <div className="w-12 h-12 bg-[#111] border border-white/10 flex-shrink-0 overflow-hidden flex items-center justify-center relative">
                 {product.imageUrl ? (
                   <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
                 ) : (
-                  <Image className="w-5 h-5 text-[#52525B]" />
+                  <>
+                    <img src="https://customer-assets.emergentagent.com/job_850f5074-77fb-44c1-90f4-4648a2b37c04/artifacts/k4h22mjz_blank%20vial.jpg" alt={product.name} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ paddingTop: '52%' }}>
+                      <span className="block text-center font-bold leading-tight" style={{ color: '#1a1a1a', fontSize: '5px', fontFamily: 'Arial, sans-serif', maxWidth: '55%' }}>{product.name}</span>
+                      {product.dosage && <span className="block text-center font-bold" style={{ color: '#1a1a1a', fontSize: '4px', fontFamily: 'Arial, sans-serif' }}>{product.dosage}</span>}
+                    </div>
+                  </>
                 )}
               </div>
               <div className="flex-1 min-w-0">

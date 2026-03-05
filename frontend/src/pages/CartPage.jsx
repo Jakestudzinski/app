@@ -81,6 +81,7 @@ export const CartPage = () => {
                       <div className="w-24 h-24 bg-[#050505] flex-shrink-0 overflow-hidden">
                         <ProductImage
                           productId={item.id}
+                          product={item}
                           alt={item.name}
                         />
                       </div>

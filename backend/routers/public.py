@@ -16,7 +16,7 @@ import logging
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-DOMAIN = "https://redpep.shop"
+DOMAIN = os.environ.get('APP_URL', 'https://redpep.shop')
 
 
 @router.get("/sitemap.xml", response_class=PlainTextResponse)

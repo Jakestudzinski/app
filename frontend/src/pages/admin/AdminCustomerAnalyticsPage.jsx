@@ -126,6 +126,7 @@ export default function AdminCustomerAnalyticsPage() {
                 <th className="text-right py-2 px-2">Orders</th>
                 <th className="text-right py-2 px-2">Revenue</th>
                 <th className="text-right py-2 px-2">Points</th>
+                <th className="text-right py-2 px-2">Lifetime Pts</th>
                 <th className="text-right py-2 px-2">Last Order</th>
               </tr>
             </thead>
@@ -145,6 +146,7 @@ export default function AdminCustomerAnalyticsPage() {
                   <td className="py-2.5 px-2 text-right text-white">{c.orderCount}</td>
                   <td className="py-2.5 px-2 text-right text-[#34C759] font-bold">${c.totalSpent.toFixed(2)}</td>
                   <td className="py-2.5 px-2 text-right text-[#FFD700]">{c.loyaltyPoints.toLocaleString()}</td>
+                  <td className="py-2.5 px-2 text-right text-[#FF9500]" data-testid={`lifetime-pts-${i}`}>{(c.lifetimePoints || c.loyaltyPoints || 0).toLocaleString()}</td>
                   <td className="py-2.5 px-2 text-right text-[#52525B]">{c.lastOrder?.slice(0, 10)}</td>
                 </tr>
               ))}

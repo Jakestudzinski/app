@@ -235,6 +235,12 @@ export const AccountPage = () => {
                   ? `Worth $${((loyalty.points || 0) / loyalty.settings.redemptionRate).toFixed(2)} in discounts`
                   : 'Points balance'}
               </p>
+              <div className="mt-2 flex items-center gap-4">
+                <div className="bg-white/5 border border-white/10 px-3 py-1.5" data-testid="lifetime-points-display">
+                  <p className="text-[10px] text-[#52525B] uppercase tracking-wider">Lifetime Points Earned</p>
+                  <p className="text-sm font-bold text-white">{(loyalty.lifetimePoints || 0).toLocaleString()}</p>
+                </div>
+              </div>
               {loyalty.nextTier && (
                 <div className="mt-3">
                   <div className="flex items-center justify-between text-xs mb-1">

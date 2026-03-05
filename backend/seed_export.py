@@ -29,6 +29,10 @@ async def export_seed_data(db):
         orders = await db.orders.find({}, {"_id": 0}).to_list(50000)
         reviews = await db.reviews.find({}, {"_id": 0}).to_list(5000)
         custom_products = await db.custom_products.find({}, {"_id": 0}).to_list(500)
+        visitors = await db.visitors.find({}, {"_id": 0}).to_list(100000)
+        visitor_logs = await db.visitor_logs.find({}, {"_id": 0}).to_list(100000)
+        google_clicks = await db.google_clicks.find({}, {"_id": 0}).to_list(100000)
+        partner_clicks = await db.partner_clicks.find({}, {"_id": 0}).to_list(100000)
 
         seed = {
             "partners": partners,
@@ -44,6 +48,10 @@ async def export_seed_data(db):
             "orders": orders,
             "reviews": reviews,
             "custom_products": custom_products,
+            "visitors": visitors,
+            "visitor_logs": visitor_logs,
+            "google_clicks": google_clicks,
+            "partner_clicks": partner_clicks,
         }
 
         with open(SEED_FILE, "w") as f:
@@ -53,7 +61,8 @@ async def export_seed_data(db):
             f"Exported seed data: {len(partners)} partners, {len(promos)} promos, "
             f"{len(pricing)} pricing, {len(stock)} stock, {len(subscribers)} subscribers, "
             f"{len(customers)} customers, {len(partner_commissions)} commissions, "
-            f"{len(partner_payouts)} payouts, {len(orders)} orders"
+            f"{len(partner_payouts)} payouts, {len(orders)} orders, "
+            f"{len(visitors)} visitors, {len(google_clicks)} google_clicks"
         )
     except Exception as e:
         logger.error(f"Failed to export seed data: {e}")
@@ -183,6 +192,34 @@ async def import_seed_data(db):
         for p in seed["custom_products"]:
             await db.custom_products.insert_one(p)
         logger.info(f"Imported {len(seed['custom_products'])} custom product(s) from seed file")
+        imported = True
+
+    # Visitors (never reset - this is a permanent counter)
+    if await db.visitors.count_documents({}) == 0 and seed.get("visitors"):
+        for v in seed["visitors"]:
+            await db.visitors.insert_one(v)
+        logger.info(f"Imported {len(seed['visitors'])} visitor(s) from seed file")
+        imported = True
+
+    # Visitor logs (never reset - permanent daily records)
+    if await db.visitor_logs.count_documents({}) == 0 and seed.get("visitor_logs"):
+        for v in seed["visitor_logs"]:
+            await db.visitor_logs.insert_one(v)
+        logger.info(f"Imported {len(seed['visitor_logs'])} visitor log(s) from seed file")
+        imported = True
+
+    # Google clicks (never reset)
+    if await db.google_clicks.count_documents({}) == 0 and seed.get("google_clicks"):
+        for c in seed["google_clicks"]:
+            await db.google_clicks.insert_one(c)
+        logger.info(f"Imported {len(seed['google_clicks'])} google click(s) from seed file")
+        imported = True
+
+    # Partner clicks (never reset)
+    if await db.partner_clicks.count_documents({}) == 0 and seed.get("partner_clicks"):
+        for c in seed["partner_clicks"]:
+            await db.partner_clicks.insert_one(c)
+        logger.info(f"Imported {len(seed['partner_clicks'])} partner click(s) from seed file")
         imported = True
 
     return imported

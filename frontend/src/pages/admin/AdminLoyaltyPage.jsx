@@ -374,6 +374,7 @@ export default function AdminLoyaltyPage() {
                 <th className="text-left py-2 px-3">Email</th>
                 <th className="text-center py-2 px-3">Tier</th>
                 <th className="text-right py-2 px-3">Points</th>
+                <th className="text-right py-2 px-3">Lifetime</th>
                 <th className="text-right py-2 px-3">Value</th>
               </tr>
             </thead>
@@ -393,12 +394,13 @@ export default function AdminLoyaltyPage() {
                     )}
                   </td>
                   <td className="py-2.5 px-3 text-right font-semibold text-[#FF9500]">{(c.loyaltyPoints || 0).toLocaleString()}</td>
+                  <td className="py-2.5 px-3 text-right text-[#FFD700]" data-testid={`lifetime-pts-loyalty-${c.email}`}>{(c.lifetimePoints || c.loyaltyPoints || 0).toLocaleString()}</td>
                   <td className="py-2.5 px-3 text-right text-[#A1A1AA]">${((c.loyaltyPoints || 0) / (settings.redemptionRate || 100)).toFixed(2)}</td>
                 </tr>
               ))}
               {filteredCustomers.length === 0 && (
                 <tr>
-                  <td colSpan="5" className="py-8 text-center text-[#52525B]">No customers found</td>
+                  <td colSpan="6" className="py-8 text-center text-[#52525B]">No customers found</td>
                 </tr>
               )}
             </tbody>

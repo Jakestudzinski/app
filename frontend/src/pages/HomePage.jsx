@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SEOHead, BreadcrumbSchema } from '../components/SEOHead';
 import { 
   FlaskConical, 
@@ -77,9 +77,19 @@ const faqs = [
   },
 ];
 
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+
 export const HomePage = () => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pricingOverrides, setPricingOverrides] = useState({});
+
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/api/pricing`)
+      .then(r => r.json())
+      .then(d => setPricingOverrides(d || {}))
+      .catch(() => {});
+  }, []);
 
   const handleViewDetails = (product) => {
     setSelectedProduct(product);
@@ -271,6 +281,7 @@ export const HomePage = () => {
                 product={product} 
                 index={index} 
                 onViewDetails={handleViewDetails}
+                priceOverride={pricingOverrides[product.id]}
               />
             ))}
           </div>
@@ -301,6 +312,7 @@ export const HomePage = () => {
         product={selectedProduct}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
+        priceOverride={selectedProduct ? pricingOverrides[selectedProduct.id] : null}
       />
 
       {/* Stats Section */}

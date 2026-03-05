@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePartnerAuth } from '../context/PartnerAuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History, Copy, Link2, Megaphone, X, MapPin } from 'lucide-react';
+import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History, Copy, Link2, Megaphone, X, MapPin, Lock } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -84,6 +84,11 @@ const PartnerDashboardContent = () => {
   const [urlCopied, setUrlCopied] = useState(false);
   const [broadcastBanner, setBroadcastBanner] = useState(null);
   const [geoStats, setGeoStats] = useState(null);
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwMsg, setPwMsg] = useState('');
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   const copyPartnerUrl = () => {
@@ -134,6 +139,19 @@ const PartnerDashboardContent = () => {
       setTimeout(() => setEmailMsg(''), 3000);
     } catch { setEmailMsg('Failed to send'); }
     setEmailSending(false);
+  };
+
+  const changePassword = async () => {
+    if (newPw !== confirmPw) { setPwMsg('Passwords do not match.'); return; }
+    if (newPw.length < 4) { setPwMsg('New password must be at least 4 characters.'); return; }
+    setPwSaving(true);
+    setPwMsg('');
+    try {
+      const res = await fetch(`${API}/api/partners/change-password`, { method: 'PUT', headers, body: JSON.stringify({ currentPassword: currentPw, newPassword: newPw }) });
+      if (!res.ok) { const d = await res.json(); setPwMsg(d.detail || 'Failed to change password.'); }
+      else { setPwMsg('Password changed successfully!'); setCurrentPw(''); setNewPw(''); setConfirmPw(''); }
+    } catch { setPwMsg('Error changing password.'); }
+    setPwSaving(false);
   };
 
   if (!data) return <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center"><div className="w-6 h-6 border-2 border-[#FF3B30] border-t-transparent rounded-full animate-spin" /></div>;
@@ -443,6 +461,30 @@ const PartnerDashboardContent = () => {
               ) : (
                 <p className="text-xs text-[#52525B] text-center py-4">No deposits yet. Payouts are processed at the end of each pay period.</p>
               )}
+            </div>
+
+            {/* Change Password */}
+            <div className="border-t border-white/10 pt-6">
+              <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Lock className="w-3.5 h-3.5 text-[#FF9500]" /> Change Password
+              </h3>
+              <div className="space-y-3">
+                <Input type="password" value={currentPw} onChange={e => setCurrentPw(e.target.value)}
+                  placeholder="Current password" className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-10"
+                  data-testid="current-password-input" />
+                <Input type="password" value={newPw} onChange={e => setNewPw(e.target.value)}
+                  placeholder="New password" className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-10"
+                  data-testid="new-password-input" />
+                <Input type="password" value={confirmPw} onChange={e => setConfirmPw(e.target.value)}
+                  placeholder="Confirm new password" className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-10"
+                  data-testid="confirm-password-input" />
+                <Button onClick={changePassword} disabled={!currentPw || !newPw || !confirmPw || pwSaving}
+                  className="bg-[#FF9500] hover:bg-[#E08600] text-white rounded-none h-10 font-bold"
+                  data-testid="change-password-btn">
+                  {pwSaving ? 'Changing...' : 'Change Password'}
+                </Button>
+                {pwMsg && <p className={`text-xs ${pwMsg.includes('successfully') ? 'text-[#34C759]' : 'text-[#FF3B30]'}`}>{pwMsg}</p>}
+              </div>
             </div>
           </div>
         )}

@@ -164,6 +164,28 @@ async def partner_update_payment(body: dict, partner=Depends(verify_partner_toke
     return {"success": True, "paymentMethod": method, "paymentHandle": handle}
 
 
+@router.put("/partners/change-password")
+async def partner_change_password(body: dict, partner=Depends(verify_partner_token)):
+    """Allow a partner to change their own password."""
+    pid = partner["partner_id"]
+    current_password = body.get("currentPassword", "")
+    new_password = body.get("newPassword", "")
+    if not current_password or not new_password:
+        raise HTTPException(status_code=400, detail="Both current and new password are required.")
+    if len(new_password) < 4:
+        raise HTTPException(status_code=400, detail="New password must be at least 4 characters.")
+    p = await db.partners.find_one({"partnerId": pid}, {"_id": 0, "passwordHash": 1})
+    if not p or not p.get("passwordHash"):
+        raise HTTPException(status_code=401, detail="Account not configured.")
+    from passlib.hash import bcrypt
+    if not bcrypt.verify(current_password, p["passwordHash"]):
+        raise HTTPException(status_code=401, detail="Current password is incorrect.")
+    new_hash = bcrypt.hash(new_password)
+    await db.partners.update_one({"partnerId": pid}, {"$set": {"passwordHash": new_hash, "updatedAt": datetime.now(timezone.utc).isoformat()}})
+    await export_seed_data(db)
+    return {"success": True}
+
+
 @router.post("/partners/support-email")
 async def partner_support_email(body: dict, partner=Depends(verify_partner_token)):
     pid = partner["partner_id"]

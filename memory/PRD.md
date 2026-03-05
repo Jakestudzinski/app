@@ -48,4 +48,6 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
-- 2026-03-05: Fixed partner login routing — added `/partner` (singular) route alias alongside `/partners` (plural). Root cause: partners were accessing `/partner` but only `/partners` was defined.
+- 2026-03-05: Fixed featured compounds sale prices on homepage — was missing pricing API fetch, now shows sale badges + strikethrough prices
+- 2026-03-05: Added partner password change — new PUT /api/partners/change-password endpoint + UI in Payment tab
+- 2026-03-05: Fixed partner login routing — added `/partner` (singular) route alias alongside `/partners` (plural)

@@ -973,8 +973,8 @@ async def admin_create_promo_code(body: PromoCodeRequest, username: str = Depend
 
 @router.delete("/admin/promo-codes/{code_id}")
 async def admin_delete_promo_code(code_id: str, username: str = Depends(verify_token)):
-    result = await db.promo_codes.update_one({"id": code_id}, {"$set": {"isActive": False}})
-    if result.matched_count == 0:
+    result = await db.promo_codes.delete_one({"id": code_id})
+    if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Promo code not found")
     await export_seed_data(db)
     return {"success": True}

@@ -5,13 +5,14 @@ import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { individualProducts, bulkOnlyProducts } from '../../data/products';
 
-const allProducts = [
+const staticProducts = [
   ...individualProducts.map(p => ({ ...p, type: 'Individual + Bulk' })),
   ...bulkOnlyProducts.map(p => ({ ...p, type: 'Bulk Only' })),
 ];
 
 export default function AdminInventoryPage() {
   const { token } = useAdminAuth();
+  const [allProducts, setAllProducts] = useState(staticProducts);
   const [stock, setStock] = useState({});
   const [lowStockMap, setLowStockMap] = useState({});
   const [quantities, setQuantities] = useState({});
@@ -31,11 +32,12 @@ export default function AdminInventoryPage() {
 
   const fetchData = async () => {
     setLoading(true);
-    const [stockRes, pricingRes, projRes, floorRes] = await Promise.all([
+    const [stockRes, pricingRes, projRes, floorRes, prodRes] = await Promise.all([
       fetch(`${API}/api/admin/stock`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/pricing`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/inventory/projections`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/price-match/floors`, { headers }).then(r => r.json()),
+      fetch(`${API}/api/admin/products`, { headers }).then(r => r.json()),
     ]);
     setStock(stockRes.stock || {});
     setLowStockMap(stockRes.lowStock || {});
@@ -45,6 +47,14 @@ export default function AdminInventoryPage() {
     setPricing(pricingRes.pricing || {});
     setProjections(projRes.projections || {});
     setFloorPrices(floorRes.floors || {});
+    // Merge static + custom products
+    const customProducts = (prodRes.products || []).map(p => ({
+      ...p,
+      type: p.purchaseType === 'bulk' ? 'Bulk Only' : 'Individual + Bulk',
+    }));
+    const staticIds = new Set(staticProducts.map(p => p.id));
+    const merged = [...staticProducts, ...customProducts.filter(p => !staticIds.has(p.id))];
+    setAllProducts(merged);
     setLoading(false);
   };
 

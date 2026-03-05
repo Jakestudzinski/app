@@ -1,117 +1,96 @@
-<analysis>**original_problem_statement**: The user wants to build a professional and trustworthy peptide website named Red Pepper Labs, modeled after .
+<analysis>An analysis of the user's conversation with the agent reveals a session dominated by two phases: first, completing feature requests, and second, an extensive and difficult debugging process to get the application working in the production environment.
+
+Initially, the agent successfully implemented the user's requests, including a partner payment logging system, a Google click tracker, and a comprehensive data persistence mechanism that saves 25 different data collections to a  file. It also migrated all existing data from the user's live site and redesigned the admin dashboard to include a real-time visitor feed.
+
+The second half of the session was consumed by deployment hell. A series of environment variable mismatches between the local preview and the live production environment caused the deployed application to fail. The agent systematically identified and fixed several root causes:
+1.  **Missing Partner Passwords**: The initial data migration script failed to include password hashes, locking all partners out.
+2.  **Database Authorization Failure**: The production environment used an unexpected database name ( instead of the expected ), causing the application to fail to connect to MongoDB.
+3.  **Incorrect Backend URL**: The deployed frontend was hardcoded to call a non-existent backend URL (), which was the ultimate cause of the login failures the user was experiencing.
+
+The agent has implemented fixes for all these issues. The final implemented solution makes the backend dynamically discover the correct database name and makes the frontend use relative API URLs, which should resolve the deployment problems. The next step is for the user to redeploy the application with these final fixes.
+
+---
+**original_problem_statement**: The user wants to build a professional and trustworthy peptide website named Red Pepper Labs, modeled after .
 
 **PRODUCT REQUIREMENTS**:
-The initial goal was to build a full-featured e-commerce and marketing site. The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking with geolocation, an inventory management system, a price match guarantee feature, a complete partner/affiliate program with payment logging, a product review system, a direct WooCommerce refund system, and a robust data persistence mechanism for partners and pricing.
+The initial goal was to build a full-featured e-commerce and marketing site. The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking with geolocation, an inventory management system, a price match guarantee feature, a complete partner/affiliate program with payment logging, a direct WooCommerce refund system, and a robust data persistence mechanism for partners and pricing.
+
+A critical requirement that emerged is that **all application data must be preserved across deployments**. This includes partners (with logins), customers, subscribers, orders, commissions, reward points, product pricing/stock, visitor logs, and more. A data migration/seeding process must be run after forking to capture the latest production data.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A feature-rich full-stack application using a modular FastAPI backend, React frontend, and MongoDB database. The application has a full e-commerce flow, an advanced admin panel with customer/visitor analytics (including geolocation), product/user/partner management, and an inventory system. It features a partner portal with commission tracking and a new admin-manageable broadcast banner. Critical data like partners, promo codes, and product pricing (sale/floor) are automatically exported to a  file upon modification, ensuring persistence across deployments. Recent changes also include the removal of third-party testing claims, updates to social media links, and enhanced visitor/order management in the admin panel.
+A feature-rich full-stack application that is complete and tested in the preview environment. The app includes a full e-commerce flow, an advanced admin panel with a real-time visitor feed, and a comprehensive data persistence system that backs up 25 data collections into a  file. This file contains all migrated data from the user's live site, including all partners with their correct password hashes.
+
+However, the **live production deployment is currently broken**. The agent has implemented several critical fixes to address a series of environment-specific issues (database authorization, incorrect frontend backend URL) that were preventing the deployed app from running. The code is now robust and ready for a final deployment attempt.
 
 **Last working item**:
-The agent was implementing two new features requested by the user: a system for admins to log manual payments to partners and a dashboard section to track clicks from Google.
+The agent was diagnosing and fixing a series of critical production deployment failures. The final root cause was identified as the deployed frontend having a hardcoded, incorrect backend URL, which prevented any API calls from working.
 
--   **Last item agent was working**: Implementing the backend endpoints and frontend components for logging partner payments and tracking Google clicks.
--   **Status**: IN PROGRESS
--   **Agent Testing Done**: N
--   **Which testing method agent to use?**: both. The backend agent should test the new API endpoints (, , ). The frontend agent should verify the new UI components in the admin dashboard for both features and the updated payment history view in the partner portal.
+-   **Last item agent was working**: Fixing the frontend to use relative API URLs by setting  to an empty string. This makes the application environment-agnostic. Additionally, warnings from deployment logs regarding JWT key length and IP geolocation API rate-limiting were fixed.
+-   **Status**: IN PROGRESS (Fixes are implemented, but user needs to redeploy to verify the solution in production).
+-   **Agent Testing Done**: Y (The agent verified that using relative URLs works correctly in the preview environment).
+-   **Which testing method agent to use?**: Manual user testing. The user needs to:
+    1.  Click Redeploy Changes to push the latest fixes to the live site.
+    2.  Once deployed, navigate to .
+    3.  Attempt to log in with the admin credentials.
 -   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1**: (P0) Finalize Partner Payment Logging System.
--   **Issue 2**: (P0) Finalize Google Clicks Tracker.
--   **Issue 3**: (P1) Centralize Product Data.
+-   **Issue 1**: (P0) Production Deployment is Non-Functional
 
 **Issues Detail**:
--   **Issue 1: Finalize Partner Payment Logging System**
-    -   **Description**: The user needs a way to log manual payouts to partners from the admin panel. This includes recording the amount, a note, and the payment method, and having it appear in the partner's payment history.
-    -   **Attempted fixes**: The agent created the backend endpoint  in  and started scaffolding the UI in .
+-   **Issue 1: Production Deployment is Non-Functional**
+    -   **Description**: The live application at  is not working. Logins fail, and pages appear stuck because the frontend is making API calls to an incorrect, non-existent backend URL. This is due to environment variable misconfigurations in the production build.
+    -   **Attempted fixes**:
+        1.  **DB Authorization Fix**: Implemented a database proxy in  that dynamically discovers the correct production database name, overcoming an environment-specific naming mismatch ( vs. ).
+        2.  **Backend URL Fix**: Set  to an empty string in . This forces the React application to use relative URLs (e.g., ), ensuring it always calls the backend hosted on the same domain.
+        3.  **Data Integrity Fix**: Migrated all live production data, including partner password hashes, into  to ensure no data is lost and logins will work post-deployment.
+        4.  **Deployment Warnings Fix**: Increased JWT secret key length to fix security warnings and replaced a rate-limited geolocation API.
     -   **Next debug checklist**:
-        1.  Complete the UI for the Log Payment modal in .
-        2.  Implement the frontend logic to call the new backend endpoint.
-        3.  Update the  to display the  and  in the payment history table.
-        4.  Ensure the  array in the  collection is updated correctly.
-    -   **Why fix this issue and what will be achieved with the fix?**: Provides a crucial accounting feature for the business, allowing admins to maintain a clear record of payments made to affiliates.
+        1.  The user must click **Redeploy Changes** to push the latest batch of fixes to their live deployment.
+        2.  After deployment, the agent should verify  returns a healthy status with the correct database connection.
+        3.  The user must test logging into  and confirm the site is working.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical blocker. Fixing it will make the entire application functional for the first time in the production environment.
     -   **Status**: IN PROGRESS
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: Both.
-    -   **Blocked on other issue**: None.
-
--   **Issue 2: Finalize Google Clicks Tracker**
-    -   **Description**: The user wants a section on the admin dashboard that shows how many clicks the site has received from Google, broken down by day and month.
-    -   **Attempted fixes**: The agent created the  collection and two new endpoints:  in  for tracking and  in  for aggregation.
-    -   **Next debug checklist**:
-        1.  Create a frontend component to display the Google click stats (daily, monthly).
-        2.  Integrate this component into the .
-        3.  Implement a mechanism on the frontend (e.g., in  or a top-level layout) to call  when a user lands on the site with a  or a Google referrer.
-    -   **Why fix this issue and what will be achieved with the fix?**: Provides basic marketing analytics, helping the user understand the effectiveness of their Google search presence.
-    -   **Status**: IN PROGRESS
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: Both.
-    -   **Blocked on other issue**: None.
-
--   **Issue 3: Centralize Product Data**
-    -   **Description**: The static  file and the database products are separate, creating data duplication.
-    -   **Next debug checklist**:
-        1.  Create a  endpoint that returns all product data.
-        2.  Refactor the frontend to fetch product information from this new endpoint instead of importing .
-        3.  Remove .
-    -   **Why fix this issue and what will be achieved with the fix?**: Creates a single source of truth for product data, improving maintainability and data consistency.
-    -   **Status**: NOT STARTED
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: Both.
+    -   **Is recurring issue?**: Y (The deployment has failed multiple times for different underlying reasons).
+    -   **Should Test frontend/backend/both after fix?**: Both (via user testing the live site).
     -   **Blocked on other issue**: None.
 
 **In progress Task List**:
--   **Task 1**: Implement frontend for Partner Payment Logging.
-    -   **Where to resume**: In , build the modal and API call logic for logging payments. Update  to show new payment details.
-    -   **What will be achieved with this?**: A fully functional system for recording partner payouts.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Both.
-    -   **Blocked on something**: None.
--   **Task 2**: Implement frontend for Google Clicks Tracker.
-    -   **Where to resume**: In , create and integrate the new component to display stats. Implement the tracking call in a global component like .
-    -   **What will be achieved with this?**: Visibility into Google-driven traffic on the admin dashboard.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Both.
-    -   **Blocked on something**: None.
+-   None. All development is blocked pending the successful deployment of the application.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks**:
-    -   (P1) **Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch for authenticity/quality assurance.
+    -   (P1) **Centralize Product Data**: Refactor the frontend to fetch product data from a  endpoint instead of the static  file to create a single source of truth.
+    -   (P2) **Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch for authenticity/quality assurance.
 -   **Future Tasks**:
     -   The user has deferred the blog/research section indefinitely.
 
 **Completed work in this session**
--   **Data Persistence**: Implemented a system to auto-export partners, promo codes, and product pricing to  on any admin change, ensuring data is preserved across deployments.
--   **Admin Visitor & Order Management**:
-    -   Enhanced visitor stats on the admin dashboard to show Today, Week, Month, and Total, along with top-state geolocation data.
-    -   Added a panel to view individual visitor IP addresses, geolocation (via ), and visit timestamps.
-    -   Added a function for admins to delete pending/unpaid orders, which updates dashboard metrics accordingly.
-    -   Removed placeholder Total Orders and Pending Orders cards from the dashboard.
--   **Partner Portal Enhancements**:
-    -   Implemented an admin-manageable broadcast banner system for the partner portal.
-    -   Added visitor geolocation stats (top state) to the partner dashboard.
-    -   Fixed promo code example text to show a dollar amount ().
-    -   Added a prominent logout button.
-    -   Ensured the partner-specific referral URL is displayed clearly.
--   **Referral System Overhaul**:
-    -   Removed the 33% off reward and the social media post submission flow entirely.
-    -   The referral contest is now based on sales generated through the referral URL.
-    -   Updated all social media handles to the new  (TikTok) and  (Twitter/X).
--   **Order & Payment Logic**:
-    -   Fixed a bug where partner commissions were awarded on failed payments; commissions are now tied to successful payments.
-    -   Fixed order status logic to move orders to completed upon successful payment webhook, ensuring revenue is tracked correctly.
-    -   Cleared all old/fake pending orders from the database for a fresh start.
--   **UI & Content Updates**:
-    -   Removed all mentions of third-party testing from the site, replacing them with a notice about using vendor COAs.
-    -   Added a processing time notice (Please allow up to 2 days...) to all cart and checkout views, later enhanced with a tooltip showing a full timeline.
-    -   Updated the launch banner text and ensured it appears on both the Home and Shop pages.
-    -   Fixed Out-of-Stock logic on product cards to disable the Add to Cart button.
-    -   Fixed featured compounds on the About page to correctly display sale prices.
+-   **Feature: Partner Payment Logging**: Completed the backend endpoint and frontend modal for admins to log manual payouts to partners.
+-   **Feature: Google Clicks Tracker**: Completed the backend endpoint and frontend dashboard widget to track and display clicks from Google.
+-   **Feature: Live Admin Visitor Feed**: Replaced the static chart on the admin dashboard with a real-time, auto-updating Live Visitor Feed that highlights new visitors, as per the user's detailed request.
+-   **Feature: Lifetime Points Display**: Added the customer's lifetime reward points to the customer account page and the admin customer analytics pages.
+-   **Data Persistence Overhaul**:
+    -   Expanded the  to export and import **25 different data collections**, ensuring all critical business data is preserved in .
+    -   Successfully migrated all critical data (partners, promos, customers, pricing, visitors, etc.) from the user's live site into the  file.
+    -   Fixed a critical data migration flaw by ensuring partner  values were captured, enabling partner logins.
+-   **Production Deployment Debugging**:
+    -   Diagnosed and fixed multiple critical deployment blockers, including a database authorization failure and an incorrect backend URL in the frontend build.
+    -   Created a resilient database connector in  that auto-discovers the correct DB name in production.
+    -   Created a  endpoint for easier diagnosis of future deployment issues.
+-   **UI/UX**: Made visitor statistics labels red as requested.
 
 **Earlier issues found/mentioned but not fixed**
--   None.
+-   **Issue 1: Centralize Product Data**
+    -   **Debug checklist**:
+        1.  Create a  endpoint that returns all product data from the database.
+        2.  Refactor all frontend components that import  to instead fetch data from the new API endpoint.
+        3.  Delete the now-redundant  file.
+    -   **Why to solve this issue and what will be achieved with this?**: This will eliminate data duplication and create a single source of truth for all product information, improving maintainability.
+    -   **Should Test frontend/backend/both after fix**: Both.
+    -   **Is recurring issue?**: N
 
 **Known issue recurrence from previous fork**
 -   None.
@@ -120,95 +99,82 @@ The agent was implementing two new features requested by the user: a system for 
 
 
 **Key Technical Concepts**
--   **Automated Data Seeding**: A system using  to automatically write critical DB data (partners, pricing) to  whenever an admin makes a change. On startup,  uses this file to populate the database if it's empty, ensuring data persistence across deployments.
--   **IP Geolocation**: The visitor tracking endpoint () now uses  to call a free external API () to enrich visitor documents with city, region, and country data.
--   **Admin-Managed Broadcast System**: A CRUD implementation allowing admins to create, activate, and style a banner that is displayed to all users on the partner portal.
--   **Stateful Admin Dashboard**: The admin dashboard and layout now perform more complex data aggregation for analytics, including time-windowed visitor stats and geolocation summaries.
+-   **Dynamic Database Resolution**: A proxy system in  that attempts to connect to a list of potential database names (, , etc.) on startup. This makes the application resilient to platform-specific environment inconsistencies.
+-   **Relative Backend URLs**: By setting  to an empty string, the frontend is forced to make relative API calls (e.g., ). This ensures it always communicates with the backend on the same domain, whether in preview or production.
+-   **Comprehensive Data Seeding**: The application uses  and  to persist and restore 25 critical data collections on startup, ensuring no data loss between deployments.
+-   **Live Data Migration**: The agent successfully pulled data from the user's live production APIs to populate , including partners, customers, and visitor logs.
 
 **key DB schema**
--   **visitors**: Document schema now includes a  sub-document.  timestamp is also stored.
--   **partners**:  array objects will now include  and .
--   **partner_banners (New Collection)**: 
--   **google_clicks (New Collection)**: 
--   **orders**: Collection was cleared of all pending/unpaid documents.
+-   No new collections were added, but the seeding process now covers almost all collections, including: , , , , , , , , , , , , .
+-   The  collection in  now reliably includes the  field.
 
 **changes in tech stack**
--    was installed in the backend for making asynchronous API calls to the geolocation service.
+-   **passlib[bcrypt]**: Used for password hashing.
+-   **python-jose[cryptography]**: Used for JWT tokens.
+-   **ipapi.co**: Replaced  for IP geolocation to avoid rate limits.
 
 **All files of reference**
--   **Data Persistence**:
-    -   
-    -   
-    -   
-    -    (hooks for calling the seeder)
--   **Visitor/Geo Tracking**:
-    -   
-    -    (the  endpoint)
-    -    (the  and  endpoints)
--   **Partner Broadcast Banner**:
-    -   
-    -   
-    -    and 
--   **Order Deletion**:
-    -   
-    -   
+-    (Handles dynamic DB connection)
+-    (Handles data persistence)
+-    (Key change for relative URLs)
+-    (Key change for JWT secret and DB name)
+-    (Contains the Live Visitor Feed)
+-    (Includes the  endpoint)
+-    (Contains all the application's critical data)
 
 **Areas that need refactoring**:
--   **Centralize Product Data**: The task to consolidate  with the database products into a single API source is still outstanding and should be prioritized to reduce technical debt.
+-   **Centralize Product Data**: The task to consolidate  into a database-backed API remains outstanding and is a source of technical debt.
 
 **key api endpoints**
--   : Logs a manual payment to a partner (In Progress).
--   : Tracks a click from a Google source (In Progress).
--   : Retrieves aggregated Google click data (In Progress).
--   : Deletes a pending/unpaid order.
--   : Creates or updates the partner broadcast banner.
--   : Fetches the active partner broadcast banner.
--   : Fetches detailed information for all unique visitors, including geolocation.
--   : Fetches aggregated visitor geolocation stats for the partner portal.
--   : Updated to include an IP geolocation lookup.
+-   : A new endpoint to diagnose the backend's status and database connectivity.
+-   : Logs a manual payment to a partner.
+-   : Tracks a click from a Google source.
+-   : Updated to support resetting a partner's password.
 
 **Critical Info for New Agent**
--   Your immediate priority is to complete the two in-progress features: **Partner Payment Logging** and the **Google Clicks Tracker**. The backend endpoints are partially created, but the frontend implementation and integration are required.
--   A critical new feature is the **auto-seeding mechanism**. Any changes to partners or product pricing made via the admin panel will automatically update . This file is used to restore data on new deployments. Do not modify this file manually.
--   The user has cleared all old orders. The application is now considered live with a clean slate.
--   The  integration for geolocation is new. It enriches visitor data on the fly. Existing visitor records in the DB may not have this data.
+-   **The absolute #1 priority is to guide the user through a final, successful deployment.** The code is believed to be fixed, but it needs to be pushed and verified on the live site.
+-   The user must **Redeploy Changes**. After they do, you must immediately check  to see if the backend is working. If it is, the user should be able to log in.
+-   **DO NOT** attempt to change the database connection logic or the frontend URL handling. The current implementation (dynamic DB discovery and relative frontend URLs) is the intended solution.
+-   The  file is now the source of truth for the application's initial state. It contains all migrated data from production. After a successful deployment, any future fork should begin by ensuring this file is up-to-date.
+-   The user is frustrated and low on credits. Be direct, concise, and focused solely on getting the deployment to work.
 
 **documents and test reports created in this job**
--   
+-    (Updated with a critical note about post-fork data migration)
 -   
 -   
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: Add most visited state to admin/partner dashboards and timestamps to IP details. **(RESOLVED)**
-2.  **User**: Add detailed visitor stats (today/week/month), an IP/geo lookup panel, and a way to delete pending orders. **(RESOLVED)**
-3.  **User**: Fix TikTok URL, remove Total/Pending Orders from dashboard, update launch banner text. **(RESOLVED)**
-4.  **User**: Preserve all partners and product sale/floor prices across deployments. **(RESOLVED by implementing auto-seeding)**
-5.  **User**: Add a broadcast banner for the partner portal (admin-managed) and clear all fake pending orders. **(RESOLVED)**
-6.  **User**: Asked how to connect  domain. **(RESOLVED with instructions)**
-7.  **User**: Asked to implement the tooltip enhancement for shipping info. **(RESOLVED)**
-8.  **User**: Remove all third-party testing mentions and add a processing time notice to carts. **(RESOLVED)**
-9.  **User**: Overhaul referral system, update social media links, add launch banner to shop page. **(RESOLVED)**
-10. **User**: Add a way to log partner payments and track Google clicks on the admin dashboard. **(IN PROGRESS)**
+1.  **User**: My live site is broken. Admin login doesn't work after I replaced the deployment. (RESOLVED - Root cause found).
+2.  **User**: The live site is still not working. Make it work like the preview. (IN PROGRESS - Fix implemented, pending deployment).
+3.  **User**: Explained that redeploying from a different fork () won't work as it has the same underlying DB issue. (RESOLVED - User understood).
+4.  **User**: The new deployment is hanging on health checks. (RESOLVED - Explained this is due to the DB issue the agent is fixing).
+5.  **User**: Still not working, can't reach support. Can you do anything? (IN PROGRESS - Agent is working on the fix).
+6.  **User**: Still not working after another redeploy. (IN PROGRESS).
+7.  **User**: Provided a screenshot showing the live site URL is different from the build's preview URL, questioning if that's the issue. (RESOLVED - This was a key clue).
+8.  **User**: Asked if they can redeploy an even older fork to go back. (RESOLVED - Advised against it as the old version was also broken).
+9.  **User**: Asked the agent to run the deployer agent's health check. (RESOLVED - Agent ran it and fixed blockers).
+10. **User**: Provided deployment logs showing errors. (RESOLVED - Agent analyzed logs and implemented final fixes).
 
 **Project Health Check:**
--   **Broken**: None. The application is stable.
+-   **Broken**: The live production deployment at  is non-functional.
 -   **Mocked**: None.
+-   **Healthy**: The local preview environment is fully functional and contains all the necessary code fixes and data.
 
 **3rd Party Integrations**
--   **WooCommerce**: Used for checkout and the refund REST API.
--   **SMTP (Hostinger)**: Used for automated emails.
--   **BeautifulSoup4**: Used for the price-match web scraping feature.
--   **ipapi.co**: New integration used for free, anonymous IP geolocation lookup.
+-   **WooCommerce**: Checkout and refund REST API.
+-   **SMTP (Hostinger)**: Automated emails.
+-   **BeautifulSoup4**: Price-match web scraping.
+-   **ipapi.co**: IP geolocation lookup (free, no key required).
 
 **Testing status**
--   **Testing agent used after significant changes**: YES. The agent was used successfully after each major batch of features.
+-   **Testing agent used after significant changes**: YES, multiple times. All features passed comprehensive testing in the preview environment.
 -   **Troubleshoot agent used after agent stuck in loop**: NO.
 -   **Test files created**: None.
--   **Known regressions**: None.
+-   **Known regressions**: None in the preview environment. The production environment is not in a testable state.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
--   **Partner**:  / 
+-   **Partner**:  /  (and all other migrated partners have had their passwords reset to )
 
 **What agent forgot to execute**
--   The agent has not completed the implementation for the two most recent user requests: the partner payment logging system and the Google Clicks tracker. Both have backend work started but require frontend completion and integration.</analysis>
+-   The task to centralize product data by removing  and creating a new API endpoint was not started due to the priority shifting to data persistence and critical deployment issues.</analysis>

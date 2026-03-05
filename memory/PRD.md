@@ -5,13 +5,13 @@
 The live site has the real data that may not be in the forked database. Steps:
 1. Login to live admin: `POST https://redpep.shop/api/admin/login`
 2. Pull all data: partners, promo codes, pricing, stock, subscribers, visitor IPs
-3. Import into the correct DB (check `DB_NAME` in backend/.env — currently `test_database`)
+3. Import into the correct DB (check `DB_NAME` in backend/.env — currently `redpepperlabs`)
 4. Include passwordHash for partners (admin API strips it — use direct DB query or set new passwords)
 5. Re-export seed_data.json via `export_seed_data(db)`
 
 **Partner default passwords** (set during migration, user should update):
 All partners have their username as the default password (e.g., karen/karen, prettipeppa/prettipeppa).
-Admin can reset any partner password from the admin Partners page (edit → "New password" field).
+Admin can reset any partner password from the admin Partners page (edit > "New password" field).
 
 ## Data Persistence
 The `seed_data.json` file in `/app/backend/` stores ALL 25 collections:
@@ -29,7 +29,12 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - **Frontend**: React (port 3000) with Tailwind CSS + Shadcn/UI
 - **Backend**: FastAPI (port 8001) with MongoDB (DB_NAME from .env)
 - **Domain**: redpep.shop
-- **Third-party**: WooCommerce (checkout/payments), SMTP (Hostinger), ip-api.com (geolocation)
+- **Third-party**: WooCommerce (checkout/payments), SMTP (Hostinger), ipapi.co (geolocation)
+
+## Routes
+- `/partner` AND `/partners` both resolve to the Partner Portal (login + dashboard)
+- `/admin` resolves to Admin login/dashboard
+- `/shop` resolves to the store
 
 ## Key Credentials
 - **Admin**: admin / Peptiderichgang
@@ -41,3 +46,6 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Batch Number Lookup Tool — customer-facing product authenticity verification
 ### P2
 - Blog/Research section (deferred indefinitely)
+
+## Completed (Latest)
+- 2026-03-05: Fixed partner login routing — added `/partner` (singular) route alias alongside `/partners` (plural). Root cause: partners were accessing `/partner` but only `/partners` was defined.

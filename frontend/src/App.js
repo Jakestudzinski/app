@@ -159,6 +159,7 @@ function App() {
 
         {/* Partner portal */}
         <Route path="/partners" element={<PartnerAuthProvider><PartnerPage /></PartnerAuthProvider>} />
+        <Route path="/partner" element={<PartnerAuthProvider><PartnerPage /></PartnerAuthProvider>} />
 
         {/* Public routes */}
         <Route element={<PublicWrapper />}>

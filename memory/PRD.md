@@ -1,61 +1,90 @@
-# Red Pepper Labs - PRD
+# Red Pepper Labs - Product Requirements Document
 
 ## Original Problem Statement
-Build a professional, trustworthy peptide research supply website named "Red Pepper Labs," modeled after helivexlabs.com.
+Build a professional and trustworthy peptide website named "Red Pepper Labs," modeled after helivexlabs.com. Full-featured e-commerce with admin panel, partner/affiliate program, loyalty system, and advanced analytics.
 
 ## Core Architecture
-- **Frontend**: React (CRA) + Tailwind + Shadcn/UI + Framer Motion
-- **Backend**: FastAPI + MongoDB (Motor async)
-- **Payments**: WooCommerce REST API (checkout + refunds)
-- **Email**: SMTP (Hostinger)
+- **Frontend**: React (port 3000) with Tailwind CSS + Shadcn/UI
+- **Backend**: FastAPI (port 8001) with MongoDB
 - **Domain**: redpep.shop
+- **Third-party**: WooCommerce (checkout/payments), SMTP (Hostinger), ipapi.co (geolocation)
 
 ## What's Been Implemented
 
 ### E-Commerce
-- Product catalog (individual/bulk), WooCommerce checkout, per-variant inventory
-- Promo codes (% & fixed $), loyalty points (lifetime-based tiers), order tracking
-- Partner commissions deferred to payment confirmation only
+- Full product catalog with pricing overrides (sale/floor prices)
+- Cart system with promo codes, loyalty points redemption
+- WooCommerce checkout integration with payment URL generation
+- Order tracking, status management, refunds
+- Out-of-stock handling with per-variant stock control
 
 ### Admin Panel (/admin)
-- Dashboard: KPIs, WooCommerce Payments Overview, Revenue Breakdown
-- **Partner Broadcast Banner**: Admin can set message, type (info/warning/success/promo), toggle on/off — displays on all partner portals
-- Orders, customers, products, pricing, inventory, partners, promo codes
-- Review moderation, referral tracking, loyalty settings, SEO dashboard
-- WooCommerce refund processing + email notifications
-- Price match, email blast, abandoned cart tracking
+- Dashboard with revenue breakdown, analytics, WooCommerce balance
+- Order management (view, update status, tracking, refunds, notes, deletion)
+- Customer analytics with CLV, tier distribution
+- Visitor tracking with geolocation (ip-api.com), daily/IP breakdown
+- **Google Clicks Tracker** - tracks and displays clicks from Google (utm_source=google)
+- Partner management with payment logging
+- Newsletter subscriber management, email blast
+- Promo code CRUD with sales tracking
+- Inventory management with projections
+- Product CRUD, pricing overrides
+- Review moderation (approve, pause, censor, delete)
+- Loyalty program settings and adjustment
+- Referral contest management
+- SEO tools (sitemap, robots.txt)
+- Partner broadcast banner management
+- IP ban system
 
 ### Partner Portal (/partners)
-- **Broadcast banner** from admin displayed at top (dismissable)
-- Individual referral URL, commission tracking (paid orders only)
-- $15 fixed promo discount, visible logout button
-- Social media tips (@pepelabs)
+- Partner login and dashboard
+- Commission tracking (daily, pay period, monthly)
+- Click and conversion tracking
+- **Payment logging** - admin can log manual payments (amount, method, note)
+- Payout history with method and note display
+- Buyer list
+- Payment method configuration (CashApp, PayPal, Zelle)
+- Support email
+- Broadcast banner display
+- Visitor geo stats
 
-### Customer-Facing
-- Age verification, Shop + LaunchBanner + fire sale text
-- Product details, reviews (verified purchase badges), OOS cart disabled
-- About page with Featured Compounds + sale prices
-- Referral: sign in → URL → 90-day contest ($200 reward points)
-- COA page: vendor COAs (no download), vendor notice
-- Shipping tooltip (Processing 1-2 days, Delivery 3-5 days, Total 4-7 days)
-- "Please allow up to 2 days for processing" on all cart views
+### Data Persistence System
+- **seed_export.py** auto-exports ALL critical data to seed_data.json:
+  - Partners, promo codes, product pricing, product stock
+  - Newsletter subscribers, customers (with reward points)
+  - Partner commissions, partner payouts
+  - Loyalty transactions, app settings
+  - Orders, reviews, custom products
+- Auto-imports on deployment if collections are empty
+- Triggered on every admin change (pricing, stock, promos, orders, loyalty, etc.)
 
-### Social Media
-- Twitter/X (@redpeplabs) + TikTok (@pepelabs) icons in header
-
-### Data Persistence
-- Startup seed script preserves partners, promo codes, loyalty config across redeployments
-- Partner: testinfluencer / test123 / code TESTFLU / $15 fixed discount / 20% commission
+### Customer Features
+- Account registration/login with JWT
+- Loyalty points system with multi-tier rewards
+- Order history and tracking
+- Review submission (verified purchase flagging)
+- Referral program
+- Price match guarantee
+- Newsletter subscription
 
 ## Key Credentials
 - **Admin**: admin / Peptiderichgang
-- **Partner**: testinfluencer / test123
+- **Partner**: testinfluencer / test
+
+## Prioritized Backlog
+
+### P1
+- Centralize Product Data - replace static productData.js with GET /api/products endpoint
+- Batch Number Lookup Tool - customer-facing product authenticity verification
+
+### P2
+- Blog/Research section (deferred indefinitely)
 
 ## Key API Endpoints
-- `GET/POST /api/admin/partner-banner` - Manage partner broadcast banner
-- `GET /api/partner-banner` - Public endpoint for partner banner
-- `GET /api/admin/woocommerce/balance` - Payments overview
-- `POST /api/admin/orders/{id}/refund` - Process refund + email
-
-## NOT Doing (per user)
-- Batch Number Lookup Tool, Centralize Product Data, Blog/research section
+- POST /api/admin/partners/{id}/log-payment - Log manual partner payment
+- POST /api/track-google-click - Track Google click
+- GET /api/admin/google-clicks - Get Google click stats
+- GET /api/admin/visitors - Visitor analytics
+- GET /api/admin/visitor-ips - IP details with geolocation
+- POST /api/track-visit - Track visitor (with geo lookup)
+- All CRUD endpoints for orders, products, promo codes, etc.

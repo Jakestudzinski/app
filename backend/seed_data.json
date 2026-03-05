@@ -12,7 +12,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:22:52.586717+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$874jUNT705BIjexpy874oOnKgQrNJ7h0WqLK/ekgWwn5Fg3dGE/NK"
     },
     {
       "partnerId": "f9642cbd-ef5",
@@ -26,7 +27,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:20:38.131475+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$xz0jvrNI0AuCXoHgppQ/9OCxJrT38TD1z8y8TIUhPgO7f.QmLPYMC"
     },
     {
       "partnerId": "0f4c7235-3e1",
@@ -40,7 +42,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:19:34.222389+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$L2qQyK3pMfnHq4TG3HpbAuVN74QJrgZRLN6VLnRKFbhtW0.eXQmEW"
     },
     {
       "partnerId": "4d6c0fe5-f54",
@@ -55,7 +58,8 @@
       "paymentHandle": "5306465069",
       "createdAt": "2026-03-04T04:17:50.615632+00:00",
       "updatedAt": "2026-03-04T14:54:06.939865+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$8V/Cic2Bb6VrksE59YvbN.5gwoRO9Ou73B1VxDCoUib.TDK061eCa"
     },
     {
       "partnerId": "2a5ddc07-f46",
@@ -69,7 +73,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:16:28.579040+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$o.8v9VWKt9Tj0twi6Z7WJO4cVTks8qZz9F6FF/qDKbTtDeXIduX9W"
     },
     {
       "partnerId": "2faf0806-c78",
@@ -84,7 +89,8 @@
       "updatedAt": "2026-03-04T15:09:25.199011+00:00",
       "compensationType": "reward_points",
       "rewardPointsPerPeriod": 20000,
-      "promoDiscount": 15.0
+      "promoDiscount": 15.0,
+      "passwordHash": "$2b$12$6XmBh.sV/Y229B0Bjul3neWZnPv/oL.neWtWsVruRHnOGYGWZuWQy"
     },
     {
       "partnerId": "abfe21b3-2f6",
@@ -96,7 +102,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-02-28T19:14:12.397556+00:00",
-      "promoDiscount": 0
+      "promoDiscount": 0,
+      "passwordHash": "$2b$12$GSMtpkNs94PJ52W136VeZeWR6IknwFmSiFogGPhkRCmLZncUeXMpG"
     },
     {
       "partnerId": "7b1adb95-dc4",
@@ -111,7 +118,8 @@
       "updatedAt": "2026-03-04T04:57:57.071707+00:00",
       "compensationType": "revenue_share",
       "rewardPointsPerPeriod": 0,
-      "promoDiscount": 15.0
+      "promoDiscount": 15.0,
+      "passwordHash": "$2b$12$atjOFhZCQlmtZ/jOOP15VO9X2Ln1V9XoWZsPfnWrMR1ElOtFG/JWW"
     },
     {
       "partnerId": "2230f771-f9b",
@@ -124,7 +132,8 @@
       "paymentHandle": "555-123-4567",
       "createdAt": "2026-02-28T18:13:26.566952+00:00",
       "updatedAt": "2026-02-28T18:16:36.466857+00:00",
-      "promoDiscount": 0
+      "promoDiscount": 0,
+      "passwordHash": "$2b$12$ayLhsLSGSnO8usGcIXden.rx2/cLjQSSFvypyB9uwQOiwXJAd8P/6"
     }
   ],
   "promo_codes": [
@@ -2862,8 +2871,8 @@
     {
       "ip": "70.126.21.249",
       "date": "2026-03-05",
-      "hits": 23,
-      "lastVisit": "2026-03-05T03:46:44.105619+00:00",
+      "hits": 25,
+      "lastVisit": "2026-03-05T11:42:35.716074+00:00",
       "geo": {
         "country": "United States",
         "region": "Florida",

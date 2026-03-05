@@ -99,6 +99,10 @@ async def health_check():
 
 @app.on_event("startup")
 async def startup_tasks():
+    # Resolve the correct MongoDB database (handles platform DB name mismatches)
+    from database import resolve_db
+    await resolve_db()
+
     try:
         issued = await check_and_issue_rewards(db)
         if issued:

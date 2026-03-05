@@ -5,86 +5,72 @@ Build a professional and trustworthy peptide website named "Red Pepper Labs," mo
 
 ## Core Architecture
 - **Frontend**: React (port 3000) with Tailwind CSS + Shadcn/UI
-- **Backend**: FastAPI (port 8001) with MongoDB
+- **Backend**: FastAPI (port 8001) with MongoDB (DB: test_database)
 - **Domain**: redpep.shop
-- **Third-party**: WooCommerce (checkout/payments), SMTP (Hostinger), ipapi.co (geolocation)
+- **Third-party**: WooCommerce (checkout/payments), SMTP (Hostinger), ip-api.com (geolocation)
 
 ## What's Been Implemented
 
 ### E-Commerce
-- Full product catalog with pricing overrides (sale/floor prices)
+- Full product catalog with 35 pricing overrides (32 on sale)
 - Cart system with promo codes, loyalty points redemption
-- WooCommerce checkout integration with payment URL generation
+- WooCommerce checkout integration
 - Order tracking, status management, refunds
-- Out-of-stock handling with per-variant stock control
+- Out-of-stock handling with per-variant stock control (31 stock records)
 
 ### Admin Panel (/admin)
-- Dashboard with revenue breakdown, analytics, WooCommerce balance
-- Order management (view, update status, tracking, refunds, notes, deletion)
-- Customer analytics with CLV, tier distribution
-- Visitor tracking with geolocation (ip-api.com), daily/IP breakdown
-- **Google Clicks Tracker** - tracks and displays clicks from Google (utm_source=google)
-- Partner management with payment logging
-- Newsletter subscriber management, email blast
-- Promo code CRUD with sales tracking
-- Inventory management with projections
+- Dashboard with revenue, analytics, WooCommerce balance
+- Order management (view, update, tracking, refunds, delete)
+- Customer analytics with CLV, tier distribution, **lifetime points column**
+- Visitor tracking with geolocation — **93 unique visitors, 611 total hits persisted**
+- **Google Clicks Tracker** — tracks utm_source=google, shows daily/monthly stats
+- Partner management with **payment logging** (amount, method, note, period)
+- 9 active partners (Karen, Prettipeppa, jinglebarbells, nicholeb, nikki, Thepinkproblem, Test, Gabbi, Test Influencer)
+- Newsletter subscriber management (13 subscribers), email blast
+- 16 promo codes with sales tracking
+- Inventory management
 - Product CRUD, pricing overrides
-- Review moderation (approve, pause, censor, delete)
-- Loyalty program settings and adjustment
-- Referral contest management
-- SEO tools (sitemap, robots.txt)
+- Review moderation
+- Loyalty program with **lifetime points** column in tables
+- Referral contest, SEO tools, IP ban system
 - Partner broadcast banner management
-- IP ban system
+- **Red visitor stat labels** (today, week, month, total)
 
 ### Partner Portal (/partners)
-- Partner login and dashboard
-- Commission tracking (daily, pay period, monthly)
+- Login, dashboard, commission tracking
 - Click and conversion tracking
-- **Payment logging** - admin can log manual payments (amount, method, note)
-- Payout history with method and note display
-- Buyer list
-- Payment method configuration (CashApp, PayPal, Zelle)
-- Support email
-- Broadcast banner display
-- Visitor geo stats
+- **Payment history** with method and note display
+- Buyer list, payment config, support
+- Broadcast banner display, visitor geo stats
 
-### Data Persistence System
-- **seed_export.py** auto-exports ALL critical data to seed_data.json:
-  - Partners, promo codes, product pricing, product stock
-  - Newsletter subscribers, customers (with reward points)
-  - Partner commissions, partner payouts
-  - Loyalty transactions, app settings
-  - Orders, reviews, custom products
-- Auto-imports on deployment if collections are empty
-- Triggered on every admin change (pricing, stock, promos, orders, loyalty, etc.)
+### Customer Portal
+- Account with loyalty tab showing **Lifetime Points Earned** box
+- Tier progress bar with lifetime points tracking
+- Order history, reviews, referrals
 
-### Customer Features
-- Account registration/login with JWT
-- Loyalty points system with multi-tier rewards
-- Order history and tracking
-- Review submission (verified purchase flagging)
-- Referral program
-- Price match guarantee
-- Newsletter subscription
+### Data Persistence System (seed_export.py)
+**ALL critical data auto-exports to seed_data.json on any admin change:**
+- Partners (9), Promo codes (16), Product pricing (35), Product stock (31)
+- Newsletter subscribers (13), Customers (33 with reward points)
+- Partner commissions, Partner payouts (9)
+- Loyalty transactions (28), App settings (5)
+- Orders, Reviews (21), Custom products
+- **Visitors (92)** — NEVER reset, permanent counter
+- **Visitor logs (106 daily records, 611 hits)** — NEVER reset
+- **Google clicks** — NEVER reset
+- **Partner clicks (5)** — NEVER reset
+
+Auto-imports on fresh deployment if collections are empty.
 
 ## Key Credentials
 - **Admin**: admin / Peptiderichgang
-- **Partner**: testinfluencer / test
+- **Partner (test)**: testinfluencer
 
 ## Prioritized Backlog
 
 ### P1
-- Centralize Product Data - replace static productData.js with GET /api/products endpoint
-- Batch Number Lookup Tool - customer-facing product authenticity verification
+- Centralize Product Data — replace static productData.js with GET /api/products
+- Batch Number Lookup Tool — customer-facing product authenticity verification
 
 ### P2
 - Blog/Research section (deferred indefinitely)
-
-## Key API Endpoints
-- POST /api/admin/partners/{id}/log-payment - Log manual partner payment
-- POST /api/track-google-click - Track Google click
-- GET /api/admin/google-clicks - Get Google click stats
-- GET /api/admin/visitors - Visitor analytics
-- GET /api/admin/visitor-ips - IP details with geolocation
-- POST /api/track-visit - Track visitor (with geo lookup)
-- All CRUD endpoints for orders, products, promo codes, etc.

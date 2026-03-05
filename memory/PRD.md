@@ -1,66 +1,58 @@
 # Red Pepper Labs - Product Requirements Document
 
+## CRITICAL: Post-Fork Data Migration
+**EVERY TIME this project is forked, the agent MUST pull live data from redpep.shop before doing anything else.** The live site has the real data (partners, pricing, stock, subscribers, visitors, etc.) that may not be in the forked database. Run this migration:
+```python
+# Login to live: POST https://redpep.shop/api/admin/login
+# Pull: GET /api/admin/partners, /api/admin/promo-codes, /api/pricing, /api/stock, 
+#        /api/admin/subscribers, /api/admin/visitor-ips, /api/admin/visitors
+# Import into DB (DB_NAME from backend/.env) and re-export seed_data.json
+```
+The seed_data.json in the backend directory is the persistence mechanism. It stores ALL critical data and restores it on fresh deployments. Visitor logs must NEVER be reset — they are a permanent counter.
+
 ## Original Problem Statement
 Build a professional and trustworthy peptide website named "Red Pepper Labs," modeled after helivexlabs.com. Full-featured e-commerce with admin panel, partner/affiliate program, loyalty system, and advanced analytics.
 
 ## Core Architecture
 - **Frontend**: React (port 3000) with Tailwind CSS + Shadcn/UI
-- **Backend**: FastAPI (port 8001) with MongoDB (DB: test_database)
+- **Backend**: FastAPI (port 8001) with MongoDB (DB: test_database from .env)
 - **Domain**: redpep.shop
 - **Third-party**: WooCommerce (checkout/payments), SMTP (Hostinger), ip-api.com (geolocation)
 
 ## What's Been Implemented
 
-### E-Commerce
-- Full product catalog with 35 pricing overrides (32 on sale)
-- Cart system with promo codes, loyalty points redemption
-- WooCommerce checkout integration
-- Order tracking, status management, refunds
-- Out-of-stock handling with per-variant stock control (31 stock records)
+### Admin Dashboard (/admin)
+- **Live Visitor Feed** panel showing IP addresses with geolocation and daily logs in a scrollable format
+- New visitor flash animation (red highlight that fades over 3 seconds)
+- Tabs: IP Addresses view and Daily Log view
+- Auto-refresh every 30 seconds
+- Red visitor stat labels (today, week, month, total) in top bar
+- **Google Clicks Tracker** — tracks utm_source=google, daily/monthly stats
+- Revenue breakdown, WooCommerce balance, partner broadcast banner
+- Top products, order trends, status breakdown
 
-### Admin Panel (/admin)
-- Dashboard with revenue, analytics, WooCommerce balance
-- Order management (view, update, tracking, refunds, delete)
-- Customer analytics with CLV, tier distribution, **lifetime points column**
-- Visitor tracking with geolocation — **93 unique visitors, 611 total hits persisted**
-- **Google Clicks Tracker** — tracks utm_source=google, shows daily/monthly stats
-- Partner management with **payment logging** (amount, method, note, period)
-- 9 active partners (Karen, Prettipeppa, jinglebarbells, nicholeb, nikki, Thepinkproblem, Test, Gabbi, Test Influencer)
-- Newsletter subscriber management (13 subscribers), email blast
-- 16 promo codes with sales tracking
-- Inventory management
-- Product CRUD, pricing overrides
-- Review moderation
-- Loyalty program with **lifetime points** column in tables
-- Referral contest, SEO tools, IP ban system
-- Partner broadcast banner management
-- **Red visitor stat labels** (today, week, month, total)
+### Data Persistence (seed_export.py)
+**17 collections auto-exported to seed_data.json:**
+- Partners (9), Promo codes (16), Product pricing (35), Product stock (31)
+- Newsletter subscribers (13), Customers (with reward points)
+- Partner commissions, Partner payouts
+- Loyalty transactions, App settings
+- Orders, Reviews, Custom products
+- **Visitors** — NEVER reset, permanent counter
+- **Visitor logs** (daily records) — NEVER reset
+- **Google clicks** — NEVER reset
+- **Partner clicks** — NEVER reset
 
 ### Partner Portal (/partners)
-- Login, dashboard, commission tracking
-- Click and conversion tracking
-- **Payment history** with method and note display
-- Buyer list, payment config, support
-- Broadcast banner display, visitor geo stats
+- Payment history with method and note display
+- Commission tracking, click tracking, buyer list
+- Broadcast banner, geo stats
 
-### Customer Portal
-- Account with loyalty tab showing **Lifetime Points Earned** box
-- Tier progress bar with lifetime points tracking
-- Order history, reviews, referrals
-
-### Data Persistence System (seed_export.py)
-**ALL critical data auto-exports to seed_data.json on any admin change:**
-- Partners (9), Promo codes (16), Product pricing (35), Product stock (31)
-- Newsletter subscribers (13), Customers (33 with reward points)
-- Partner commissions, Partner payouts (9)
-- Loyalty transactions (28), App settings (5)
-- Orders, Reviews (21), Custom products
-- **Visitors (92)** — NEVER reset, permanent counter
-- **Visitor logs (106 daily records, 611 hits)** — NEVER reset
-- **Google clicks** — NEVER reset
-- **Partner clicks (5)** — NEVER reset
-
-Auto-imports on fresh deployment if collections are empty.
+### Customer Features
+- Account with **Lifetime Points Earned** display
+- Loyalty tier system, order history, reviews
+- Admin Loyalty page shows **Lifetime** column
+- Admin Customer Analytics shows **Lifetime Pts** column
 
 ## Key Credentials
 - **Admin**: admin / Peptiderichgang

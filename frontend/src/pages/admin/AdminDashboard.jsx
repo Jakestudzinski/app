@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search, Globe, MapPin, Activity } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 
@@ -14,8 +14,27 @@ export default function AdminDashboard() {
   const [bannerSaving, setBannerSaving] = useState(false);
   const [bannerSaved, setBannerSaved] = useState(false);
   const [googleClicks, setGoogleClicks] = useState(null);
+  const [visitorFeed, setVisitorFeed] = useState([]);
+  const [feedTab, setFeedTab] = useState('ips');
+  const [newVisitorIps, setNewVisitorIps] = useState(new Set());
+  const prevVisitorIpsRef = useRef(new Set());
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
+
+  const fetchVisitorFeed = useCallback(() => {
+    fetch(`${API}/api/admin/visitor-ips`, { headers }).then(r => r.json()).then(d => {
+      const visitors = d.visitors || [];
+      const currentIps = new Set(visitors.map(v => v.ip));
+      const prevIps = prevVisitorIpsRef.current;
+      if (prevIps.size > 0) {
+        const fresh = new Set();
+        currentIps.forEach(ip => { if (!prevIps.has(ip)) fresh.add(ip); });
+        if (fresh.size > 0) setNewVisitorIps(prev => new Set([...prev, ...fresh]));
+      }
+      prevVisitorIpsRef.current = currentIps;
+      setVisitorFeed(visitors);
+    }).catch(() => {});
+  }, [API, token]);
 
   useEffect(() => {
     Promise.all([
@@ -31,7 +50,10 @@ export default function AdminDashboard() {
       if (b) setBanner({ enabled: b.enabled || false, message: b.message || '', type: b.type || 'info' });
       setGoogleClicks(gc);
     });
-  }, [token]);
+    fetchVisitorFeed();
+    const interval = setInterval(fetchVisitorFeed, 30000);
+    return () => clearInterval(interval);
+  }, [token, fetchVisitorFeed]);
 
   const saveBanner = async () => {
     setBannerSaving(true);
@@ -45,11 +67,14 @@ export default function AdminDashboard() {
     setTimeout(() => setBannerSaved(false), 2000);
   };
 
-  const statCards = stats ? [
+  const topStatCards = stats ? [
     { label: 'Shipped', value: stats.shippedOrders, icon: Truck, color: '#34C759', link: '/admin/orders?status=shipped' },
     { label: 'Completed', value: stats.completedOrders, icon: CheckCircle, color: '#007AFF', link: '/admin/orders?status=completed' },
     { label: 'All-time Revenue', value: `$${stats.totalRevenue.toFixed(2)}`, icon: DollarSign, color: '#FF3B30' },
     { label: 'Subscribers', value: stats.totalSubscribers, icon: Users, color: '#AF52DE', link: '/admin/subscribers' },
+  ] : [];
+
+  const smallStatCards = stats ? [
     { label: 'New Messages', value: stats.newMessages, icon: MessageSquare, color: '#FF9500', link: '/admin/messages' },
     { label: 'Abandoned Carts', value: stats.abandonedCarts, icon: ShoppingCart, color: '#FF9500', link: '/admin/abandoned-carts' },
   ] : [];
@@ -126,9 +151,9 @@ export default function AdminDashboard() {
         <p className="text-[#A1A1AA]">Loading...</p>
       ) : (
         <>
-          {/* Stats grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-            {statCards.map(c => {
+          {/* Top stats row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+            {topStatCards.map(c => {
               const Inner = (
                 <div className="bg-[#0A0A0A] border border-white/10 hover:border-white/20 p-5 transition-colors">
                   <div className="flex items-center justify-between mb-3">
@@ -140,6 +165,111 @@ export default function AdminDashboard() {
               );
               return c.link ? <Link key={c.label} to={c.link}>{Inner}</Link> : <div key={c.label}>{Inner}</div>;
             })}
+          </div>
+
+          {/* Second row: small cards + Visitor Feed */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+            {/* Left: Messages + Carts stacked */}
+            <div className="space-y-4">
+              {smallStatCards.map(c => {
+                const Inner = (
+                  <div className="bg-[#0A0A0A] border border-white/10 hover:border-white/20 p-5 transition-colors">
+                    <div className="flex items-center justify-between mb-3">
+                      <c.icon className="w-5 h-5" style={{ color: c.color }} />
+                    </div>
+                    <p className="text-2xl font-bold text-white">{c.value}</p>
+                    <p className="text-xs text-[#A1A1AA] mt-1">{c.label}</p>
+                  </div>
+                );
+                return c.link ? <Link key={c.label} to={c.link}>{Inner}</Link> : <div key={c.label}>{Inner}</div>;
+              })}
+            </div>
+
+            {/* Right: Live Visitor Feed (spans 2 cols) */}
+            <div className="lg:col-span-2 bg-[#0A0A0A] border border-white/10 p-4 flex flex-col" data-testid="visitor-feed-panel">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-[#FF3B30]" />
+                  <h3 className="text-sm font-bold text-white uppercase">Live Visitor Feed</h3>
+                  <span className="w-2 h-2 rounded-full bg-[#FF3B30] animate-pulse" />
+                </div>
+                <div className="flex bg-[#1C1C1E] border border-white/10">
+                  <button
+                    onClick={() => setFeedTab('ips')}
+                    className={`px-3 py-1 text-[10px] font-bold uppercase transition-colors ${feedTab === 'ips' ? 'bg-[#FF3B30] text-white' : 'text-[#52525B] hover:text-white'}`}
+                    data-testid="feed-tab-ips"
+                  >
+                    <Globe className="w-3 h-3 inline mr-1" />IP Addresses
+                  </button>
+                  <button
+                    onClick={() => setFeedTab('daily')}
+                    className={`px-3 py-1 text-[10px] font-bold uppercase transition-colors ${feedTab === 'daily' ? 'bg-[#FF3B30] text-white' : 'text-[#52525B] hover:text-white'}`}
+                    data-testid="feed-tab-daily"
+                  >
+                    <Calendar className="w-3 h-3 inline mr-1" />Daily Log
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto max-h-[220px] space-y-1 custom-scrollbar" data-testid="visitor-feed-list">
+                {feedTab === 'ips' ? (
+                  visitorFeed.length > 0 ? visitorFeed.map((v, i) => {
+                    const isNew = newVisitorIps.has(v.ip);
+                    return (
+                      <div
+                        key={v.ip}
+                        className={`flex items-center justify-between px-3 py-2 text-xs transition-all duration-1000 ${isNew ? 'visitor-new-flash' : 'bg-[#111]'}`}
+                        data-testid={`visitor-row-${i}`}
+                        onAnimationEnd={() => {
+                          setNewVisitorIps(prev => { const n = new Set(prev); n.delete(v.ip); return n; });
+                        }}
+                      >
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <span className="text-[#A1A1AA] font-mono text-[11px] shrink-0">{v.ip}</span>
+                          {v.geo?.region && (
+                            <span className="flex items-center gap-1 text-[#52525B] truncate">
+                              <MapPin className="w-3 h-3 text-[#FF3B30] shrink-0" />
+                              <span className="truncate">{v.geo.city}{v.geo.city && v.geo.region ? ', ' : ''}{v.geo.region}</span>
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0 ml-2">
+                          <span className="text-[#52525B]">{v.totalHits} hit{v.totalHits !== 1 ? 's' : ''}</span>
+                          <span className="text-[#52525B]">{v.lastSeen}</span>
+                        </div>
+                      </div>
+                    );
+                  }) : (
+                    <p className="text-xs text-[#52525B] text-center py-6">No visitor data yet</p>
+                  )
+                ) : (
+                  visitorFeed.length > 0 ? (() => {
+                    const dailyMap = {};
+                    visitorFeed.forEach(v => {
+                      const date = v.lastSeen || 'Unknown';
+                      if (!dailyMap[date]) dailyMap[date] = { count: 0, hits: 0 };
+                      dailyMap[date].count++;
+                      dailyMap[date].hits += v.totalHits || 1;
+                    });
+                    return Object.entries(dailyMap).sort((a, b) => b[0].localeCompare(a[0])).map(([date, d]) => (
+                      <div key={date} className="flex items-center justify-between px-3 py-2 text-xs bg-[#111]">
+                        <span className="text-[#A1A1AA] font-mono">{date}</span>
+                        <div className="flex items-center gap-4">
+                          <span className="text-white font-bold">{d.count} unique</span>
+                          <span className="text-[#FF3B30] font-bold">{d.hits} hits</span>
+                        </div>
+                      </div>
+                    ));
+                  })() : (
+                    <p className="text-xs text-[#52525B] text-center py-6">No daily data yet</p>
+                  )
+                )}
+              </div>
+              <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5">
+                <span className="text-[10px] text-[#52525B]">Total: {visitorFeed.length} unique IPs</span>
+                <span className="text-[10px] text-[#52525B]">Auto-refresh: 30s</span>
+              </div>
+            </div>
           </div>
 
           {/* Revenue breakdown */}

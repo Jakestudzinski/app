@@ -84,6 +84,7 @@ const PartnerDashboardContent = () => {
   const [urlCopied, setUrlCopied] = useState(false);
   const [broadcastBanner, setBroadcastBanner] = useState(null);
   const [geoStats, setGeoStats] = useState(null);
+  const [recentVisitors, setRecentVisitors] = useState([]);
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
@@ -105,6 +106,7 @@ const PartnerDashboardContent = () => {
       if (b && b.enabled) setBroadcastBanner(b);
     }).catch(() => {});
     fetch(`${API}/api/visitor-geo-stats`).then(r => r.json()).then(setGeoStats).catch(() => {});
+    fetch(`${API}/api/recent-visitors`).then(r => r.json()).then(d => setRecentVisitors(d.visitors || [])).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -250,41 +252,45 @@ const PartnerDashboardContent = () => {
           <p className="text-[10px] text-[#A1A1AA] mt-2">Share this link with your audience. When they use it, your promo code is auto-applied at checkout.</p>
         </div>
 
-        {/* Visitor Geo Stats — Most visited states */}
-        {geoStats && (geoStats.today?.length > 0 || geoStats.week?.length > 0 || geoStats.month?.length > 0) && (
+        {/* Visitor Geo Stats — Today's top states (no numbers) */}
+        {geoStats && geoStats.today?.length > 0 && (
           <div className="mb-6 bg-[#111] border border-white/5 p-4" data-testid="partner-geo-stats">
             <div className="flex items-center gap-2 mb-3">
               <MapPin className="w-4 h-4 text-[#34C759]" />
-              <span className="text-xs font-bold text-white uppercase tracking-wider">Top Visitor States</span>
+              <span className="text-xs font-bold text-white uppercase tracking-wider">Today's Top Visitor States</span>
             </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <p className="text-[10px] text-[#52525B] uppercase mb-1.5">Today</p>
-                {geoStats.today?.length > 0 ? geoStats.today.map((s, i) => (
-                  <div key={i} className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-[#A1A1AA]">{s.state}</span>
-                    <span className="text-[10px] text-white font-semibold">{s.visits}</span>
+            <div className="flex flex-wrap gap-2">
+              {geoStats.today.map((s, i) => (
+                <span key={i} className="text-xs text-[#A1A1AA] bg-[#1C1C1E] border border-white/5 px-3 py-1.5">{s.state}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Simplified Live Visitor Feed — location, hits, time (no IPs) */}
+        {recentVisitors.length > 0 && (
+          <div className="mb-6 bg-[#111] border border-white/5 p-4" data-testid="partner-visitor-feed">
+            <div className="flex items-center gap-2 mb-3">
+              <Eye className="w-4 h-4 text-[#007AFF]" />
+              <span className="text-xs font-bold text-white uppercase tracking-wider">Recent Visitors</span>
+            </div>
+            <div className="space-y-1 max-h-[240px] overflow-y-auto">
+              {recentVisitors.map((v, i) => (
+                <div key={i} className="flex items-center justify-between px-3 py-2 bg-[#0A0A0A] border border-white/5">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-3 h-3 text-[#52525B]" />
+                    <span className="text-xs text-[#A1A1AA]">
+                      {[v.city, v.region].filter(Boolean).join(', ') || 'Unknown'}
+                    </span>
                   </div>
-                )) : <p className="text-[10px] text-[#52525B] italic">No data</p>}
-              </div>
-              <div>
-                <p className="text-[10px] text-[#52525B] uppercase mb-1.5">This Week</p>
-                {geoStats.week?.length > 0 ? geoStats.week.map((s, i) => (
-                  <div key={i} className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-[#A1A1AA]">{s.state}</span>
-                    <span className="text-[10px] text-white font-semibold">{s.visits}</span>
+                  <div className="flex items-center gap-4">
+                    <span className="text-[10px] text-[#52525B]">{v.totalHits} hit{v.totalHits !== 1 ? 's' : ''}</span>
+                    <span className="text-[10px] text-[#52525B]">
+                      {v.lastVisit ? new Date(v.lastVisit).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : '—'}
+                    </span>
                   </div>
-                )) : <p className="text-[10px] text-[#52525B] italic">No data</p>}
-              </div>
-              <div>
-                <p className="text-[10px] text-[#52525B] uppercase mb-1.5">This Month</p>
-                {geoStats.month?.length > 0 ? geoStats.month.map((s, i) => (
-                  <div key={i} className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-[#A1A1AA]">{s.state}</span>
-                    <span className="text-[10px] text-white font-semibold">{s.visits}</span>
-                  </div>
-                )) : <p className="text-[10px] text-[#52525B] italic">No data</p>}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

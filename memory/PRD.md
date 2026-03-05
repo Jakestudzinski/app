@@ -48,8 +48,9 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
-- 2026-03-05: Inventory sync — custom products added via Products page now auto-appear on Inventory page with all controls (stock, pricing, edit). Deleted products are removed from both.
-- 2026-03-05: Promo code deletion fix — DELETE now actually removes the document instead of soft-deleting (setting isActive: false)
+- 2026-03-05: Partner portal visitor stats — simplified geo stats to today-only with no numbers, added Recent Visitors feed showing location/hits/time (no IPs)
+- 2026-03-05: Inventory sync — custom products added via Products page now auto-appear on Inventory page with all controls
+- 2026-03-05: Promo code deletion fix — DELETE now actually removes the document instead of soft-deleting
 - 2026-03-05: Product persistence fix — admin product create/update/delete now call `export_seed_data()` so custom products are saved to `seed_data.json` and survive forks/redeployments
 - 2026-03-05: Default product image — new products without a custom image now use the blank vial photo with dynamically overlaid product name + dosage text matching existing label style (black bold Arial, centered below logo)
 - 2026-03-05: Fixed visitor feed sorting — now sorts by `lastVisit` timestamp (not date string), most recent first. Added time display to live visitor feed.

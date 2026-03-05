@@ -6,6 +6,7 @@ from helpers import FREE_SHIPPING_THRESHOLD, get_loyalty_settings, award_loyalty
 from email_service import send_order_confirmation, send_abandoned_cart_email
 from woocommerce_service import create_wc_order
 from referral_service import create_referral, track_referral_purchase, process_wc_webhook, send_referral_email
+from seed_export import export_seed_data
 from datetime import datetime, timezone
 import uuid
 import asyncio
@@ -185,6 +186,8 @@ async def create_order(request: dict):
         if customer_email:
             points_earned = await award_loyalty_points(customer_email, order_id, total)
 
+        await export_seed_data(db)
+
         return {
             "success": True,
             "orderId": order_id,
@@ -341,6 +344,8 @@ async def wc_webhook(request: Request):
             # Send order confirmation email
             loop = asyncio.get_event_loop()
             loop.run_in_executor(None, send_order_confirmation, order)
+
+            await export_seed_data(db)
 
     return {"success": True}
 

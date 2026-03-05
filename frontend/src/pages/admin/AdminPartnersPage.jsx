@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { Users, Plus, Trash2, Edit2, DollarSign, Check, X, Eye, CreditCard, ChevronDown, ChevronUp, MousePointerClick, TrendingUp } from 'lucide-react';
+import { Users, Plus, Trash2, Edit2, DollarSign, Check, X, Eye, CreditCard, ChevronDown, ChevronUp, MousePointerClick, TrendingUp, Banknote } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -17,6 +17,8 @@ export default function AdminPartnersPage() {
   const [editId, setEditId] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [msg, setMsg] = useState('');
+  const [logPaymentId, setLogPaymentId] = useState(null);
+  const [logForm, setLogForm] = useState({ amount: '', method: '', note: '', periodLabel: '' });
 
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
@@ -82,6 +84,30 @@ export default function AdminPartnersPage() {
       }),
     });
     loadDetail(partnerId);
+  };
+
+  const logPayment = async (partnerId) => {
+    const amount = parseFloat(logForm.amount);
+    if (!amount || amount <= 0) { setMsg('Enter a valid amount'); return; }
+    const res = await fetch(`${API}/api/admin/partners/${partnerId}/log-payment`, {
+      method: 'POST', headers,
+      body: JSON.stringify({
+        amount,
+        method: logForm.method,
+        note: logForm.note,
+        periodLabel: logForm.periodLabel || 'Manual Payment',
+      }),
+    });
+    if (res.ok) {
+      setLogPaymentId(null);
+      setLogForm({ amount: '', method: '', note: '', periodLabel: '' });
+      loadDetail(partnerId);
+      setMsg('Payment logged!');
+      setTimeout(() => setMsg(''), 2000);
+    } else {
+      const err = await res.json();
+      setMsg(err.detail || 'Error logging payment');
+    }
   };
 
   return (
@@ -253,14 +279,62 @@ export default function AdminPartnersPage() {
                     <p className="text-[10px] text-[#FFD700] uppercase font-bold">Current Period: {detail.currentPeriod.label}</p>
                     <p className="text-lg font-black text-white">${detail.currentPeriod.commission.toFixed(2)}</p>
                   </div>
-                  {detail.currentPeriod.commission > 0 && (
-                    <Button size="sm" onClick={() => markPaid(p.partnerId)}
-                      className="bg-[#34C759] hover:bg-[#2da84c] text-white rounded-none h-7 text-[10px] font-bold"
-                      data-testid={`mark-paid-${p.partnerId}`}>
-                      <CreditCard className="w-3 h-3 mr-1" /> Mark as Paid
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" onClick={() => { setLogPaymentId(p.partnerId); setLogForm({ amount: '', method: '', note: '', periodLabel: '' }); }}
+                      className="bg-[#FF9500] hover:bg-[#E08600] text-white rounded-none h-7 text-[10px] font-bold"
+                      data-testid={`log-payment-${p.partnerId}`}>
+                      <Banknote className="w-3 h-3 mr-1" /> Log Payment
                     </Button>
-                  )}
+                    {detail.currentPeriod.commission > 0 && (
+                      <Button size="sm" onClick={() => markPaid(p.partnerId)}
+                        className="bg-[#34C759] hover:bg-[#2da84c] text-white rounded-none h-7 text-[10px] font-bold"
+                        data-testid={`mark-paid-${p.partnerId}`}>
+                        <CreditCard className="w-3 h-3 mr-1" /> Mark as Paid
+                      </Button>
+                    )}
+                  </div>
                 </div>
+
+                {/* Log Payment Modal */}
+                {logPaymentId === p.partnerId && (
+                  <div className="bg-[#1C1C1E] border border-[#FF9500]/30 p-4 space-y-3" data-testid="log-payment-modal">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-bold text-[#FF9500] uppercase">Log Manual Payment</h4>
+                      <button onClick={() => setLogPaymentId(null)} className="text-[#52525B] hover:text-white"><X className="w-4 h-4" /></button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input type="number" step="0.01" value={logForm.amount}
+                        onChange={e => setLogForm(f => ({...f, amount: e.target.value}))}
+                        placeholder="Amount ($)" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8"
+                        data-testid="log-payment-amount" />
+                      <select value={logForm.method}
+                        onChange={e => setLogForm(f => ({...f, method: e.target.value}))}
+                        className="bg-[#0A0A0A] border border-white/10 text-white text-xs h-8 px-2"
+                        data-testid="log-payment-method">
+                        <option value="">Select method</option>
+                        <option value="cashapp">CashApp</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="zelle">Zelle</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="cash">Cash</option>
+                        <option value="other">Other</option>
+                      </select>
+                      <Input value={logForm.periodLabel}
+                        onChange={e => setLogForm(f => ({...f, periodLabel: e.target.value}))}
+                        placeholder="Period label (optional)" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8"
+                        data-testid="log-payment-period" />
+                      <Input value={logForm.note}
+                        onChange={e => setLogForm(f => ({...f, note: e.target.value}))}
+                        placeholder="Note (optional)" className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-8"
+                        data-testid="log-payment-note" />
+                    </div>
+                    <Button size="sm" onClick={() => logPayment(p.partnerId)}
+                      className="bg-[#FF9500] hover:bg-[#E08600] text-white rounded-none h-8 text-xs px-4 font-bold"
+                      data-testid="log-payment-submit">
+                      <Check className="w-3 h-3 mr-1" /> Log Payment
+                    </Button>
+                  </div>
+                )}
 
                 {/* Recent Commissions */}
                 {detail.commissions?.length > 0 && (
@@ -285,11 +359,13 @@ export default function AdminPartnersPage() {
                   <div>
                     <p className="text-[10px] text-[#52525B] uppercase mb-2">Payout History</p>
                     {detail.payouts.map((po, i) => (
-                      <div key={i} className="flex items-center justify-between bg-[#1C1C1E] p-2 text-[10px]">
+                      <div key={i} className="flex items-center justify-between bg-[#1C1C1E] p-2 text-[10px] mb-1">
                         <span className="text-[#A1A1AA]">{po.periodLabel}</span>
+                        {po.method && <span className="text-[#AF52DE] uppercase text-[9px]">{po.method}</span>}
                         <span className="text-[#34C759] font-bold">${po.amount?.toFixed(2)}</span>
                         <span className="text-[#34C759] bg-[#34C759]/10 px-2 py-0.5">PAID</span>
                         <span className="text-[#52525B]">{po.createdAt?.slice(0, 10)}</span>
+                        {po.note && <span className="text-[#A1A1AA] italic truncate max-w-[120px]" title={po.note}>{po.note}</span>}
                       </div>
                     ))}
                   </div>

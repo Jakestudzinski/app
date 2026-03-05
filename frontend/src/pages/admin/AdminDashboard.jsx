@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 
@@ -13,6 +13,7 @@ export default function AdminDashboard() {
   const [banner, setBanner] = useState({ enabled: false, message: '', type: 'info' });
   const [bannerSaving, setBannerSaving] = useState(false);
   const [bannerSaved, setBannerSaved] = useState(false);
+  const [googleClicks, setGoogleClicks] = useState(null);
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -22,11 +23,13 @@ export default function AdminDashboard() {
       fetch(`${API}/api/admin/analytics`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/woocommerce/balance`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/partner-banner`, { headers }).then(r => r.json()),
-    ]).then(([s, a, w, b]) => {
+      fetch(`${API}/api/admin/google-clicks`, { headers }).then(r => r.json()),
+    ]).then(([s, a, w, b, gc]) => {
       setStats(s);
       setAnalytics(a);
       setWcBalance(w);
       if (b) setBanner({ enabled: b.enabled || false, message: b.message || '', type: b.type || 'info' });
+      setGoogleClicks(gc);
     });
   }, [token]);
 
@@ -219,6 +222,43 @@ export default function AdminDashboard() {
               </div>
             )}
           </div>
+
+          {/* Google Clicks Tracker */}
+          {googleClicks && (
+            <div className="mb-8 bg-[#0A0A0A] border border-white/10 p-5" data-testid="google-clicks-widget">
+              <div className="flex items-center gap-2 mb-4">
+                <Search className="w-4 h-4 text-[#4285F4]" />
+                <h3 className="text-sm font-bold text-white uppercase">Google Clicks</h3>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                <div className="bg-[#1C1C1E] p-4">
+                  <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-1">Today</p>
+                  <p className="text-2xl font-black text-[#4285F4]">{googleClicks.today || 0}</p>
+                </div>
+                <div className="bg-[#1C1C1E] p-4">
+                  <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-1">This Month</p>
+                  <p className="text-2xl font-black text-[#34A853]">{googleClicks.month || 0}</p>
+                </div>
+                <div className="bg-[#1C1C1E] p-4">
+                  <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-1">Days Tracked</p>
+                  <p className="text-2xl font-black text-[#FBBC05]">{googleClicks.daily?.length || 0}</p>
+                </div>
+              </div>
+              {googleClicks.daily?.length > 0 && (
+                <div>
+                  <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Daily Breakdown</p>
+                  <div className="space-y-1 max-h-40 overflow-y-auto">
+                    {googleClicks.daily.map(d => (
+                      <div key={d.date} className="flex items-center justify-between bg-[#1C1C1E] px-3 py-2 text-xs">
+                        <span className="text-[#A1A1AA]">{d.date}</span>
+                        <span className="text-[#4285F4] font-bold">{d.clicks} click{d.clicks !== 1 ? 's' : ''}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Analytics section */}
           {analytics && (

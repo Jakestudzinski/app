@@ -5,6 +5,7 @@ from auth import verify_token
 from models import NewsletterSubscribeRequest, NewsletterResponse, ContactFormRequest
 from helpers import get_loyalty_settings, get_current_contest_cycle, DEFAULT_TIERS
 from email_service import send_contact_email
+from seed_export import export_seed_data
 from datetime import datetime, timezone, timedelta
 import re
 import uuid
@@ -209,6 +210,7 @@ async def subscribe_newsletter(request: NewsletterSubscribeRequest, req: Request
         )
         bonus_msg = " Plus, 300 reward points have been added to your account!"
 
+    await export_seed_data(db)
     return NewsletterResponse(success=True, message=f"Welcome! You'll receive exclusive deals and promotions.{bonus_msg}")
 
 
@@ -410,3 +412,20 @@ async def public_visitor_geo_stats():
         "week": fmt(week_states),
         "month": fmt(month_states),
     }
+
+
+@router.post("/track-google-click")
+async def track_google_click(req: Request):
+    """Track clicks from Google (utm_source=google or referrer contains google)."""
+    now = datetime.now(timezone.utc)
+    date_str = now.strftime("%Y-%m-%d")
+    ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown")
+    if ip and "," in ip:
+        ip = ip.split(",")[0].strip()
+
+    await db.google_clicks.update_one(
+        {"date": date_str, "ip": ip},
+        {"$set": {"date": date_str, "ip": ip, "lastClick": now.isoformat()}, "$inc": {"count": 1}},
+        upsert=True,
+    )
+    return {"ok": True}

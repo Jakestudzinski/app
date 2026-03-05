@@ -267,6 +267,7 @@ async def admin_toggle_stock(product_id: str, body: dict, username: str = Depend
         {"$set": update_fields},
         upsert=True,
     )
+    await export_seed_data(db)
     return {"success": True, "productId": product_id, "inStock": in_stock, "lowStock": low_stock}
 
 
@@ -410,6 +411,38 @@ async def admin_get_orders(
     return {"count": len(orders), "orders": orders}
 
 
+
+@router.get("/admin/google-clicks")
+async def admin_google_clicks(username: str = Depends(verify_token)):
+    """Get Google click stats for today and this month."""
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    month_start = now.strftime("%Y-%m-01")
+
+    today_clicks = await db.google_clicks.count_documents({"date": today})
+    month_pipeline = [
+        {"$match": {"date": {"$gte": month_start}}},
+        {"$group": {"_id": None, "total": {"$sum": "$count"}}},
+    ]
+    month_result = await db.google_clicks.aggregate(month_pipeline).to_list(1)
+    month_clicks = month_result[0]["total"] if month_result else 0
+
+    # Also count unique daily entries this month
+    daily_pipeline = [
+        {"$match": {"date": {"$gte": month_start}}},
+        {"$group": {"_id": "$date", "clicks": {"$sum": "$count"}}},
+        {"$sort": {"_id": -1}},
+        {"$limit": 30},
+    ]
+    daily = await db.google_clicks.aggregate(daily_pipeline).to_list(30)
+
+    return {
+        "today": today_clicks,
+        "month": month_clicks,
+        "daily": [{"date": d["_id"], "clicks": d["clicks"]} for d in daily],
+    }
+
+
 @router.get("/admin/orders/{order_id}")
 async def admin_get_order(order_id: str, username: str = Depends(verify_token)):
     order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
@@ -459,6 +492,7 @@ async def admin_update_order_status(order_id: str, body: OrderStatusUpdate, user
                 }}
             )
 
+    await export_seed_data(db)
     return {"success": True}
 
 
@@ -930,6 +964,7 @@ async def admin_create_promo_code(body: PromoCodeRequest, username: str = Depend
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }
     await db.promo_codes.insert_one(doc)
+    await export_seed_data(db)
     return {"success": True, "id": doc["id"]}
 
 
@@ -938,6 +973,7 @@ async def admin_delete_promo_code(code_id: str, username: str = Depends(verify_t
     result = await db.promo_codes.update_one({"id": code_id}, {"$set": {"isActive": False}})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Promo code not found")
+    await export_seed_data(db)
     return {"success": True}
 
 
@@ -962,6 +998,7 @@ async def admin_update_promo_code(code_id: str, body: dict, username: str = Depe
     result = await db.promo_codes.update_one({"id": code_id}, {"$set": update})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Promo code not found")
+    await export_seed_data(db)
     return {"success": True}
 
 
@@ -1202,6 +1239,7 @@ async def admin_adjust_loyalty(body: LoyaltyAdjustRequest, username: str = Depen
     note = body.note or "Adjusted by admin"
     _send_loyalty_adjustment_email(body.email.lower(), abs_points, action, new_balance, note)
 
+    await export_seed_data(db)
     return {"success": True, "newBalance": new_balance}
 
 

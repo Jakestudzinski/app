@@ -336,6 +336,33 @@ async def admin_mark_partner_paid(partner_id: str, body: dict, username: str = D
         "paidBy": username,
         "createdAt": datetime.now(timezone.utc).isoformat(),
     })
+    await export_seed_data(db)
+    return {"success": True}
+
+
+@router.post("/admin/partners/{partner_id}/log-payment")
+async def admin_log_partner_payment(partner_id: str, body: dict, username: str = Depends(verify_token)):
+    """Log a custom payment to a partner with amount, method, and note."""
+    p = await db.partners.find_one({"partnerId": partner_id}, {"_id": 0})
+    if not p:
+        raise HTTPException(status_code=404, detail="Partner not found")
+
+    amount = round(float(body.get("amount", 0)), 2)
+    if amount <= 0:
+        raise HTTPException(status_code=400, detail="Amount must be greater than 0")
+
+    payout = {
+        "partnerId": partner_id,
+        "periodLabel": body.get("periodLabel", "Manual Payment"),
+        "amount": amount,
+        "method": body.get("method", ""),
+        "note": body.get("note", ""),
+        "status": "paid",
+        "paidBy": username,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.partner_payouts.insert_one(payout)
+    await export_seed_data(db)
     return {"success": True}
 
 

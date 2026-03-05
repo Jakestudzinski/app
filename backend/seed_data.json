@@ -16,7 +16,102 @@
       "rewardPointsPerPeriod": 0
     }
   ],
-  "partner_promos": [
+  "promo_codes": [
+    {
+      "id": "a070331c-bb32-48c6-a4be-4731c4f27ef3",
+      "code": "LAUNCH20",
+      "discountType": "percentage",
+      "discountValue": 20.0,
+      "minOrder": 50.0,
+      "maxUses": 0,
+      "usedCount": 1,
+      "isActive": true,
+      "expiresAt": null,
+      "createdBy": "admin",
+      "createdAt": "2026-02-26T06:45:14.190181+00:00"
+    },
+    {
+      "id": "12081350-6482-4b0d-b647-27521db79522",
+      "code": "TESTBD42",
+      "discountType": "percentage",
+      "discountValue": 10.0,
+      "minOrder": 25.0,
+      "maxUses": 5,
+      "usedCount": 0,
+      "isActive": true,
+      "expiresAt": null,
+      "createdBy": "admin",
+      "createdAt": "2026-02-26T06:52:58.771293+00:00"
+    },
+    {
+      "id": "120a54c9-3306-4a8f-9e0e-247baaf563ee",
+      "code": "DEACT0179",
+      "discountType": "fixed",
+      "discountValue": 5.0,
+      "minOrder": 0.0,
+      "maxUses": 0,
+      "usedCount": 0,
+      "isActive": false,
+      "expiresAt": null,
+      "createdBy": "admin",
+      "createdAt": "2026-02-26T06:52:59.303558+00:00"
+    },
+    {
+      "id": "f49e51c4-7978-4935-a2ff-4c0d2a015336",
+      "code": "WINNER-5D3FF5",
+      "discountType": "percentage",
+      "discountValue": 100,
+      "minOrder": 0,
+      "maxUses": 1,
+      "usedCount": 0,
+      "isActive": true,
+      "singleVialOnly": true,
+      "expiresAt": "2026-03-28T13:23:03.793288+00:00",
+      "createdBy": "contest_winner_admin",
+      "createdAt": "2026-02-26T13:23:03.793300+00:00"
+    },
+    {
+      "id": "5b2ac867-8741-4529-9176-973d79f8ae37",
+      "code": "SOCIAL33-D2514F",
+      "discountType": "percentage",
+      "discountValue": 33,
+      "minOrder": 0,
+      "maxUses": 1,
+      "usedCount": 0,
+      "isActive": true,
+      "singleVialOnly": true,
+      "expiresAt": "2026-05-27T13:33:47.180653+00:00",
+      "createdBy": "social_referral_admin",
+      "createdAt": "2026-02-26T13:33:47.180665+00:00"
+    },
+    {
+      "id": "e96530e1-3066-40aa-aea3-de1eb0ff8052",
+      "code": "WINNER-80F464",
+      "discountType": "percentage",
+      "discountValue": 100,
+      "minOrder": 0,
+      "maxUses": 1,
+      "usedCount": 0,
+      "isActive": true,
+      "singleVialOnly": true,
+      "expiresAt": "2026-03-28T13:33:48.130593+00:00",
+      "createdBy": "contest_winner_admin",
+      "createdAt": "2026-02-26T13:33:48.130604+00:00"
+    },
+    {
+      "id": "f5a88f3f-6455-430b-955e-ad6e572cff5b",
+      "code": "WINNER-FFEFA5",
+      "discountType": "percentage",
+      "discountValue": 100,
+      "minOrder": 0,
+      "maxUses": 1,
+      "usedCount": 0,
+      "isActive": true,
+      "singleVialOnly": true,
+      "expiresAt": "2026-03-28T13:33:48.501187+00:00",
+      "createdBy": "contest_winner_admin",
+      "createdAt": "2026-02-26T13:33:48.501199+00:00"
+    },
     {
       "code": "TESTFLU",
       "discountType": "fixed",
@@ -28,6 +123,34 @@
       "isPartnerCode": true,
       "partnerId": "2230f771-f9b",
       "createdAt": "2026-02-28T18:13:26.596494+00:00"
+    },
+    {
+      "id": "71d0cfb1-a627-44ed-87eb-3c8696b9741a",
+      "code": "TESTEDIT21D7",
+      "discountType": "percentage",
+      "discountValue": 25,
+      "minOrder": 100,
+      "maxUses": 50,
+      "usedCount": 0,
+      "isActive": false,
+      "expiresAt": null,
+      "createdBy": "admin",
+      "createdAt": "2026-03-01T18:01:19.888023+00:00",
+      "updatedAt": "2026-03-01T18:01:20.029997+00:00"
+    },
+    {
+      "id": "879b5609-f910-4276-b2b3-d6995384a31e",
+      "code": "TESTEDITB32A",
+      "discountType": "percentage",
+      "discountValue": 25,
+      "minOrder": 100,
+      "maxUses": 50,
+      "usedCount": 0,
+      "isActive": false,
+      "expiresAt": null,
+      "createdBy": "admin",
+      "createdAt": "2026-03-01T18:01:58.610457+00:00",
+      "updatedAt": "2026-03-01T18:01:58.744623+00:00"
     }
   ],
   "product_pricing": [
@@ -104,5 +227,1138 @@
       "updatedAt": "2026-02-28T07:46:24.983060+00:00",
       "updatedBy": "admin"
     }
-  ]
+  ],
+  "product_stock": [
+    {
+      "productId": "bpc157-10mg",
+      "inStock": true,
+      "updatedAt": "2026-03-01T21:43:16.309018+00:00",
+      "lowStock": false,
+      "quantity": 0,
+      "restockDate": null,
+      "bulkInStock": true,
+      "individualInStock": true
+    },
+    {
+      "productId": "TEST_bpc157_5mg",
+      "inStock": false,
+      "lowStock": false,
+      "quantity": 0,
+      "restockDate": "2026-02-15",
+      "updatedAt": "2026-02-28T01:50:06.968260+00:00"
+    },
+    {
+      "productId": "TEST_restock_check",
+      "inStock": false,
+      "lowStock": false,
+      "quantity": 0,
+      "restockDate": "2026-03-01",
+      "updatedAt": "2026-02-28T01:50:07.101743+00:00"
+    }
+  ],
+  "newsletter_subscribers": [
+    {
+      "id": "923fbaea-3cf6-4a65-9cf9-12a1304469d6",
+      "email": "test@example.com",
+      "subscribed_at": "2026-02-26T04:45:51.680274+00:00",
+      "source": "website",
+      "is_active": true
+    },
+    {
+      "id": "ad3440d7-546a-4e41-9bc4-e65422d4a965",
+      "email": "test_053807@example.com",
+      "subscribed_at": "2026-02-26T05:38:07.832275+00:00",
+      "source": "website",
+      "is_active": true
+    },
+    {
+      "id": "2f17a045-1778-429d-a7c5-d7fb2b6a46b4",
+      "email": "test_3dcf2f51@example.com",
+      "subscribed_at": "2026-02-26T06:32:09.841746+00:00",
+      "source": "website",
+      "is_active": true
+    },
+    {
+      "id": "e7286ad0-b257-4ef3-b866-a82dde51589b",
+      "email": "test_aab4154f@example.com",
+      "subscribed_at": "2026-02-27T21:36:16.724243+00:00",
+      "source": "website",
+      "is_active": true
+    },
+    {
+      "id": "04854ee1-0e9f-4cf8-b17d-b22a34d48ac7",
+      "email": "test_a8d03d3d@example.com",
+      "subscribed_at": "2026-02-27T21:38:10.230655+00:00",
+      "source": "website",
+      "is_active": true
+    },
+    {
+      "id": "51a77878-5fd2-4d59-9435-958ec6b363b7",
+      "email": "pricematch_test@test.com",
+      "subscribed_at": "2026-02-28T03:47:19.345403+00:00",
+      "source": "website",
+      "is_active": true,
+      "ip_address": "34.170.12.145",
+      "flagged": false
+    },
+    {
+      "id": "2806814b-4166-4449-8603-a777f71d0d22",
+      "email": "newsletter_new_506ce181@test.com",
+      "subscribed_at": "2026-02-28T03:49:38.477044+00:00",
+      "source": "website",
+      "is_active": true,
+      "ip_address": "34.170.12.145",
+      "flagged": false
+    },
+    {
+      "id": "8ed10f4e-780c-4f71-a3aa-640a6e3f6c5f",
+      "email": "newsletter_customer_ea12d4c8@test.com",
+      "subscribed_at": "2026-02-28T03:49:39.107797+00:00",
+      "source": "website",
+      "is_active": true,
+      "ip_address": "34.170.12.145",
+      "flagged": false
+    },
+    {
+      "id": "5432aa7d-b107-4c7c-a46c-2522e706075c",
+      "email": "test_8d9de1da@example.com",
+      "subscribed_at": "2026-02-28T18:23:53.327642+00:00",
+      "source": "website",
+      "is_active": true,
+      "ip_address": "35.225.230.28",
+      "flagged": false
+    },
+    {
+      "id": "c4cebaf2-6250-4766-8a26-6760f24c1479",
+      "email": "test_f0c4893d@example.com",
+      "subscribed_at": "2026-02-28T18:24:13.395705+00:00",
+      "source": "website",
+      "is_active": true,
+      "ip_address": "35.225.230.28",
+      "flagged": false
+    },
+    {
+      "id": "d6d0cc96-9a73-42d5-a8b8-4fd6ede9bea6",
+      "email": "test_865671c7@example.com",
+      "subscribed_at": "2026-02-28T18:41:00.579809+00:00",
+      "source": "website",
+      "is_active": true,
+      "ip_address": "35.225.230.28",
+      "flagged": false
+    },
+    {
+      "id": "a45b399f-880b-4017-ae1c-cebc10072291",
+      "email": "test_45924233@testdomain.com",
+      "subscribed_at": "2026-03-04T03:40:00.992187+00:00",
+      "source": "website",
+      "is_active": true,
+      "ip_address": "35.184.53.215",
+      "flagged": false
+    }
+  ],
+  "customers": [
+    {
+      "id": "edae43f3-939c-44c4-9ad4-9c8d61c890a3",
+      "email": "test@customer.com",
+      "passwordHash": "$2b$12$FJ2qasoIbjLd1geDCeeQme0wnvnUBwRKk23D021QDWkT0sesKCC2i",
+      "firstName": "John",
+      "lastName": "Doe",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T07:39:27.210506+00:00"
+    },
+    {
+      "id": "5c4fcfea-5ee4-4ba4-8dd1-0b99b693ebcc",
+      "email": "test@test.com",
+      "passwordHash": "$2b$12$JoMZEVAJswbxydRVMwP9qOfBmEDA86ir2z.a0Yvo6rdba5LyvLfwi",
+      "firstName": "Test",
+      "lastName": "User",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T07:55:47.881919+00:00",
+      "lifetimePoints": 269,
+      "loyaltyPoints": 269
+    },
+    {
+      "id": "7d8ea5d5-09f9-41b7-b6d2-bb59186dc38b",
+      "email": "test_newcust_0b891a2b@example.com",
+      "passwordHash": "$2b$12$RZhESCOfdCiSRtd5BQEGtOhST0efS4diiJknOyoaerzCPO2.n8Tga",
+      "firstName": "New",
+      "lastName": "Customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T08:00:13.836803+00:00"
+    },
+    {
+      "id": "2a09ffd3-fa9a-4ecb-a87b-5fe5dc3873cd",
+      "email": "test_customer_0fca20fa@example.com",
+      "passwordHash": "$2b$12$5IMSL.KFTuOzVKUGTBW7rO6IeeewWlw6YN6Cpb0LK/TdJDR67th3y",
+      "firstName": "Updated",
+      "lastName": "Customer",
+      "phone": "555-123-4567",
+      "addresses": [
+        {
+          "label": "TEST_Lab",
+          "address": "123 Test Lab St",
+          "city": "Test City",
+          "state": "TX",
+          "zipCode": "12345",
+          "id": "d552e6f3-c123-4811-8dbc-3867bfbe86ca"
+        }
+      ],
+      "createdAt": "2026-02-26T08:00:14.231474+00:00"
+    },
+    {
+      "id": "3ceb4228-26b0-46cd-8ac7-b40da55c34a4",
+      "email": "test_upper_eaf77d9b@example.com",
+      "passwordHash": "$2b$12$hgNgwMZYXXvSCFC9dN9i8uxAiwsgo4j67.yQrO8PpHR8DCrfC99RG",
+      "firstName": "Upper",
+      "lastName": "Case",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T08:00:14.722183+00:00"
+    },
+    {
+      "id": "de78cf46-eb6b-4da3-a258-2c30623b49cd",
+      "email": "reviewer1@test.com",
+      "passwordHash": "$2b$12$xDHOK9aYiiNZBPWljnZB6Osa7d3P3u5y6MlGAI8JNFXn5xuGYAN2O",
+      "firstName": "Alex",
+      "lastName": "Chen",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T08:20:14.593630+00:00"
+    },
+    {
+      "id": "61ae32ac-bfb4-4c29-8bfb-170c69d83a47",
+      "email": "reviewer2@test.com",
+      "passwordHash": "$2b$12$mJ2Z147.uu9hNSAT8sz40.3RLelSNj8fY3pEUFZHdG0L1/s/dMxo6",
+      "firstName": "Sarah",
+      "lastName": "Park",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T08:20:15.390938+00:00"
+    },
+    {
+      "id": "c3e87441-1909-4a7d-85e3-24bb4835af1b",
+      "email": "reviewer3@test.com",
+      "passwordHash": "$2b$12$YlD7noJBuGxq2UOpQwd6C.rHWv1gfjafvwj2jPDLMGVyLzv4zMLdO",
+      "firstName": "Michael",
+      "lastName": "Rivera",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T08:20:16.240462+00:00"
+    },
+    {
+      "id": "aee989a7-bded-4a55-a2af-61aced8afd17",
+      "email": "reviewer4@test.com",
+      "passwordHash": "$2b$12$YpugpaIXKp8NNnUyG85TDOKnAnhzehXlAI.9DtVH0iRqOvYcFd4sG",
+      "firstName": "Emma",
+      "lastName": "Kim",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T08:20:16.991382+00:00"
+    },
+    {
+      "id": "ff4cd42a-e80f-45da-aa15-6c6705b0ef2e",
+      "email": "reviewer5@test.com",
+      "passwordHash": "$2b$12$a0sZsMXLUEJrhrZwQ6DJTuJShDgOEsmtl5fUIypdodA/IhLCHc4uq",
+      "firstName": "David",
+      "lastName": "Nguyen",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T08:20:17.743162+00:00"
+    },
+    {
+      "id": "805572b0-5e8e-4d2d-a50d-73e57a524751",
+      "email": "loyalty_test_c957fa48@test.com",
+      "passwordHash": "$2b$12$0d8QMXpiHXVAO.QY238CnewKea47X67Li70hZyzU4Yh9wPD1qQp5W",
+      "firstName": "LoyaltyTest",
+      "lastName": "Customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T12:43:23.321753+00:00",
+      "loyaltyPoints": 1128
+    },
+    {
+      "id": "1f2817c7-4c48-456f-a1d9-c2ae9f254863",
+      "email": "contest_test_cbeb9490@test.com",
+      "passwordHash": "$2b$12$c2wKeWa3hdvzn.xOeB8gNey9maxDFTMD7E7T5iu1t6tQ8DabHOX72",
+      "firstName": "Contest",
+      "lastName": "Tester",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-26T13:23:04.247739+00:00"
+    },
+    {
+      "id": "b371975d-12b3-4d14-9372-712127101ccf",
+      "email": "test_reorder_1a29b098@test.com",
+      "passwordHash": "$2b$12$FHH/AAhssiYdA/Okm/EA4.D.naM/TRmGDaZ3Bdj7cY.8RSSQxrVke",
+      "firstName": "Test",
+      "lastName": "Reorder",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-27T02:09:53.425256+00:00"
+    },
+    {
+      "id": "62266379-58c5-4015-938b-b839d2401467",
+      "email": "test_loyalty_1f5f04b7@test.com",
+      "passwordHash": "$2b$12$Cd2v4MngC2JFH3Invrts0OcuEA4t/FtW8XdG5cI93G/JUfWV04hBK",
+      "firstName": "Test",
+      "lastName": "User",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-27T22:41:29.395541+00:00"
+    },
+    {
+      "id": "831a2c1a-bdcf-4fce-ac26-536a4843c852",
+      "email": "test_gold_user_1772246113@test.com",
+      "passwordHash": "$2b$12$UirOmZQo6umUEO0D8SxrO.Lf8T84Kfzywa94QwT6ewL0jBk3jUK/C",
+      "firstName": "TestGold",
+      "lastName": "User",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-28T02:35:14.028336+00:00"
+    },
+    {
+      "id": "17415f13-6c88-4259-9b1d-ca04f909387c",
+      "email": "test_gold_1772246114@test.com",
+      "passwordHash": "$2b$12$LK3G2Hmc5gGuBodEFRjbuO2ZIv1nhmLEOpJb9/fT/iyvKX2iTy9P.",
+      "firstName": "Gold",
+      "lastName": "Customer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-28T02:35:14.394870+00:00",
+      "loyaltyPoints": 2500
+    },
+    {
+      "id": "53f2f6d5-ec7f-4d99-9eee-577cb46e0a08",
+      "email": "test_bronze_user_iter24@test.com",
+      "passwordHash": "$2b$12$ggqMwxgwfNcNQLPEOhR6i.jRShMfiZ.oa00JjIOXTt3taa4Ltu/yW",
+      "firstName": "Bronze",
+      "lastName": "User",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-28T02:37:08.283163+00:00"
+    },
+    {
+      "id": "28a01557-9ba2-48a4-9de2-ecb5b2e33e21",
+      "email": "pricematch_test@test.com",
+      "passwordHash": "$2b$12$Ls9xB.Z.wYewv10veN7bBuAl6zIT7Ks1K4AZQRMDl8ZfnEZmPa7e2",
+      "firstName": "Price",
+      "lastName": "Match",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-28T02:59:19.762520+00:00",
+      "loyaltyPoints": 2800,
+      "lifetimePoints": 300
+    },
+    {
+      "id": "3c452f6b-5ffb-4e06-a60c-b42945efd8ab",
+      "email": "newsletter_customer_ea12d4c8@test.com",
+      "passwordHash": "$2b$12$WY80Mivz8OKQMJj9Lbgb8eCSo5sW1URiAztNChYb6U1RAy/T1bnOe",
+      "firstName": "Newsletter",
+      "lastName": "Test",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-28T03:49:38.847615+00:00",
+      "lifetimePoints": 300,
+      "loyaltyPoints": 300
+    },
+    {
+      "id": "98385a9f-25f0-41ac-8126-5593e03ae918",
+      "email": "gold_ratelimit_d9038924@test.com",
+      "passwordHash": "$2b$12$5Cm.S5mTRxuuaYczoD8i2OVo5wFXnx9dLQjScDsN7frSVH3EzzWHy",
+      "firstName": "Gold",
+      "lastName": "RateLimit",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-28T03:49:40.048124+00:00",
+      "loyaltyPoints": 2500
+    },
+    {
+      "id": "c7a7c455-33bf-45ef-a46a-ee3a4a8ec9b5",
+      "email": "gold_ratelimit_120ad509@test.com",
+      "passwordHash": "$2b$12$T.Ble0Qfz4QPbDH58HA8iOMz6orvxCF258Ywa/CQQHsxq6700GEle",
+      "firstName": "Gold",
+      "lastName": "RateLimit",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-28T03:49:41.052235+00:00",
+      "loyaltyPoints": 2500
+    },
+    {
+      "id": "ab02bbce-5999-4548-9a18-6d1880b4a5f1",
+      "email": "gold_match_ba2fd0fb@test.com",
+      "passwordHash": "$2b$12$p1Co/HZBcLLdLjLG.qNbKubWdhHLZDnGGgF5tvMP5HRBTyTbOSWjq",
+      "firstName": "Gold",
+      "lastName": "Matcher",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-02-28T03:49:42.417336+00:00",
+      "loyaltyPoints": 2500
+    },
+    {
+      "id": "90df3f90-d706-449f-bf90-33fc1ddc2368",
+      "email": "censortestuser@test.com",
+      "passwordHash": "$2b$12$GvaJio5f9VC/IEFl9Tp7l.NSxZdpJWxMevomYsmrgZGeI9ITCMu7C",
+      "firstName": "Censor",
+      "lastName": "Tester",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T18:01:20.804339+00:00"
+    },
+    {
+      "id": "8b562f27-5469-407b-8c8f-1088ea0c938d",
+      "email": "profanitytestfd02@test.com",
+      "passwordHash": "$2b$12$6y34QVbgVHjP3WOt.pVW2uIQZIXzXb1ArkDzLsslsQcUM/ynTkpYi",
+      "firstName": "Profanity",
+      "lastName": "Tester",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T18:01:21.759652+00:00"
+    },
+    {
+      "id": "3390330c-dae2-4547-a3a2-9e52ecac6130",
+      "email": "profanitychecktest123@test.com",
+      "passwordHash": "$2b$12$Gz0FOm/AZkGptH177Cll3uwUZTSXlWEEBYALMnXyr6/iCSizWmsFi",
+      "firstName": "Test",
+      "lastName": "User",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T18:01:29.148661+00:00"
+    },
+    {
+      "id": "dd339e71-565d-4b8c-a9ca-7dea3aac30a9",
+      "email": "profanitytest4136@test.com",
+      "passwordHash": "$2b$12$ax53GEAWGZYqmP7fCMieVuEYL7XzAetortBLVvDxPbj.zDkoqltUm",
+      "firstName": "Profanity",
+      "lastName": "Tester",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T18:02:00.500374+00:00"
+    },
+    {
+      "id": "4cca0e41-ed4f-41e7-94a5-82357111f1e1",
+      "email": "test_review_1772391313@test.com",
+      "passwordHash": "$2b$12$KEuVnOR8Atmi7n0Rezy3vuZfjuPeYwJTIiy5f.uIOT9oSLjTLqfS.",
+      "firstName": "Test",
+      "lastName": "Reviewer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T18:55:14.180204+00:00"
+    },
+    {
+      "id": "c7c0a2aa-1be4-4baf-bb81-a4917d28ea4b",
+      "email": "test_review_iter34_368c24f0@test.com",
+      "passwordHash": "$2b$12$3ip.ho3eyIG62HU6iNozO.XmuZ1F677f3i69GNMLGbS3pWEK7LiXm",
+      "firstName": "Test",
+      "lastName": "Reviewer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T19:05:24.349933+00:00"
+    },
+    {
+      "id": "5c2a58cf-04a9-435d-8ffc-00d3c5986b26",
+      "email": "test_review_iter34_39b2add2@test.com",
+      "passwordHash": "$2b$12$OohkFo96H6bD.VH4dz/cN.RlWUCYDr160daHMHwcgY1eJG5Hsix9y",
+      "firstName": "Test",
+      "lastName": "Reviewer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T19:05:24.828230+00:00"
+    },
+    {
+      "id": "33d75b79-920d-4382-8b99-51c3736b2c5a",
+      "email": "test_review_iter34_d8401328@test.com",
+      "passwordHash": "$2b$12$41hmZ7pQIoA2kZzGkBHaBO1R7KzA/6.uylblnH3yZS4UruIGwxg6y",
+      "firstName": "Test",
+      "lastName": "Reviewer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T19:05:25.350316+00:00"
+    },
+    {
+      "id": "77b8e805-d6d9-4f21-b3c5-70a2f8a2762e",
+      "email": "test_review_iter34_43929590@test.com",
+      "passwordHash": "$2b$12$lLQTuEZM/6j87pMp3JubfuStNCRkWLcUX7h3ziEP82auG2V1HHaXS",
+      "firstName": "Test",
+      "lastName": "Reviewer",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T19:05:25.933861+00:00"
+    },
+    {
+      "id": "62c51008-50d6-48c1-8355-97d51c2cfc27",
+      "email": "test_api_1772392195@test.com",
+      "passwordHash": "$2b$12$X.GE3AEE9RYO3zSmYjgzfeBsJK8ytfaQa2UaaZyM61Tvp7hZmg6DO",
+      "firstName": "API",
+      "lastName": "Test",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T19:09:56.206903+00:00"
+    },
+    {
+      "id": "79ff7250-fed1-448e-86e9-33445db641ee",
+      "email": "verified_test@test.com",
+      "passwordHash": "$2b$12$Y9oGpBCr6jwtEQgoFNUKcuO0lketcWsD9F6qiv/80NDVT/aqEdeRu",
+      "firstName": "Verified",
+      "lastName": "Tester",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-01T19:14:58.191259+00:00"
+    }
+  ],
+  "partner_commissions": [],
+  "partner_payouts": [
+    {
+      "partnerId": "2230f771-f9b",
+      "periodLabel": "Feb 16-28",
+      "periodStart": "2026-02-16T00:00:00+00:00",
+      "periodEnd": "2026-02-28T23:59:59+00:00",
+      "amount": 0.01,
+      "status": "paid",
+      "paidBy": "admin",
+      "createdAt": "2026-02-28T18:16:21.430373+00:00"
+    },
+    {
+      "partnerId": "2230f771-f9b",
+      "periodLabel": "Feb 16-28",
+      "periodStart": "2026-02-16T00:00:00+00:00",
+      "periodEnd": "2026-02-28T23:59:59+00:00",
+      "amount": 0.01,
+      "status": "paid",
+      "paidBy": "admin",
+      "createdAt": "2026-02-28T18:16:36.895098+00:00"
+    },
+    {
+      "partnerId": "2230f771-f9b",
+      "periodLabel": "Feb 2026 1st-15th",
+      "amount": 50.0,
+      "method": "cashapp",
+      "note": "Test payment",
+      "status": "paid",
+      "paidBy": "admin",
+      "createdAt": "2026-03-05T02:07:36.891392+00:00"
+    },
+    {
+      "partnerId": "2230f771-f9b",
+      "periodLabel": "Test Period",
+      "amount": 100.0,
+      "method": "cashapp",
+      "note": "Test payment from pytest",
+      "status": "paid",
+      "paidBy": "admin",
+      "createdAt": "2026-03-05T02:11:15.204741+00:00"
+    },
+    {
+      "partnerId": "2230f771-f9b",
+      "periodLabel": "Pytest Period",
+      "amount": 55.55,
+      "method": "paypal",
+      "note": "pytest-2a9ea236",
+      "status": "paid",
+      "paidBy": "admin",
+      "createdAt": "2026-03-05T02:11:15.894091+00:00"
+    },
+    {
+      "partnerId": "2230f771-f9b",
+      "periodLabel": "Test Period",
+      "amount": 100.0,
+      "method": "cashapp",
+      "note": "Test payment from pytest",
+      "status": "paid",
+      "paidBy": "admin",
+      "createdAt": "2026-03-05T02:15:20.483532+00:00"
+    },
+    {
+      "partnerId": "2230f771-f9b",
+      "periodLabel": "Pytest Period",
+      "amount": 55.55,
+      "method": "paypal",
+      "note": "pytest-49661482",
+      "status": "paid",
+      "paidBy": "admin",
+      "createdAt": "2026-03-05T02:15:21.267711+00:00"
+    }
+  ],
+  "loyalty_transactions": [
+    {
+      "id": "125c471a-cf1c-47d3-8a69-ff9ed6bca53d",
+      "email": "loyalty_test_c957fa48@test.com",
+      "type": "adjust",
+      "points": 500,
+      "orderId": null,
+      "note": "TEST_adjustment for testing",
+      "createdAt": "2026-02-26T12:43:23.780063+00:00"
+    },
+    {
+      "id": "17ad44bf-99f5-49fa-8085-e1001adf2754",
+      "email": "loyalty_test_c957fa48@test.com",
+      "type": "adjust",
+      "points": 200,
+      "orderId": null,
+      "note": "TEST_setup for redemption test",
+      "createdAt": "2026-02-26T12:43:24.356632+00:00"
+    },
+    {
+      "id": "b73bc2f3-b134-4d70-ac06-1fbb56362e10",
+      "email": "loyalty_test_c957fa48@test.com",
+      "type": "earn",
+      "points": 65,
+      "orderId": "RPL-282B1443",
+      "note": "Earned from order RPL-282B1443",
+      "createdAt": "2026-02-26T12:43:27.150080+00:00"
+    },
+    {
+      "id": "8e7047ee-a4e4-4b3b-ac8d-95703fe40906",
+      "email": "loyalty_test_c957fa48@test.com",
+      "type": "adjust",
+      "points": 500,
+      "orderId": null,
+      "note": "TEST_setup for order redemption",
+      "createdAt": "2026-02-26T12:43:27.356960+00:00"
+    },
+    {
+      "id": "fb314606-091e-420b-9560-2dffbedec4a9",
+      "email": "loyalty_test_c957fa48@test.com",
+      "type": "redeem",
+      "points": -200,
+      "orderId": "RPL-5C054BD3",
+      "note": "Redeemed on order RPL-5C054BD3",
+      "createdAt": "2026-02-26T12:43:27.486425+00:00"
+    },
+    {
+      "id": "08cca4d4-00b5-4663-812e-c49b966ab8b3",
+      "email": "loyalty_test_c957fa48@test.com",
+      "type": "earn",
+      "points": 63,
+      "orderId": "RPL-5C054BD3",
+      "note": "Earned from order RPL-5C054BD3",
+      "createdAt": "2026-02-26T12:43:27.907255+00:00"
+    },
+    {
+      "id": "2e59ccf7-ef22-49f0-b166-a34679df513a",
+      "email": "test@test.com",
+      "type": "earn",
+      "points": 55,
+      "orderId": "RPL-5D0944B9",
+      "note": "Earned from order RPL-5D0944B9 (Bronze 1.0x)",
+      "createdAt": "2026-02-27T21:29:26.822110+00:00"
+    },
+    {
+      "id": "9def62c5-b350-46ec-b95b-25844e2c04d6",
+      "email": "test_iter19@example.com",
+      "type": "earn",
+      "points": 55,
+      "orderId": "RPL-4700BD01",
+      "note": "Earned from order RPL-4700BD01 (Bronze 1.0x)",
+      "createdAt": "2026-02-27T21:36:14.450211+00:00"
+    },
+    {
+      "id": "59202123-8763-4c1a-85ff-27ca15fd214d",
+      "email": "test_get_order@example.com",
+      "type": "earn",
+      "points": 95,
+      "orderId": "RPL-B9CD831F",
+      "note": "Earned from order RPL-B9CD831F (Bronze 1.0x)",
+      "createdAt": "2026-02-27T21:36:15.273825+00:00"
+    },
+    {
+      "id": "9b8a6832-50f9-4474-9599-0fedbd4a7422",
+      "email": "test_promo@example.com",
+      "type": "earn",
+      "points": 75,
+      "orderId": "RPL-C3848CFE",
+      "note": "Earned from order RPL-C3848CFE (Bronze 1.0x)",
+      "createdAt": "2026-02-27T21:36:15.872586+00:00"
+    },
+    {
+      "id": "54c5f1b9-c4b2-4921-95df-fcb2fac983bc",
+      "email": "test_iter19@example.com",
+      "type": "earn",
+      "points": 55,
+      "orderId": "RPL-08C9CC2F",
+      "note": "Earned from order RPL-08C9CC2F (Bronze 1.0x)",
+      "createdAt": "2026-02-27T21:38:08.353524+00:00"
+    },
+    {
+      "id": "559c203b-990f-4a86-9ff7-3cf9a59bcaa6",
+      "email": "test_get_order@example.com",
+      "type": "earn",
+      "points": 95,
+      "orderId": "RPL-B57640B7",
+      "note": "Earned from order RPL-B57640B7 (Bronze 1.0x)",
+      "createdAt": "2026-02-27T21:38:08.821835+00:00"
+    },
+    {
+      "id": "304c582e-73d8-42be-95a3-1bbfb14be725",
+      "email": "test_promo@example.com",
+      "type": "earn",
+      "points": 75,
+      "orderId": "RPL-DEC3AA0F",
+      "note": "Earned from order RPL-DEC3AA0F (Bronze 1.0x)",
+      "createdAt": "2026-02-27T21:38:09.433419+00:00"
+    },
+    {
+      "id": "eb064fc0-f49b-452a-b939-3db992faba05",
+      "email": "test_freeship_22a82c91@test.com",
+      "type": "earn",
+      "points": 265,
+      "orderId": "RPL-D7D52A43",
+      "note": "Earned from order RPL-D7D52A43 (Bronze 1.0x)",
+      "createdAt": "2026-02-27T22:01:46.180888+00:00"
+    },
+    {
+      "id": "5728af8f-6131-47ac-9485-17fffedab5ac",
+      "email": "test_paidship_0bbe10ba@test.com",
+      "type": "earn",
+      "points": 65,
+      "orderId": "RPL-A8637CB0",
+      "note": "Earned from order RPL-A8637CB0 (Bronze 1.0x)",
+      "createdAt": "2026-02-27T22:01:46.804539+00:00"
+    },
+    {
+      "id": "398bcbbb-9019-4dc0-92af-fdbc43da1e0d",
+      "email": "test_exact200_ff5034e6@test.com",
+      "type": "earn",
+      "points": 215,
+      "orderId": "RPL-CFAFEBAE",
+      "note": "Earned from order RPL-CFAFEBAE (Bronze 1.0x)",
+      "createdAt": "2026-02-27T22:01:47.519371+00:00"
+    },
+    {
+      "id": "b9a37ff4-5e7e-4dd4-84a7-4f84a0c1efcf",
+      "email": "test_shipping_under@example.com",
+      "type": "earn",
+      "points": 65,
+      "orderId": "RPL-1AC52BAF",
+      "note": "Earned from order RPL-1AC52BAF (Bronze 1.0x)",
+      "createdAt": "2026-02-27T22:31:14.949436+00:00"
+    },
+    {
+      "id": "3a44d814-e4fe-44a5-bc5a-eaa433987135",
+      "email": "test_shipping_over@example.com",
+      "type": "earn",
+      "points": 265,
+      "orderId": "RPL-2F117068",
+      "note": "Earned from order RPL-2F117068 (Bronze 1.0x)",
+      "createdAt": "2026-02-27T22:31:16.751432+00:00"
+    },
+    {
+      "id": "06d3bac0-0cde-4d5a-b110-8378cd91c13b",
+      "email": "test_iter23@test.com",
+      "type": "earn",
+      "points": 57,
+      "orderId": "RPL-B539C80A",
+      "note": "Earned from order RPL-B539C80A (Bronze 1.0x)",
+      "createdAt": "2026-02-28T01:50:11.054541+00:00"
+    },
+    {
+      "id": "305b9466-778c-4b9f-b4c3-348209dc8626",
+      "email": "test_gold_1772246114@test.com",
+      "type": "adjust",
+      "points": 2500,
+      "orderId": null,
+      "note": "Test elevation to Gold tier",
+      "createdAt": "2026-02-28T02:35:14.452429+00:00"
+    },
+    {
+      "id": "4dfdd80c-d2ec-4b1f-a4ea-faf3c82c8c65",
+      "email": "pricematch_test@test.com",
+      "type": "adjust",
+      "points": 2500,
+      "orderId": null,
+      "note": "Gold tier test",
+      "createdAt": "2026-02-28T02:59:20.053410+00:00"
+    },
+    {
+      "id": "26129412-b58c-4e14-91e8-cd4db05bbf4c",
+      "email": "gold_ratelimit_d9038924@test.com",
+      "type": "adjust",
+      "points": 2500,
+      "orderId": null,
+      "note": "Test setup for Gold tier",
+      "createdAt": "2026-02-28T03:49:40.275583+00:00"
+    },
+    {
+      "id": "f88b9d87-fae6-4d60-9cf7-bd350cf4b15b",
+      "email": "gold_ratelimit_120ad509@test.com",
+      "type": "adjust",
+      "points": 2500,
+      "orderId": null,
+      "note": "Test setup for Gold tier",
+      "createdAt": "2026-02-28T03:49:41.262606+00:00"
+    },
+    {
+      "id": "33877047-2f31-4b6c-9c46-23bed06a106d",
+      "email": "gold_match_ba2fd0fb@test.com",
+      "type": "adjust",
+      "points": 2500,
+      "orderId": null,
+      "note": "Test setup for Gold tier",
+      "createdAt": "2026-02-28T03:49:42.636598+00:00"
+    },
+    {
+      "id": "a5e68630-0510-47e2-ab35-6c3d6bace0db",
+      "email": "test@test.com",
+      "type": "earn",
+      "points": 214,
+      "orderId": "RPL-314A280D",
+      "note": "Earned from order RPL-314A280D (Bronze 1.0x)",
+      "createdAt": "2026-02-28T06:44:01.854881+00:00"
+    },
+    {
+      "id": "38b9b41a-7be8-4e07-b93f-e0fbabfd802c",
+      "email": "test2@test.com",
+      "type": "earn",
+      "points": 57,
+      "orderId": "RPL-EFCEFFEB",
+      "note": "Earned from order RPL-EFCEFFEB (Bronze 1.0x)",
+      "createdAt": "2026-02-28T06:44:10.388333+00:00"
+    },
+    {
+      "id": "3dac3131-694f-4181-b981-441bb0fa6aac",
+      "email": "pricetest@test.com",
+      "type": "earn",
+      "points": 39,
+      "orderId": "RPL-07982B09",
+      "note": "Earned from order RPL-07982B09 (Bronze 1.0x)",
+      "createdAt": "2026-02-28T08:09:21.360168+00:00"
+    },
+    {
+      "id": "98ea811d-310f-4686-949d-b6803262ba02",
+      "email": "buyer@test.com",
+      "type": "earn",
+      "points": 95,
+      "orderId": "RPL-ACF2B65A",
+      "note": "Earned from order RPL-ACF2B65A (Bronze 1.0x)",
+      "createdAt": "2026-02-28T18:13:54.502425+00:00"
+    }
+  ],
+  "app_settings": [
+    {
+      "key": "referral_program",
+      "enabled": false,
+      "updatedAt": "2026-02-26T08:00:17.666920+00:00",
+      "updatedBy": "admin"
+    },
+    {
+      "key": "reviews_display",
+      "enabled": true,
+      "updatedAt": "2026-02-26T08:23:14.721320+00:00"
+    },
+    {
+      "key": "wc_config",
+      "config": {
+        "url": "https://checkout.redpep.shop",
+        "key": "ck_d2a21333dc480191f214eb78ed64d8af9e8cf37e",
+        "secret": "cs_5fb551010ddfd1b516bde41276e144ec4c19ee4d"
+      },
+      "updatedAt": "2026-02-27T21:27:35.092044+00:00"
+    },
+    {
+      "key": "loyalty_config",
+      "config": {
+        "pointsPerDollar": 1.0,
+        "redemptionRate": 100.0,
+        "minRedemption": 100,
+        "enabled": true,
+        "tiers": [
+          {
+            "name": "Bronze",
+            "minPoints": 0,
+            "multiplier": 1.0,
+            "color": "#CD7F32"
+          },
+          {
+            "name": "Silver",
+            "minPoints": 500,
+            "multiplier": 1.25,
+            "color": "#C0C0C0"
+          },
+          {
+            "name": "Gold",
+            "minPoints": 2000,
+            "multiplier": 1.5,
+            "color": "#FFD700"
+          },
+          {
+            "name": "Platinum",
+            "minPoints": 5000,
+            "multiplier": 2.0,
+            "color": "#E5E4E2"
+          }
+        ]
+      },
+      "updatedAt": "2026-02-26T12:58:26.133654+00:00",
+      "updatedBy": "admin"
+    },
+    {
+      "key": "partner_banner",
+      "enabled": true,
+      "message": "Welcome partners! New commission rates coming soon.",
+      "type": "promo",
+      "updatedAt": "2026-03-04T04:29:34.422896+00:00"
+    }
+  ],
+  "orders": [],
+  "reviews": [
+    {
+      "id": "d5b5f59a-7ffa-4056-b425-c2b923635e6c",
+      "email": "test@test.com",
+      "firstName": "Test",
+      "lastName": "User",
+      "rating": 5,
+      "text": "Amazing quality peptides. Purity was exactly as advertised. Fast shipping too!",
+      "productName": null,
+      "status": "active",
+      "createdAt": "2026-02-26T08:20:00.709787+00:00"
+    },
+    {
+      "id": "1de47a73-e5d4-473c-8208-a6220567092c",
+      "email": "test@test.com",
+      "firstName": "Test",
+      "lastName": "User",
+      "rating": 4,
+      "text": "Great product quality and excellent customer service. Will definitely order again.",
+      "productName": null,
+      "status": "active",
+      "createdAt": "2026-02-26T08:20:00.858182+00:00"
+    },
+    {
+      "id": "0ebcf860-e6c1-48d4-aca8-10377574fed3",
+      "email": "reviewer1@test.com",
+      "firstName": "Alex",
+      "lastName": "Chen",
+      "rating": 5,
+      "text": "Exceptional purity and fast delivery. These research compounds are exactly what our lab needed.",
+      "productName": null,
+      "status": "active",
+      "createdAt": "2026-02-26T08:20:15.043559+00:00"
+    },
+    {
+      "id": "0414fdf5-d7c1-4cb6-b0bd-51dc47faf1de",
+      "email": "reviewer2@test.com",
+      "firstName": "Sarah",
+      "lastName": "Park",
+      "rating": 4,
+      "text": "Consistent quality across multiple orders. The COAs are always accurate and readily available.",
+      "productName": null,
+      "status": "active",
+      "createdAt": "2026-02-26T08:20:15.855685+00:00"
+    },
+    {
+      "id": "461ec7ba-baab-4397-b3af-b105f15fe6db",
+      "email": "reviewer3@test.com",
+      "firstName": "Michael",
+      "lastName": "Rivera",
+      "rating": 5,
+      "text": "Best value for research-grade peptides. The bulk pricing is very competitive.",
+      "productName": null,
+      "status": "active",
+      "createdAt": "2026-02-26T08:20:16.663931+00:00"
+    },
+    {
+      "id": "739f2b14-ed92-42af-843f-07459dda12c4",
+      "email": "reviewer4@test.com",
+      "firstName": "Emma",
+      "lastName": "Kim",
+      "rating": 4,
+      "text": "Reliable supplier with great communication. Tracking was provided same day.",
+      "productName": null,
+      "status": "active",
+      "createdAt": "2026-02-26T08:20:17.412528+00:00"
+    },
+    {
+      "id": "e346b772-fc6c-4763-8f72-1b71fa39807b",
+      "email": "reviewer5@test.com",
+      "firstName": "David",
+      "lastName": "Nguyen",
+      "rating": 5,
+      "text": "Top-notch quality control. Every batch we've tested meets or exceeds specifications.",
+      "productName": null,
+      "status": "active",
+      "createdAt": "2026-02-26T08:20:18.163202+00:00"
+    },
+    {
+      "id": "c178fb8a-54b2-478e-b28c-bed1c66cc0ed",
+      "email": "test@test.com",
+      "firstName": "Test",
+      "lastName": "User",
+      "rating": 4,
+      "text": "PLAYWRIGHT_TEST: Testing review submission flow. This is a test review!",
+      "productName": null,
+      "status": "active",
+      "createdAt": "2026-02-26T08:25:18.438195+00:00"
+    },
+    {
+      "id": "1c017192-942d-4c0f-985f-22b98ca6dc3e",
+      "email": "censortestuser@test.com",
+      "firstName": "Censor",
+      "lastName": "Tester",
+      "rating": 5,
+      "text": "[Review removed for testing purposes]",
+      "productName": "BPC-157",
+      "productId": "bpc-157",
+      "status": "active",
+      "createdAt": "2026-03-01T18:01:20.923916+00:00",
+      "censored": true,
+      "censoredAt": "2026-03-01T18:01:21.046173+00:00",
+      "censoredBy": "admin"
+    },
+    {
+      "id": "cbd68f3c-db9f-4382-b271-4a05f0b13c1a",
+      "email": "profanitytestfd02@test.com",
+      "firstName": "Profanity",
+      "lastName": "Tester",
+      "rating": 1,
+      "text": "This product is fucking terrible",
+      "productName": "Test Product",
+      "productId": "test-product",
+      "status": "active",
+      "createdAt": "2026-03-01T18:01:21.886445+00:00"
+    },
+    {
+      "id": "3b0e0a7f-8579-4819-89fa-1e117726ec86",
+      "email": "profanitytestfd02@test.com",
+      "firstName": "Profanity",
+      "lastName": "Tester",
+      "rating": 5,
+      "text": "This product is amazing and works great!",
+      "productName": "BPC-157",
+      "productId": "bpc-157",
+      "status": "active",
+      "createdAt": "2026-03-01T18:01:22.014302+00:00"
+    },
+    {
+      "id": "521d25c9-5e38-4798-8de1-1987523e8796",
+      "email": "profanitychecktest123@test.com",
+      "firstName": "Test",
+      "lastName": "User",
+      "rating": 1,
+      "text": "This product is fucking terrible",
+      "productName": "Test Product",
+      "productId": "test-product",
+      "status": "active",
+      "createdAt": "2026-03-01T18:01:34.969987+00:00"
+    },
+    {
+      "id": "50a83921-ee67-4455-8314-d9531da1d892",
+      "email": "censortestuser@test.com",
+      "firstName": "Censor",
+      "lastName": "Tester",
+      "rating": 5,
+      "text": "[Review removed for testing purposes]",
+      "productName": "BPC-157",
+      "productId": "bpc-157",
+      "status": "active",
+      "createdAt": "2026-03-01T18:01:59.711940+00:00",
+      "censored": true,
+      "censoredAt": "2026-03-01T18:01:59.835923+00:00",
+      "censoredBy": "admin"
+    },
+    {
+      "id": "42011ff9-3324-4dea-8f2f-23c9881c0cb0",
+      "email": "profanitytest4136@test.com",
+      "firstName": "Profanity",
+      "lastName": "Tester",
+      "rating": 5,
+      "text": "This product is amazing and works great!",
+      "productName": "BPC-157",
+      "productId": "bpc-157",
+      "status": "active",
+      "createdAt": "2026-03-01T18:02:00.731284+00:00"
+    },
+    {
+      "id": "3da0e759-4e39-4b82-9969-d0132e67cfea",
+      "email": "test_api_1772392195@test.com",
+      "firstName": "API",
+      "lastName": "Test",
+      "rating": 5,
+      "text": "TEST_api_1772392201 - Great peptide!",
+      "productName": "BPC-157 10mg",
+      "productId": "bpc157-10mg",
+      "status": "active",
+      "createdAt": "2026-03-01T19:10:01.625332+00:00"
+    },
+    {
+      "id": "cdc177ea-2c2e-4d9c-9a63-b5ec4647bf7d",
+      "email": "verified_test@test.com",
+      "firstName": "Verified",
+      "lastName": "Tester",
+      "rating": 4,
+      "text": "Great product for research",
+      "productName": "BPC-157 10mg",
+      "productId": "bpc157-10mg",
+      "verifiedPurchase": false,
+      "status": "active",
+      "createdAt": "2026-03-01T19:14:58.685925+00:00"
+    },
+    {
+      "id": "ccc99f5a-1bb5-4047-a7aa-2649ee5a6e21",
+      "email": "verified_test@test.com",
+      "firstName": "Verified",
+      "lastName": "Tester",
+      "rating": 5,
+      "text": "Amazing quality BPC-157, fast shipping too!",
+      "productName": "BPC-157 10mg",
+      "productId": "bpc157-10mg",
+      "verifiedPurchase": true,
+      "status": "active",
+      "createdAt": "2026-03-01T19:15:27.182843+00:00"
+    },
+    {
+      "id": "31d83172-4a36-4a52-8ea2-d75ae338974e",
+      "email": "verified_test@test.com",
+      "firstName": "Verified",
+      "lastName": "Tester",
+      "rating": 5,
+      "text": "Test verified review 1772392616 - great product for research",
+      "productName": "BPC-157 10mg",
+      "productId": "bpc157-10mg",
+      "verifiedPurchase": true,
+      "status": "active",
+      "createdAt": "2026-03-01T19:16:58.142864+00:00"
+    },
+    {
+      "id": "0b51c2dc-3e04-4c1c-9465-f9acc1561277",
+      "email": "verified_test@test.com",
+      "firstName": "Verified",
+      "lastName": "Tester",
+      "rating": 4,
+      "text": "Test non-verified review 1772392616 - researching this compound",
+      "productName": "Semaglutide 5mg",
+      "productId": "semaglutide-5mg",
+      "verifiedPurchase": false,
+      "status": "active",
+      "createdAt": "2026-03-01T19:16:58.392263+00:00"
+    },
+    {
+      "id": "5f73a469-6e45-49e0-af47-4b4a4308039d",
+      "email": "verified_test@test.com",
+      "firstName": "Verified",
+      "lastName": "Tester",
+      "rating": 5,
+      "text": "Test verified review 1772392773 - great product for research",
+      "productName": "BPC-157 10mg",
+      "productId": "bpc157-10mg",
+      "verifiedPurchase": true,
+      "status": "active",
+      "createdAt": "2026-03-01T19:19:34.672527+00:00"
+    },
+    {
+      "id": "eaa93205-a00a-4b2d-a028-fa0547ddc037",
+      "email": "verified_test@test.com",
+      "firstName": "Verified",
+      "lastName": "Tester",
+      "rating": 4,
+      "text": "Test non-verified review 1772392773 - researching this compound",
+      "productName": "Semaglutide 5mg",
+      "productId": "semaglutide-5mg",
+      "verifiedPurchase": false,
+      "status": "active",
+      "createdAt": "2026-03-01T19:19:34.892402+00:00"
+    }
+  ],
+  "custom_products": []
 }

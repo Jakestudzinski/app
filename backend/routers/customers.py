@@ -11,6 +11,7 @@ from customer_auth import (
     update_customer_profile, get_customer_orders,
     add_customer_address, delete_customer_address,
 )
+from seed_export import export_seed_data
 from datetime import datetime, timezone, timedelta
 import uuid
 
@@ -24,6 +25,7 @@ async def customer_register(body: CustomerRegisterRequest):
     result, error = await register_customer(db, body.email, body.password, body.firstName, body.lastName)
     if error:
         raise HTTPException(status_code=400, detail=error)
+    await export_seed_data(db)
     return result
 
 
@@ -122,6 +124,7 @@ async def submit_review(body: ReviewSubmitRequest, email: str = Depends(verify_c
         "createdAt": datetime.now(timezone.utc).isoformat(),
     }
     await db.reviews.insert_one(doc)
+    await export_seed_data(db)
     return {"success": True, "id": doc["id"]}
 
 

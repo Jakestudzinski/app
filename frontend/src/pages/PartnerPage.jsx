@@ -428,10 +428,14 @@ const PartnerDashboardContent = () => {
                       <div>
                         <p className="text-xs text-white font-bold">{p.periodLabel}</p>
                         <p className="text-[10px] text-[#52525B]">{p.createdAt?.slice(0, 10)}</p>
+                        {p.note && <p className="text-[10px] text-[#A1A1AA] italic mt-0.5">{p.note}</p>}
                       </div>
                       <div className="text-right">
                         <p className="text-sm text-[#34C759] font-black">${p.amount?.toFixed(2)}</p>
-                        <span className="text-[9px] text-[#34C759] bg-[#34C759]/10 px-2 py-0.5 uppercase font-bold">Paid</span>
+                        <div className="flex items-center gap-2 justify-end">
+                          {p.method && <span className="text-[9px] text-[#AF52DE] uppercase">{p.method}</span>}
+                          <span className="text-[9px] text-[#34C759] bg-[#34C759]/10 px-2 py-0.5 uppercase font-bold">Paid</span>
+                        </div>
                       </div>
                     </div>
                   ))}

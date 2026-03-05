@@ -83,6 +83,13 @@ function PublicWrapper() {
 
     // Track visit
     fetch(`${process.env.REACT_APP_BACKEND_URL}/api/track-visit`, { method: 'POST' }).catch(() => {});
+
+    // Track Google clicks
+    const utmSource = params.get('utm_source');
+    const referrer = document.referrer || '';
+    if (utmSource === 'google' || referrer.includes('google.')) {
+      fetch(`${process.env.REACT_APP_BACKEND_URL}/api/track-google-click`, { method: 'POST' }).catch(() => {});
+    }
   }, []);
 
   if (isLoading) return <div className="min-h-screen bg-[#050505] flex items-center justify-center"><div className="loading-spinner" /></div>;

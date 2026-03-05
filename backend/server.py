@@ -46,7 +46,7 @@ app.include_router(api_router)
 
 @app.get("/api/health")
 async def health_check():
-    """Health check with MongoDB connectivity test."""
+    """Health check with MongoDB connectivity test and DB discovery."""
     try:
         result = await db.command("ping")
         collections = await db.list_collection_names()
@@ -63,7 +63,38 @@ async def health_check():
             "visitors": visitor_count,
         }
     except Exception as e:
-        return {"status": "unhealthy", "error": str(e)}
+        # Try to discover the correct database
+        import re
+        mongo_url = os.environ.get('MONGO_URL', '')
+        discovered_dbs = []
+        try:
+            # Try listing databases
+            db_list = await client.list_database_names()
+            discovered_dbs = db_list
+        except Exception:
+            pass
+
+        # Try common DB name patterns
+        tried = {}
+        base_name = db.name.replace('-test_database', '').replace('-redpepperlabs', '')
+        candidates = [base_name, f"{base_name}-db", "admin", "test"]
+        for candidate in candidates:
+            try:
+                test_db = client[candidate]
+                await test_db.command("ping")
+                colls = await test_db.list_collection_names()
+                tried[candidate] = f"OK - {len(colls)} collections"
+            except Exception as ex:
+                tried[candidate] = str(ex)[:80]
+
+        return {
+            "status": "unhealthy",
+            "error": str(e)[:200],
+            "current_db": db.name,
+            "discovered_dbs": discovered_dbs,
+            "tried_dbs": tried,
+            "mongo_url_has_db": '/' in mongo_url.split('@')[-1] if '@' in mongo_url else False,
+        }
 
 
 @app.on_event("startup")

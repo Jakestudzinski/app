@@ -351,6 +351,7 @@ async def admin_create_product(body: dict, username: str = Depends(verify_token)
         "isCustom": True,
     }
     await db.custom_products.insert_one(product)
+    await export_seed_data(db)
     return {"success": True, "product": {k: v for k, v in product.items() if k != "_id"}}
 
 
@@ -366,6 +367,7 @@ async def admin_update_product(product_id: str, body: dict, username: str = Depe
     )
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Product not found")
+    await export_seed_data(db)
     return {"success": True, "productId": product_id}
 
 
@@ -374,6 +376,7 @@ async def admin_delete_product(product_id: str, username: str = Depends(verify_t
     result = await db.custom_products.delete_one({"id": product_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Product not found")
+    await export_seed_data(db)
     return {"success": True, "productId": product_id}
 
 

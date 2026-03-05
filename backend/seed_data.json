@@ -12,8 +12,7 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:22:52.586717+00:00",
-      "promoDiscount": 15,
-      "passwordHash": "$2b$12$2OR2H/QJkXO6ft/4nQz8COGcyMlF0DjJPfGUukr9NDzQbF9N9Fdgq"
+      "promoDiscount": 15
     },
     {
       "partnerId": "f9642cbd-ef5",
@@ -27,8 +26,7 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:20:38.131475+00:00",
-      "promoDiscount": 15,
-      "passwordHash": "$2b$12$Pwbf0YS5nF/xLBjcvms5Du6m/jojpx8X1GBiP7IyXCRZYTNJBpfF."
+      "promoDiscount": 15
     },
     {
       "partnerId": "0f4c7235-3e1",
@@ -42,8 +40,7 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:19:34.222389+00:00",
-      "promoDiscount": 15,
-      "passwordHash": "$2b$12$iFrCWV8RL7JUUVjfccEFx.NcQmpgmf1BdMDBYXgFjHTTgXsIfdKhK"
+      "promoDiscount": 15
     },
     {
       "partnerId": "4d6c0fe5-f54",
@@ -58,8 +55,7 @@
       "paymentHandle": "5306465069",
       "createdAt": "2026-03-04T04:17:50.615632+00:00",
       "updatedAt": "2026-03-04T14:54:06.939865+00:00",
-      "promoDiscount": 15,
-      "passwordHash": "$2b$12$a5htleW7a/cBpYhqn698DOTFseNUs4gsJvNwpXoVco6w7EHKiPPJu"
+      "promoDiscount": 15
     },
     {
       "partnerId": "2a5ddc07-f46",
@@ -73,8 +69,7 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:16:28.579040+00:00",
-      "promoDiscount": 15,
-      "passwordHash": "$2b$12$Q8DvyNkOji37LquC9OkolO2Jnp8EqYJF97scH8F.aeXGQbS7XOYrC"
+      "promoDiscount": 15
     },
     {
       "partnerId": "2faf0806-c78",
@@ -89,8 +84,7 @@
       "updatedAt": "2026-03-04T15:09:25.199011+00:00",
       "compensationType": "reward_points",
       "rewardPointsPerPeriod": 20000,
-      "promoDiscount": 15.0,
-      "passwordHash": "$2b$12$ofr4wKe8TRvd6lCY1Sc9CucCx3aFReByxCu/65./Ym2yobSwuf.EW"
+      "promoDiscount": 15.0
     },
     {
       "partnerId": "abfe21b3-2f6",
@@ -102,8 +96,7 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-02-28T19:14:12.397556+00:00",
-      "promoDiscount": 0,
-      "passwordHash": "$2b$12$wr8RLstGkLU9p8yOP2tx4eYW3J5Xto7KbZIy2UoTyRklD.E1btO3e"
+      "promoDiscount": 0
     },
     {
       "partnerId": "7b1adb95-dc4",
@@ -118,8 +111,7 @@
       "updatedAt": "2026-03-04T04:57:57.071707+00:00",
       "compensationType": "revenue_share",
       "rewardPointsPerPeriod": 0,
-      "promoDiscount": 15.0,
-      "passwordHash": "$2b$12$v3n3fimb7V9v8yP76i.tu.CIuk0erqR.auW7u9WWEt3JSYbUQ8mci"
+      "promoDiscount": 15.0
     },
     {
       "partnerId": "2230f771-f9b",
@@ -132,8 +124,7 @@
       "paymentHandle": "555-123-4567",
       "createdAt": "2026-02-28T18:13:26.566952+00:00",
       "updatedAt": "2026-02-28T18:16:36.466857+00:00",
-      "promoDiscount": 0,
-      "passwordHash": "$2b$12$NHHq1kOeuza6i0zFVASbY.2U.b4iTx2Ec2cmqlhf3MkgfdNPcu/WK"
+      "promoDiscount": 0
     }
   ],
   "promo_codes": [
@@ -1375,76 +1366,6 @@
       "amount": 0.01,
       "status": "paid",
       "paidBy": "admin",
-      "createdAt": "2026-02-28T18:16:21.430373+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Feb 16-28",
-      "periodStart": "2026-02-16T00:00:00+00:00",
-      "periodEnd": "2026-02-28T23:59:59+00:00",
-      "amount": 0.01,
-      "status": "paid",
-      "paidBy": "admin",
-      "createdAt": "2026-02-28T18:16:36.895098+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Feb 2026 1st-15th",
-      "amount": 50.0,
-      "method": "cashapp",
-      "note": "Test payment",
-      "status": "paid",
-      "paidBy": "admin",
-      "createdAt": "2026-03-05T02:07:36.891392+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Test Period",
-      "amount": 100.0,
-      "method": "cashapp",
-      "note": "Test payment from pytest",
-      "status": "paid",
-      "paidBy": "admin",
-      "createdAt": "2026-03-05T02:11:15.204741+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Pytest Period",
-      "amount": 55.55,
-      "method": "paypal",
-      "note": "pytest-2a9ea236",
-      "status": "paid",
-      "paidBy": "admin",
-      "createdAt": "2026-03-05T02:11:15.894091+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Test Period",
-      "amount": 100.0,
-      "method": "cashapp",
-      "note": "Test payment from pytest",
-      "status": "paid",
-      "paidBy": "admin",
-      "createdAt": "2026-03-05T02:15:20.483532+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Pytest Period",
-      "amount": 55.55,
-      "method": "paypal",
-      "note": "pytest-49661482",
-      "status": "paid",
-      "paidBy": "admin",
-      "createdAt": "2026-03-05T02:15:21.267711+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Feb 16-28",
-      "periodStart": "2026-02-16T00:00:00+00:00",
-      "periodEnd": "2026-02-28T23:59:59+00:00",
-      "amount": 0.01,
-      "status": "paid",
-      "paidBy": "admin",
       "createdAt": "2026-02-28T18:16:36.895098+00:00"
     },
     {
@@ -1456,26 +1377,6 @@
       "status": "paid",
       "paidBy": "admin",
       "createdAt": "2026-02-28T18:16:21.430373+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Iter45 Test Period",
-      "amount": 75.0,
-      "method": "zelle",
-      "note": "pytest-iter45-074f1bc4",
-      "status": "paid",
-      "paidBy": "admin",
-      "createdAt": "2026-03-05T02:32:39.553675+00:00"
-    },
-    {
-      "partnerId": "2230f771-f9b",
-      "periodLabel": "Iter45 Test Period",
-      "amount": 75.0,
-      "method": "zelle",
-      "note": "pytest-iter45-acbd17c9",
-      "status": "paid",
-      "paidBy": "admin",
-      "createdAt": "2026-03-05T02:36:15.193133+00:00"
     }
   ],
   "loyalty_transactions": [

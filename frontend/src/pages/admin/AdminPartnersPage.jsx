@@ -222,6 +222,8 @@ export default function AdminPartnersPage() {
                         className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-7 w-16" placeholder="Rate" />
                       <Input type="number" value={editForm.promoDiscount ?? ''} onChange={e => setEditForm(f => ({...f, promoDiscount: parseFloat(e.target.value) || 0}))}
                         className="bg-[#0A0A0A] border-white/10 rounded-none text-white text-xs h-7 w-20" placeholder="Promo %" data-testid="edit-promo-discount" />
+                      <Input value={editForm.password || ''} onChange={e => setEditForm(f => ({...f, password: e.target.value}))}
+                        className="bg-[#0A0A0A] border-[#FF9500]/30 rounded-none text-white text-xs h-7 w-28" placeholder="New password" data-testid="edit-password" type="password" />
                     </div>
                     <div className="flex items-center gap-2">
                       <label className="flex items-center gap-1 cursor-pointer">

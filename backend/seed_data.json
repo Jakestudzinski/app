@@ -12,7 +12,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:22:52.586717+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$2OR2H/QJkXO6ft/4nQz8COGcyMlF0DjJPfGUukr9NDzQbF9N9Fdgq"
     },
     {
       "partnerId": "f9642cbd-ef5",
@@ -26,7 +27,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:20:38.131475+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$Pwbf0YS5nF/xLBjcvms5Du6m/jojpx8X1GBiP7IyXCRZYTNJBpfF."
     },
     {
       "partnerId": "0f4c7235-3e1",
@@ -40,7 +42,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:19:34.222389+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$iFrCWV8RL7JUUVjfccEFx.NcQmpgmf1BdMDBYXgFjHTTgXsIfdKhK"
     },
     {
       "partnerId": "4d6c0fe5-f54",
@@ -55,7 +58,8 @@
       "paymentHandle": "5306465069",
       "createdAt": "2026-03-04T04:17:50.615632+00:00",
       "updatedAt": "2026-03-04T14:54:06.939865+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$a5htleW7a/cBpYhqn698DOTFseNUs4gsJvNwpXoVco6w7EHKiPPJu"
     },
     {
       "partnerId": "2a5ddc07-f46",
@@ -69,7 +73,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-03-04T04:16:28.579040+00:00",
-      "promoDiscount": 15
+      "promoDiscount": 15,
+      "passwordHash": "$2b$12$Q8DvyNkOji37LquC9OkolO2Jnp8EqYJF97scH8F.aeXGQbS7XOYrC"
     },
     {
       "partnerId": "2faf0806-c78",
@@ -84,7 +89,8 @@
       "updatedAt": "2026-03-04T15:09:25.199011+00:00",
       "compensationType": "reward_points",
       "rewardPointsPerPeriod": 20000,
-      "promoDiscount": 15.0
+      "promoDiscount": 15.0,
+      "passwordHash": "$2b$12$ofr4wKe8TRvd6lCY1Sc9CucCx3aFReByxCu/65./Ym2yobSwuf.EW"
     },
     {
       "partnerId": "abfe21b3-2f6",
@@ -96,7 +102,8 @@
       "paymentMethod": null,
       "paymentHandle": null,
       "createdAt": "2026-02-28T19:14:12.397556+00:00",
-      "promoDiscount": 0
+      "promoDiscount": 0,
+      "passwordHash": "$2b$12$wr8RLstGkLU9p8yOP2tx4eYW3J5Xto7KbZIy2UoTyRklD.E1btO3e"
     },
     {
       "partnerId": "7b1adb95-dc4",
@@ -111,7 +118,8 @@
       "updatedAt": "2026-03-04T04:57:57.071707+00:00",
       "compensationType": "revenue_share",
       "rewardPointsPerPeriod": 0,
-      "promoDiscount": 15.0
+      "promoDiscount": 15.0,
+      "passwordHash": "$2b$12$v3n3fimb7V9v8yP76i.tu.CIuk0erqR.auW7u9WWEt3JSYbUQ8mci"
     },
     {
       "partnerId": "2230f771-f9b",
@@ -124,7 +132,8 @@
       "paymentHandle": "555-123-4567",
       "createdAt": "2026-02-28T18:13:26.566952+00:00",
       "updatedAt": "2026-02-28T18:16:36.466857+00:00",
-      "promoDiscount": 0
+      "promoDiscount": 0,
+      "passwordHash": "$2b$12$NHHq1kOeuza6i0zFVASbY.2U.b4iTx2Ec2cmqlhf3MkgfdNPcu/WK"
     }
   ],
   "promo_codes": [
@@ -3582,8 +3591,8 @@
         "city": "Council Bluffs",
         "isp": "Google LLC"
       },
-      "hits": 3,
-      "lastVisit": "2026-03-05T02:33:46.489085+00:00"
+      "hits": 4,
+      "lastVisit": "2026-03-05T02:36:15.693021+00:00"
     }
   ],
   "google_clicks": [
@@ -3625,5 +3634,470 @@
       "ip_address": "35.225.230.28",
       "createdAt": "2026-02-28T18:41:01.036686+00:00"
     }
-  ]
+  ],
+  "contact_messages": [
+    {
+      "id": "f4cceb42-95ea-4aad-afa4-40da81b6ae33",
+      "name": "TEST_User",
+      "email": "test@example.com",
+      "inquiryType": "General Inquiry",
+      "subject": "Test Subject",
+      "message": "This is a test message from automated tests.",
+      "createdAt": "2026-02-26T06:32:09.244304+00:00",
+      "status": "new"
+    },
+    {
+      "id": "2e951f3a-f229-4e2a-b6e2-1f5c8503c9dd",
+      "name": "Test Playwright User",
+      "email": "playwright@test.com",
+      "inquiryType": "Product Question",
+      "subject": "Automated Test Subject",
+      "message": "This is a test message from Playwright automated tests.",
+      "createdAt": "2026-02-26T06:33:56.067658+00:00",
+      "status": "new"
+    },
+    {
+      "id": "18eeea7e-08cc-448a-9dd3-3fb9bbeb57cd",
+      "name": "Normal User",
+      "email": "normal@test.com",
+      "inquiryType": "General",
+      "subject": "Test",
+      "message": "Hello",
+      "ip_address": "5.6.7.8",
+      "createdAt": "2026-02-26T20:51:45.911923+00:00",
+      "status": "new"
+    },
+    {
+      "id": "ddfeb8a0-6e68-4536-bf45-daf8027e61f9",
+      "name": "TEST_Contact",
+      "email": "test_contact@example.com",
+      "inquiryType": "general",
+      "subject": "Test Iteration 19",
+      "message": "This is a test message from iteration 19 testing.",
+      "ip_address": "104.198.214.223",
+      "createdAt": "2026-02-27T21:36:16.981298+00:00",
+      "status": "new"
+    },
+    {
+      "id": "0abcd6e2-0abc-4a82-9d67-81fb4ffb2291",
+      "name": "TEST_Contact",
+      "email": "test_contact@example.com",
+      "inquiryType": "general",
+      "subject": "Test Iteration 19",
+      "message": "This is a test message from iteration 19 testing.",
+      "ip_address": "104.198.214.223",
+      "createdAt": "2026-02-27T21:38:10.453729+00:00",
+      "status": "new"
+    },
+    {
+      "id": "c31e0b67-626e-4d68-aef6-adc90d3ed159",
+      "name": "Test",
+      "email": "test@test.com",
+      "inquiryType": "general",
+      "subject": "Test",
+      "message": "Test message",
+      "ip_address": "35.184.53.215",
+      "createdAt": "2026-03-04T03:40:00.814244+00:00",
+      "status": "new"
+    }
+  ],
+  "price_match_requests": [
+    {
+      "requestId": "1ccba4a0-5fa",
+      "email": "pricematch_test@test.com",
+      "customerName": "Price Match",
+      "tier": "Gold",
+      "productId": "bpc-157",
+      "competitorUrl": "https://www.peptidesciencesgroup.com/product/bpc-157-5mg/",
+      "claimedPrice": 35.0,
+      "status": "approved",
+      "adminResponse": "Your price match request has been approved! We've verified the competitor's price and beaten it by $1. Your new price has been applied and is valid for 24 hours.",
+      "createdAt": "2026-02-28T03:03:29.868875+00:00",
+      "matchedPrice": 34.0,
+      "respondedAt": "2026-02-28T03:03:37.360861+00:00",
+      "respondedBy": "admin",
+      "verifiedPrice": 35.0
+    },
+    {
+      "requestId": "3fb7414a-4fb",
+      "email": "pricematch_test@test.com",
+      "customerName": "Price Match",
+      "tier": "Gold",
+      "productId": "bpc-157",
+      "competitorUrl": "https://example-competitor.com/peptide-b8faddb4",
+      "claimedPrice": 35.99,
+      "status": "pending",
+      "adminResponse": null,
+      "createdAt": "2026-02-28T03:05:10.285638+00:00"
+    },
+    {
+      "requestId": "5fe36fa4-fdd",
+      "email": "pricematch_test@test.com",
+      "customerName": "Price Match",
+      "tier": "Gold",
+      "productId": "bpc-157",
+      "competitorUrl": "https://test-competitor-ad2cc777.com/peptide",
+      "claimedPrice": 38.5,
+      "status": "denied",
+      "adminResponse": "Test denial - URL could not be verified",
+      "createdAt": "2026-02-28T03:05:11.272904+00:00",
+      "respondedAt": "2026-02-28T03:05:11.377685+00:00",
+      "respondedBy": "admin"
+    },
+    {
+      "requestId": "5c9bc1eb-624",
+      "email": "pricematch_test@test.com",
+      "customerName": "Price Match",
+      "tier": "Gold",
+      "productId": "tb-500",
+      "competitorUrl": "https://approved-test-841c92a5.com/product",
+      "claimedPrice": 42.0,
+      "status": "approved",
+      "adminResponse": "Verified and approved - test",
+      "createdAt": "2026-02-28T03:05:11.488040+00:00",
+      "matchedPrice": 41.0,
+      "respondedAt": "2026-02-28T03:05:11.604502+00:00",
+      "respondedBy": "admin",
+      "verifiedPrice": 42.0
+    },
+    {
+      "requestId": "5cde3e8c-098",
+      "email": "pricematch_test@test.com",
+      "customerName": "Price Match",
+      "tier": "Gold",
+      "productId": "bpc-157",
+      "competitorUrl": "https://threshold-test-1d4bdda8.com/product",
+      "claimedPrice": 10.0,
+      "status": "below_threshold",
+      "adminResponse": "Price falls below our minimum threshold",
+      "createdAt": "2026-02-28T03:05:11.819796+00:00",
+      "respondedAt": "2026-02-28T03:05:11.969991+00:00",
+      "respondedBy": "admin"
+    },
+    {
+      "requestId": "a5dab493-d02",
+      "email": "pricematch_test@test.com",
+      "customerName": "Price Match",
+      "tier": "Gold",
+      "productId": "bpc-157",
+      "competitorUrl": "https://preload-test-4e93e5e4.com/product",
+      "claimedPrice": 39.0,
+      "status": "approved",
+      "adminResponse": "Your price match request has been approved! We've verified the competitor's price and beaten it by $1. Your new price has been applied and is valid for 24 hours.",
+      "createdAt": "2026-02-28T03:05:12.201404+00:00",
+      "matchedPrice": 38.0,
+      "respondedAt": "2026-02-28T03:05:12.303335+00:00",
+      "respondedBy": "admin",
+      "verifiedPrice": 39.0
+    },
+    {
+      "requestId": "92118126-be2",
+      "email": "pricematch_test@test.com",
+      "customerName": "Price Match",
+      "tier": "Gold",
+      "productId": "bpc157-10mg",
+      "competitorUrl": "https://fake-competitor-xyz123.com/peptide-product",
+      "claimedPrice": 35.0,
+      "status": "pending",
+      "adminResponse": null,
+      "createdAt": "2026-02-28T03:07:13.974395+00:00"
+    },
+    {
+      "requestId": "7ca1f1a1-707",
+      "email": "pricematch_test@test.com",
+      "customerName": "Price Match",
+      "tier": "Gold",
+      "productId": "tb-500",
+      "competitorUrl": "https://example.com/tb-500",
+      "claimedPrice": 42.0,
+      "status": "approved",
+      "adminResponse": "Your price match request has been approved! We've verified the competitor's price and beaten it by $1. Your new price has been applied and is valid for 24 hours.",
+      "createdAt": "2026-02-28T03:32:02.884527+00:00",
+      "matchedPrice": 41.0,
+      "respondedAt": "2026-02-28T03:32:03.121682+00:00",
+      "respondedBy": "admin",
+      "verifiedPrice": 42.0
+    },
+    {
+      "requestId": "f76e5c58-896",
+      "email": "gold_ratelimit_d9038924@test.com",
+      "customerName": "Gold RateLimit",
+      "tier": "Gold",
+      "productId": "bpc-157",
+      "competitorUrl": "https://competitor.com/test-product",
+      "claimedPrice": 35.0,
+      "status": "pending",
+      "adminResponse": null,
+      "ip_address": "34.170.12.145",
+      "createdAt": "2026-02-28T03:49:40.568391+00:00"
+    },
+    {
+      "requestId": "63c76b3e-8fa",
+      "email": "gold_ratelimit_120ad509@test.com",
+      "customerName": "Gold RateLimit",
+      "tier": "Gold",
+      "productId": "tb-500",
+      "competitorUrl": "https://competitor1.com/product",
+      "claimedPrice": 40.0,
+      "status": "pending",
+      "adminResponse": null,
+      "ip_address": "34.170.12.145",
+      "createdAt": "2026-02-28T03:49:41.423447+00:00"
+    }
+  ],
+  "price_match_log": [
+    {
+      "email": "test_gold_1772246114@test.com",
+      "productId": "bpc-157",
+      "competitorUrl": "https://httpbin.org/html",
+      "status": "verification_failed",
+      "error": "Could not extract a price from this page",
+      "createdAt": "2026-02-28T02:35:14.808731+00:00"
+    },
+    {
+      "email": "pricematch_test@test.com",
+      "productId": "bpc-157",
+      "competitorUrl": "https://www.peptidesciencesgroup.com/product/bpc-157-5mg/",
+      "status": "verification_failed",
+      "error": "Could not extract a price from this page",
+      "createdAt": "2026-02-28T02:59:20.378902+00:00"
+    },
+    {
+      "matchId": "752fe4e0-999",
+      "email": "pricematch_test@test.com",
+      "productId": "bpc-157",
+      "competitorUrl": "https://www.peptidesciencesgroup.com/product/bpc-157-5mg/",
+      "competitorPrice": 35.0,
+      "matchedPrice": 34.0,
+      "originalPrice": 45.0,
+      "status": "manual_approved",
+      "createdAt": "2026-02-28T03:03:37.371106+00:00"
+    },
+    {
+      "matchId": "b81a0261-710",
+      "email": "pricematch_test@test.com",
+      "productId": "tb-500",
+      "competitorUrl": "https://approved-test-841c92a5.com/product",
+      "competitorPrice": 42.0,
+      "matchedPrice": 41.0,
+      "originalPrice": 0,
+      "status": "manual_approved",
+      "createdAt": "2026-02-28T03:05:11.605699+00:00"
+    },
+    {
+      "matchId": "29ee6929-d60",
+      "email": "pricematch_test@test.com",
+      "productId": "bpc-157",
+      "competitorUrl": "https://preload-test-4e93e5e4.com/product",
+      "competitorPrice": 39.0,
+      "matchedPrice": 38.0,
+      "originalPrice": 45.0,
+      "status": "manual_approved",
+      "createdAt": "2026-02-28T03:05:12.304587+00:00"
+    },
+    {
+      "email": "pricematch_test@test.com",
+      "productId": "bpc157-10mg",
+      "competitorUrl": "https://fake-competitor-xyz123.com/peptide-product",
+      "status": "verification_failed",
+      "error": "Could not connect to the competitor URL",
+      "createdAt": "2026-02-28T03:07:09.899520+00:00"
+    },
+    {
+      "matchId": "90a16700-12e",
+      "email": "pricematch_test@test.com",
+      "productId": "tb-500",
+      "competitorUrl": "https://example.com/tb-500",
+      "competitorPrice": 42.0,
+      "matchedPrice": 41.0,
+      "originalPrice": 0,
+      "status": "manual_approved",
+      "createdAt": "2026-02-28T03:32:03.123299+00:00"
+    },
+    {
+      "email": "gold_ratelimit_d9038924@test.com",
+      "productId": "bpc-157",
+      "competitorUrl": "https://www.example-peptide-shop.com/bpc-157",
+      "status": "verification_failed",
+      "error": "Could not connect to the competitor URL",
+      "ip_address": "34.170.12.145",
+      "createdAt": "2026-02-28T03:49:40.444121+00:00"
+    }
+  ],
+  "price_match_floors": [
+    {
+      "productId": "bpc-157",
+      "floorPrice": 20.0,
+      "updatedAt": "2026-02-28T02:35:14.513773+00:00"
+    }
+  ],
+  "referral_logs": [
+    {
+      "id": "9f91093d-b79e-4526-9f2e-06c8179f2190",
+      "event": "program_toggled",
+      "data": {
+        "enabled": true,
+        "by": "admin",
+        "notified": false
+      },
+      "createdAt": "2026-02-26T08:00:17.461684+00:00"
+    },
+    {
+      "id": "0b09f3f7-e16d-4d95-bc08-17e5b70464a5",
+      "event": "program_toggled",
+      "data": {
+        "enabled": false,
+        "by": "admin",
+        "notified": false
+      },
+      "createdAt": "2026-02-26T08:00:17.667790+00:00"
+    },
+    {
+      "id": "de68f086-7ac4-4de7-bd34-72a3d304837d",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "12345",
+        "email": "test_wc@example.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T08:00:18.814165+00:00"
+    },
+    {
+      "id": "dcfa474f-f344-4ff9-8c7c-c34737bd22ad",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "73",
+        "email": "checkout-test@test.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T10:08:48.075252+00:00"
+    },
+    {
+      "id": "5b5101e1-f2d5-43ec-a26e-9f15ad82ffdb",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "74",
+        "email": "debug2@test.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T10:32:27.158370+00:00"
+    },
+    {
+      "id": "8240940b-92b6-42d0-abcf-1ef4fda4683d",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "75",
+        "email": "fulltest@test.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T10:50:02.393986+00:00"
+    },
+    {
+      "id": "905e5d12-7716-430a-a438-68a3963d81b5",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "83",
+        "email": "paytest@test.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T11:39:19.082882+00:00"
+    },
+    {
+      "id": "797f042b-bda1-4ac5-bccc-fc8d3df7adb9",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "85",
+        "email": "tverrett@gmail.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T11:45:02.684647+00:00"
+    },
+    {
+      "id": "e4fcddc1-e891-4951-b6dd-1f50c898a09a",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "86",
+        "email": "realtest@test.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T11:59:53.906218+00:00"
+    },
+    {
+      "id": "aaad5392-785f-46a1-9613-7dce0359354a",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "87",
+        "email": "sf@d.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T12:02:05.701246+00:00"
+    },
+    {
+      "id": "79d28ac0-c930-43df-8381-6e5b51828792",
+      "event": "wc_webhook_processed",
+      "data": {
+        "wcOrderId": "88",
+        "email": "dbtest@test.com",
+        "matchedOrders": 0
+      },
+      "createdAt": "2026-02-26T12:23:05.695502+00:00"
+    }
+  ],
+  "contest_winners": [
+    {
+      "id": "8c783081-ec92-4e38-be17-3ba838dba30b",
+      "email": "winner_test_333d13@test.com",
+      "contestCycleId": "cycle-20260301",
+      "promoCode": "WINNER-5D3FF5",
+      "awardedBy": "admin",
+      "awardedAt": "2026-02-26T13:23:03.798592+00:00",
+      "year": 2026
+    },
+    {
+      "id": "3a60ac1e-67e6-412c-81d5-b09f54c948b2",
+      "email": "winner_iter14_01322b@test.com",
+      "contestCycleId": "cycle-20260301",
+      "promoCode": "WINNER-80F464",
+      "awardedBy": "admin",
+      "awardedAt": "2026-02-26T13:33:48.131369+00:00",
+      "year": 2026
+    },
+    {
+      "id": "d7462ac4-b3a8-47a4-8592-c86d80650714",
+      "email": "email_test_fd81@test.com",
+      "contestCycleId": "cycle-20260301",
+      "promoCode": "WINNER-FFEFA5",
+      "awardedBy": "admin",
+      "awardedAt": "2026-02-26T13:33:48.501983+00:00",
+      "year": 2026
+    }
+  ],
+  "seo_settings": [
+    {
+      "key": "keywords",
+      "keywords": [
+        "research peptides",
+        "buy peptides",
+        "BPC-157",
+        "GHK-Cu",
+        "GLP-1",
+        "retatrutide",
+        "reta",
+        "biohacking",
+        "TB-500",
+        "MOTS-C",
+        "peptide shop",
+        "high purity peptides",
+        "peptide supplier",
+        "Red Pepper Labs",
+        "bulk peptides",
+        "NAD+",
+        "AOD-9604",
+        "ipamorelin",
+        "tesamorelin"
+      ],
+      "updatedAt": "2026-03-01T21:42:14.128037+00:00"
+    }
+  ],
+  "abandoned_carts": []
 }

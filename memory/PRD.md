@@ -1,68 +1,43 @@
 # Red Pepper Labs - Product Requirements Document
 
 ## CRITICAL: Post-Fork Data Migration
-**EVERY TIME this project is forked, the agent MUST pull live data from redpep.shop before doing anything else.** The live site has the real data (partners, pricing, stock, subscribers, visitors, etc.) that may not be in the forked database. Run this migration:
-```python
-# Login to live: POST https://redpep.shop/api/admin/login
-# Pull: GET /api/admin/partners, /api/admin/promo-codes, /api/pricing, /api/stock, 
-#        /api/admin/subscribers, /api/admin/visitor-ips, /api/admin/visitors
-# Import into DB (DB_NAME from backend/.env) and re-export seed_data.json
-```
-The seed_data.json in the backend directory is the persistence mechanism. It stores ALL critical data and restores it on fresh deployments. Visitor logs must NEVER be reset — they are a permanent counter.
+**EVERY TIME this project is forked, the agent MUST pull live data from redpep.shop before doing anything else.**
+The live site has the real data that may not be in the forked database. Steps:
+1. Login to live admin: `POST https://redpep.shop/api/admin/login`
+2. Pull all data: partners, promo codes, pricing, stock, subscribers, visitor IPs
+3. Import into the correct DB (check `DB_NAME` in backend/.env — currently `test_database`)
+4. Include passwordHash for partners (admin API strips it — use direct DB query or set new passwords)
+5. Re-export seed_data.json via `export_seed_data(db)`
 
-## Original Problem Statement
-Build a professional and trustworthy peptide website named "Red Pepper Labs," modeled after helivexlabs.com. Full-featured e-commerce with admin panel, partner/affiliate program, loyalty system, and advanced analytics.
+**Partner default passwords** (set during migration, user should update):
+All partners have their username as the default password (e.g., karen/karen, prettipeppa/prettipeppa).
+Admin can reset any partner password from the admin Partners page (edit → "New password" field).
+
+## Data Persistence
+The `seed_data.json` file in `/app/backend/` stores ALL 25 collections:
+- Partners (with passwordHash), Promo codes, Product pricing, Product stock
+- Newsletter subscribers, Customers (with reward points), Loyalty transactions
+- Partner commissions, Partner payouts, Partner clicks
+- App settings, Orders, Reviews, Custom products
+- Visitors, Visitor logs (NEVER reset), Google clicks (NEVER reset)
+- Contact messages, Price match requests/log/floors
+- Referral logs, Contest winners, SEO settings, Abandoned carts
+
+Auto-imported on deployment if collections are empty. Auto-exported on every admin change.
 
 ## Core Architecture
 - **Frontend**: React (port 3000) with Tailwind CSS + Shadcn/UI
-- **Backend**: FastAPI (port 8001) with MongoDB (DB: test_database from .env)
+- **Backend**: FastAPI (port 8001) with MongoDB (DB_NAME from .env)
 - **Domain**: redpep.shop
 - **Third-party**: WooCommerce (checkout/payments), SMTP (Hostinger), ip-api.com (geolocation)
 
-## What's Been Implemented
-
-### Admin Dashboard (/admin)
-- **Live Visitor Feed** panel showing IP addresses with geolocation and daily logs in a scrollable format
-- New visitor flash animation (red highlight that fades over 3 seconds)
-- Tabs: IP Addresses view and Daily Log view
-- Auto-refresh every 30 seconds
-- Red visitor stat labels (today, week, month, total) in top bar
-- **Google Clicks Tracker** — tracks utm_source=google, daily/monthly stats
-- Revenue breakdown, WooCommerce balance, partner broadcast banner
-- Top products, order trends, status breakdown
-
-### Data Persistence (seed_export.py)
-**17 collections auto-exported to seed_data.json:**
-- Partners (9), Promo codes (16), Product pricing (35), Product stock (31)
-- Newsletter subscribers (13), Customers (with reward points)
-- Partner commissions, Partner payouts
-- Loyalty transactions, App settings
-- Orders, Reviews, Custom products
-- **Visitors** — NEVER reset, permanent counter
-- **Visitor logs** (daily records) — NEVER reset
-- **Google clicks** — NEVER reset
-- **Partner clicks** — NEVER reset
-
-### Partner Portal (/partners)
-- Payment history with method and note display
-- Commission tracking, click tracking, buyer list
-- Broadcast banner, geo stats
-
-### Customer Features
-- Account with **Lifetime Points Earned** display
-- Loyalty tier system, order history, reviews
-- Admin Loyalty page shows **Lifetime** column
-- Admin Customer Analytics shows **Lifetime Pts** column
-
 ## Key Credentials
 - **Admin**: admin / Peptiderichgang
-- **Partner (test)**: testinfluencer
+- **Partners**: username = password (karen/karen, prettipeppa/prettipeppa, etc.)
 
 ## Prioritized Backlog
-
 ### P1
 - Centralize Product Data — replace static productData.js with GET /api/products
 - Batch Number Lookup Tool — customer-facing product authenticity verification
-
 ### P2
 - Blog/Research section (deferred indefinitely)

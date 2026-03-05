@@ -33,6 +33,14 @@ async def export_seed_data(db):
         visitor_logs = await db.visitor_logs.find({}, {"_id": 0}).to_list(100000)
         google_clicks = await db.google_clicks.find({}, {"_id": 0}).to_list(100000)
         partner_clicks = await db.partner_clicks.find({}, {"_id": 0}).to_list(100000)
+        contact_messages = await db.contact_messages.find({}, {"_id": 0}).to_list(5000)
+        price_match_requests = await db.price_match_requests.find({}, {"_id": 0}).to_list(5000)
+        price_match_log = await db.price_match_log.find({}, {"_id": 0}).to_list(5000)
+        price_match_floors = await db.price_match_floors.find({}, {"_id": 0}).to_list(500)
+        referral_logs = await db.referral_logs.find({}, {"_id": 0}).to_list(50000)
+        contest_winners = await db.contest_winners.find({}, {"_id": 0}).to_list(1000)
+        seo_settings = await db.seo_settings.find({}, {"_id": 0}).to_list(100)
+        abandoned_carts = await db.abandoned_carts.find({}, {"_id": 0}).to_list(50000)
 
         seed = {
             "partners": partners,
@@ -52,6 +60,14 @@ async def export_seed_data(db):
             "visitor_logs": visitor_logs,
             "google_clicks": google_clicks,
             "partner_clicks": partner_clicks,
+            "contact_messages": contact_messages,
+            "price_match_requests": price_match_requests,
+            "price_match_log": price_match_log,
+            "price_match_floors": price_match_floors,
+            "referral_logs": referral_logs,
+            "contest_winners": contest_winners,
+            "seo_settings": seo_settings,
+            "abandoned_carts": abandoned_carts,
         }
 
         with open(SEED_FILE, "w") as f:
@@ -220,6 +236,62 @@ async def import_seed_data(db):
         for c in seed["partner_clicks"]:
             await db.partner_clicks.insert_one(c)
         logger.info(f"Imported {len(seed['partner_clicks'])} partner click(s) from seed file")
+        imported = True
+
+    # Contact messages
+    if await db.contact_messages.count_documents({}) == 0 and seed.get("contact_messages"):
+        for m in seed["contact_messages"]:
+            await db.contact_messages.insert_one(m)
+        logger.info(f"Imported {len(seed['contact_messages'])} contact message(s) from seed file")
+        imported = True
+
+    # Price match requests
+    if await db.price_match_requests.count_documents({}) == 0 and seed.get("price_match_requests"):
+        for r in seed["price_match_requests"]:
+            await db.price_match_requests.insert_one(r)
+        logger.info(f"Imported {len(seed['price_match_requests'])} price match request(s) from seed file")
+        imported = True
+
+    # Price match log
+    if await db.price_match_log.count_documents({}) == 0 and seed.get("price_match_log"):
+        for l in seed["price_match_log"]:
+            await db.price_match_log.insert_one(l)
+        logger.info(f"Imported {len(seed['price_match_log'])} price match log(s) from seed file")
+        imported = True
+
+    # Price match floors
+    if await db.price_match_floors.count_documents({}) == 0 and seed.get("price_match_floors"):
+        for f in seed["price_match_floors"]:
+            await db.price_match_floors.insert_one(f)
+        logger.info(f"Imported {len(seed['price_match_floors'])} price match floor(s) from seed file")
+        imported = True
+
+    # Referral logs
+    if await db.referral_logs.count_documents({}) == 0 and seed.get("referral_logs"):
+        for r in seed["referral_logs"]:
+            await db.referral_logs.insert_one(r)
+        logger.info(f"Imported {len(seed['referral_logs'])} referral log(s) from seed file")
+        imported = True
+
+    # Contest winners
+    if await db.contest_winners.count_documents({}) == 0 and seed.get("contest_winners"):
+        for w in seed["contest_winners"]:
+            await db.contest_winners.insert_one(w)
+        logger.info(f"Imported {len(seed['contest_winners'])} contest winner(s) from seed file")
+        imported = True
+
+    # SEO settings
+    if await db.seo_settings.count_documents({}) == 0 and seed.get("seo_settings"):
+        for s in seed["seo_settings"]:
+            await db.seo_settings.insert_one(s)
+        logger.info(f"Imported {len(seed['seo_settings'])} SEO setting(s) from seed file")
+        imported = True
+
+    # Abandoned carts
+    if await db.abandoned_carts.count_documents({}) == 0 and seed.get("abandoned_carts"):
+        for c in seed["abandoned_carts"]:
+            await db.abandoned_carts.insert_one(c)
+        logger.info(f"Imported {len(seed['abandoned_carts'])} abandoned cart(s) from seed file")
         imported = True
 
     return imported

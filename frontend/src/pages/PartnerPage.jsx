@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePartnerAuth } from '../context/PartnerAuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History, Copy, Link2, Megaphone, X } from 'lucide-react';
+import { DollarSign, TrendingUp, Users, MousePointerClick, CreditCard, Mail, LogOut, ChevronRight, Flame, Eye, Calendar, History, Copy, Link2, Megaphone, X, MapPin } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -83,6 +83,7 @@ const PartnerDashboardContent = () => {
   const [showBuyers, setShowBuyers] = useState(false);
   const [urlCopied, setUrlCopied] = useState(false);
   const [broadcastBanner, setBroadcastBanner] = useState(null);
+  const [geoStats, setGeoStats] = useState(null);
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 
   const copyPartnerUrl = () => {
@@ -98,6 +99,7 @@ const PartnerDashboardContent = () => {
     fetch(`${API}/api/partner-banner`).then(r => r.json()).then(b => {
       if (b && b.enabled) setBroadcastBanner(b);
     }).catch(() => {});
+    fetch(`${API}/api/visitor-geo-stats`).then(r => r.json()).then(setGeoStats).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -229,6 +231,45 @@ const PartnerDashboardContent = () => {
           </div>
           <p className="text-[10px] text-[#A1A1AA] mt-2">Share this link with your audience. When they use it, your promo code is auto-applied at checkout.</p>
         </div>
+
+        {/* Visitor Geo Stats — Most visited states */}
+        {geoStats && (geoStats.today?.length > 0 || geoStats.week?.length > 0 || geoStats.month?.length > 0) && (
+          <div className="mb-6 bg-[#111] border border-white/5 p-4" data-testid="partner-geo-stats">
+            <div className="flex items-center gap-2 mb-3">
+              <MapPin className="w-4 h-4 text-[#34C759]" />
+              <span className="text-xs font-bold text-white uppercase tracking-wider">Top Visitor States</span>
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <p className="text-[10px] text-[#52525B] uppercase mb-1.5">Today</p>
+                {geoStats.today?.length > 0 ? geoStats.today.map((s, i) => (
+                  <div key={i} className="flex items-center justify-between mb-1">
+                    <span className="text-xs text-[#A1A1AA]">{s.state}</span>
+                    <span className="text-[10px] text-white font-semibold">{s.visits}</span>
+                  </div>
+                )) : <p className="text-[10px] text-[#52525B] italic">No data</p>}
+              </div>
+              <div>
+                <p className="text-[10px] text-[#52525B] uppercase mb-1.5">This Week</p>
+                {geoStats.week?.length > 0 ? geoStats.week.map((s, i) => (
+                  <div key={i} className="flex items-center justify-between mb-1">
+                    <span className="text-xs text-[#A1A1AA]">{s.state}</span>
+                    <span className="text-[10px] text-white font-semibold">{s.visits}</span>
+                  </div>
+                )) : <p className="text-[10px] text-[#52525B] italic">No data</p>}
+              </div>
+              <div>
+                <p className="text-[10px] text-[#52525B] uppercase mb-1.5">This Month</p>
+                {geoStats.month?.length > 0 ? geoStats.month.map((s, i) => (
+                  <div key={i} className="flex items-center justify-between mb-1">
+                    <span className="text-xs text-[#A1A1AA]">{s.state}</span>
+                    <span className="text-[10px] text-white font-semibold">{s.visits}</span>
+                  </div>
+                )) : <p className="text-[10px] text-[#52525B] italic">No data</p>}
+              </div>
+            </div>
+          </div>
+        )}
         {tab === 'dashboard' && (
           <div className="space-y-6">
             {/* Total Stats */}

@@ -102,6 +102,20 @@ async def admin_get_visitors(username: str = Depends(verify_token)):
     prev_month_count = await count_unique({"date": {"$gte": prev_month_start, "$lte": prev_month_end_str}})
     prev_month_hits = await count_hits({"date": {"$gte": prev_month_start, "$lte": prev_month_end_str}})
 
+    async def top_state(date_filter):
+        pipeline = [
+            {"$match": {**date_filter, "geo.region": {"$exists": True, "$ne": ""}}},
+            {"$group": {"_id": "$geo.region", "count": {"$sum": 1}}},
+            {"$sort": {"count": -1}},
+            {"$limit": 1},
+        ]
+        result = await db.visitor_logs.aggregate(pipeline).to_list(1)
+        return result[0]["_id"] if result else None
+
+    top_state_today = await top_state({"date": today})
+    top_state_week = await top_state({"date": {"$gte": week_start}})
+    top_state_month = await top_state({"date": {"$gte": month_start}})
+
     return {
         "totalUnique": total_unique, "totalHits": total_hits,
         "today": today_count, "todayHits": today_hits,
@@ -110,6 +124,9 @@ async def admin_get_visitors(username: str = Depends(verify_token)):
         "prevWeek": prev_week_count, "prevWeekHits": prev_week_hits,
         "thisMonth": month_count, "thisMonthHits": month_hits,
         "prevMonth": prev_month_count, "prevMonthHits": prev_month_hits,
+        "topStateToday": top_state_today,
+        "topStateWeek": top_state_week,
+        "topStateMonth": top_state_month,
     }
 
 
@@ -128,13 +145,14 @@ async def admin_get_visitor_log(username: str = Depends(verify_token)):
 
 @router.get("/admin/visitor-ips")
 async def admin_get_visitor_ips(username: str = Depends(verify_token)):
-    """Get individual visitor IPs with geolocation, hit counts, and last seen."""
+    """Get individual visitor IPs with geolocation, hit counts, timestamps."""
     pipeline = [
         {"$group": {
             "_id": "$ip",
             "totalHits": {"$sum": "$hits"},
             "firstSeen": {"$min": "$date"},
             "lastSeen": {"$max": "$date"},
+            "lastVisit": {"$max": "$lastVisit"},
             "daysActive": {"$addToSet": "$date"},
             "geo": {"$first": "$geo"},
         }},
@@ -144,6 +162,7 @@ async def admin_get_visitor_ips(username: str = Depends(verify_token)):
             "totalHits": 1,
             "firstSeen": 1,
             "lastSeen": 1,
+            "lastVisit": 1,
             "daysActive": {"$size": "$daysActive"},
             "geo": 1,
         }},

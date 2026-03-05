@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { LayoutDashboard, Package, Users, MessageSquare, LogOut, Send, Tag, ShoppingCart, Share2, Star, Boxes, Award, Eye, TrendingUp, TrendingDown, Minus, X, PlusCircle, Crown, Handshake, BarChart3, MapPin, Globe, Wifi } from 'lucide-react';
+import { LayoutDashboard, Package, Users, MessageSquare, LogOut, Send, Tag, ShoppingCart, Share2, Star, Boxes, Award, Eye, TrendingUp, TrendingDown, Minus, X, PlusCircle, Crown, Handshake, BarChart3, MapPin, Globe, Wifi, Clock } from 'lucide-react';
 
 const navItems = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
@@ -131,18 +131,21 @@ export default function AdminLayout() {
                 <span className="text-xs text-white font-semibold">{visitors.today}</span>
                 <span className="text-[10px] text-[#52525B]">today</span>
                 <Trend current={visitors.today} previous={visitors.yesterday} />
+                {visitors.topStateToday && <span className="text-[9px] text-[#34C759] font-medium">{visitors.topStateToday}</span>}
               </div>
               <div className="h-4 w-px bg-white/10" />
               <div className="flex items-center gap-1.5">
                 <span className="text-xs text-white font-semibold">{visitors.thisWeek}</span>
                 <span className="text-[10px] text-[#52525B]">week</span>
                 <Trend current={visitors.thisWeek} previous={visitors.prevWeek} />
+                {visitors.topStateWeek && <span className="text-[9px] text-[#007AFF] font-medium">{visitors.topStateWeek}</span>}
               </div>
               <div className="h-4 w-px bg-white/10" />
               <div className="flex items-center gap-1.5">
                 <span className="text-xs text-white font-semibold">{visitors.thisMonth}</span>
                 <span className="text-[10px] text-[#52525B]">month</span>
                 <Trend current={visitors.thisMonth} previous={visitors.prevMonth} />
+                {visitors.topStateMonth && <span className="text-[9px] text-[#FF9500] font-medium">{visitors.topStateMonth}</span>}
               </div>
               <div className="h-4 w-px bg-white/10" />
               <div className="flex items-center gap-1.5">
@@ -235,8 +238,16 @@ export default function AdminLayout() {
                           )}
                           <div className="flex items-center gap-3 text-[10px] text-[#52525B]">
                             <span>{v.daysActive} day{v.daysActive !== 1 ? 's' : ''} active</span>
-                            <span>Last: {v.lastSeen}</span>
+                            <span>First: {v.firstSeen}</span>
                           </div>
+                          {v.lastVisit && (
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <Clock className="w-3 h-3 text-[#52525B]" />
+                              <span className="text-[10px] text-[#A1A1AA]">
+                                Last visit: {new Date(v.lastVisit).toLocaleString()}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

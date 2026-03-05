@@ -378,3 +378,35 @@ async def public_partner_banner():
         "message": banner.get("message", ""),
         "type": banner.get("type", "info"),
     }
+
+
+
+@router.get("/visitor-geo-stats")
+async def public_visitor_geo_stats():
+    """Public geo stats for partner portal — top states for day/week/month."""
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    week_start = (now - timedelta(days=now.weekday())).strftime("%Y-%m-%d")
+    month_start = now.strftime("%Y-%m-01")
+
+    async def top_state(date_filter):
+        pipeline = [
+            {"$match": {**date_filter, "geo.region": {"$exists": True, "$ne": ""}}},
+            {"$group": {"_id": "$geo.region", "count": {"$sum": 1}}},
+            {"$sort": {"count": -1}},
+            {"$limit": 3},
+        ]
+        return await db.visitor_logs.aggregate(pipeline).to_list(3)
+
+    today_states = await top_state({"date": today})
+    week_states = await top_state({"date": {"$gte": week_start}})
+    month_states = await top_state({"date": {"$gte": month_start}})
+
+    def fmt(states):
+        return [{"state": s["_id"], "visits": s["count"]} for s in states]
+
+    return {
+        "today": fmt(today_states),
+        "week": fmt(week_states),
+        "month": fmt(month_states),
+    }

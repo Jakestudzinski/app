@@ -235,7 +235,7 @@ export default function AdminDashboard() {
                         </div>
                         <div className="flex items-center gap-3 shrink-0 ml-2">
                           <span className="text-[#52525B]">{v.totalHits} hit{v.totalHits !== 1 ? 's' : ''}</span>
-                          <span className="text-[#52525B]">{v.lastSeen}</span>
+                          <span className="text-[#52525B]">{v.lastVisit ? new Date(v.lastVisit).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : v.lastSeen}</span>
                         </div>
                       </div>
                     );

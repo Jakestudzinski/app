@@ -166,7 +166,7 @@ async def admin_get_visitor_ips(username: str = Depends(verify_token)):
             "daysActive": {"$size": "$daysActive"},
             "geo": 1,
         }},
-        {"$sort": {"lastSeen": -1}},
+        {"$sort": {"lastVisit": -1}},
         {"$limit": 200},
     ]
     visitors = await db.visitor_logs.aggregate(pipeline).to_list(200)

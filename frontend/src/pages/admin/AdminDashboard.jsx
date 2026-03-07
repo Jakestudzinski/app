@@ -21,6 +21,7 @@ export default function AdminDashboard() {
   const [accessCode, setAccessCode] = useState('');
   const [accessCodeEdit, setAccessCodeEdit] = useState('');
   const [accessCodeEnabled, setAccessCodeEnabled] = useState(true);
+  const [accessCodeEnabledOrig, setAccessCodeEnabledOrig] = useState(true);
   const [accessCodeSaving, setAccessCodeSaving] = useState(false);
   const [accessCodeMsg, setAccessCodeMsg] = useState('');
   const API = process.env.REACT_APP_BACKEND_URL;
@@ -55,7 +56,7 @@ export default function AdminDashboard() {
       setWcBalance(w);
       if (b) setBanner({ enabled: b.enabled || false, message: b.message || '', type: b.type || 'info' });
       setGoogleClicks(gc);
-      if (ac) { setAccessCode(ac.code || '9876'); setAccessCodeEdit(ac.code || '9876'); setAccessCodeEnabled(ac.enabled !== false); }
+      if (ac) { setAccessCode(ac.code || '9876'); setAccessCodeEdit(ac.code || '9876'); setAccessCodeEnabled(ac.enabled !== false); setAccessCodeEnabledOrig(ac.enabled !== false); }
     });
     fetchVisitorFeed();
     const interval = setInterval(fetchVisitorFeed, 30000);
@@ -85,6 +86,7 @@ export default function AdminDashboard() {
     });
     if (res.ok) {
       setAccessCode(accessCodeEdit.trim());
+      setAccessCodeEnabledOrig(accessCodeEnabled);
       setAccessCodeMsg('Saved');
       setTimeout(() => setAccessCodeMsg(''), 2000);
     }
@@ -407,7 +409,7 @@ export default function AdminDashboard() {
                 />
                 <Button
                   onClick={saveAccessCode}
-                  disabled={accessCodeSaving || (accessCodeEdit === accessCode && accessCodeEnabled === (accessCodeEnabled))}
+                  disabled={accessCodeSaving || (accessCodeEdit === accessCode && accessCodeEnabled === accessCodeEnabledOrig)}
                   className={`rounded-none h-9 px-4 text-sm font-bold ${accessCodeMsg ? 'bg-[#34C759] hover:bg-[#34C759]' : 'bg-[#FF3B30] hover:bg-[#D62F24]'} text-white`}
                   data-testid="save-access-code-btn"
                 >

@@ -147,6 +147,7 @@ async def admin_get_visitor_log(username: str = Depends(verify_token)):
 async def admin_get_visitor_ips(username: str = Depends(verify_token)):
     """Get individual visitor IPs with geolocation, hit counts, timestamps."""
     pipeline = [
+        {"$sort": {"lastVisit": -1}},
         {"$group": {
             "_id": "$ip",
             "totalHits": {"$sum": "$hits"},
@@ -155,7 +156,7 @@ async def admin_get_visitor_ips(username: str = Depends(verify_token)):
             "lastVisit": {"$max": "$lastVisit"},
             "daysActive": {"$addToSet": "$date"},
             "geo": {"$first": "$geo"},
-            "dob": {"$last": "$dob"},
+            "dob": {"$first": "$dob"},
         }},
         {"$project": {
             "_id": 0,

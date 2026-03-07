@@ -48,8 +48,8 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
-- 2026-03-07: DOB logging — visitor DOB entered on age verification screen is stored with visitor log. Admin Live Visitor Feed shows Age & DOB in orange next to each visitor.
-- 2026-03-07: Access code toggle + DOB — admin can toggle passcode on/off from dashboard. Age verification now uses Date of Birth input instead of age dropdown. Under-21 DOBs are rejected.
+- 2026-03-07: DOB logging fix — track-visit now fires AFTER verification (not on mount), so DOB is reliably captured. DOB cross-reference note added to verification screen. IP confirmed logged on all orders.
+- 2026-03-07: Access code toggle + DOB — admin can toggle passcode on/off from dashboard. Age verification uses DOB input. Under-21 DOBs are rejected.
 - 2026-03-07: Order ban system — IP logging on every order, admin Order Bans page to ban/unban IPs, states, zip codes, names, emails.
 - 2026-03-07: Site access code gate — users must enter code (default: 9876) on age verification page. Admin can change code from dashboard. Legal disclaimer (503A/503B/FDA) prominently displayed.
 - 2026-03-05: Partner portal visitor stats — simplified geo stats to today-only with no numbers, added Recent Visitors feed showing location/hits/time (no IPs)

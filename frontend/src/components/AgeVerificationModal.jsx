@@ -167,6 +167,9 @@ export const AgeVerificationModal = ({ onVerified }) => {
               className="w-full bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white [color-scheme:dark]"
               data-testid="dob-input"
             />
+            <p className="text-[10px] text-[#FF9500] mt-1.5">
+              Your date of birth will be cross-referenced at checkout to ensure validity and prevent fraudulent orders.
+            </p>
           </div>
 
           {/* Checkbox */}

@@ -384,10 +384,11 @@ async def public_partner_banner():
 
 @router.get("/access-code")
 async def get_access_code():
-    """Get the current site access code."""
+    """Get the current site access code and enabled status."""
     setting = await db.app_settings.find_one({"key": "access_code"}, {"_id": 0})
     code = setting.get("code", "9876") if setting else "9876"
-    return {"code": code}
+    enabled = setting.get("enabled", True) if setting else True
+    return {"code": code, "enabled": enabled}
 
 
 

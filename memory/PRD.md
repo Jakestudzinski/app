@@ -48,7 +48,8 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
-- 2026-03-07: Order ban system — IP logging on every order (`clientIp` field), admin Order Bans page to ban/unban IPs, states, zip codes, names, emails. Banned entities are checked before order creation and block with 403. Bans persist via seed_data.json.
+- 2026-03-07: Access code toggle + DOB — admin can toggle passcode on/off from dashboard. Age verification now uses Date of Birth input instead of age dropdown. Under-21 DOBs are rejected.
+- 2026-03-07: Order ban system — IP logging on every order, admin Order Bans page to ban/unban IPs, states, zip codes, names, emails.
 - 2026-03-07: Site access code gate — users must enter code (default: 9876) on age verification page. Admin can change code from dashboard. Legal disclaimer (503A/503B/FDA) prominently displayed.
 - 2026-03-05: Partner portal visitor stats — simplified geo stats to today-only with no numbers, added Recent Visitors feed showing location/hits/time (no IPs)
 - 2026-03-05: Inventory sync — custom products added via Products page now auto-appear on Inventory page with all controls

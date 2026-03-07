@@ -20,6 +20,7 @@ export default function AdminDashboard() {
   const prevVisitorIpsRef = useRef(new Set());
   const [accessCode, setAccessCode] = useState('');
   const [accessCodeEdit, setAccessCodeEdit] = useState('');
+  const [accessCodeEnabled, setAccessCodeEnabled] = useState(true);
   const [accessCodeSaving, setAccessCodeSaving] = useState(false);
   const [accessCodeMsg, setAccessCodeMsg] = useState('');
   const API = process.env.REACT_APP_BACKEND_URL;
@@ -54,7 +55,7 @@ export default function AdminDashboard() {
       setWcBalance(w);
       if (b) setBanner({ enabled: b.enabled || false, message: b.message || '', type: b.type || 'info' });
       setGoogleClicks(gc);
-      if (ac) { setAccessCode(ac.code || '9876'); setAccessCodeEdit(ac.code || '9876'); }
+      if (ac) { setAccessCode(ac.code || '9876'); setAccessCodeEdit(ac.code || '9876'); setAccessCodeEnabled(ac.enabled !== false); }
     });
     fetchVisitorFeed();
     const interval = setInterval(fetchVisitorFeed, 30000);
@@ -80,7 +81,7 @@ export default function AdminDashboard() {
     const res = await fetch(`${API}/api/admin/access-code`, {
       method: 'PUT',
       headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: accessCodeEdit.trim() }),
+      body: JSON.stringify({ code: accessCodeEdit.trim(), enabled: accessCodeEnabled }),
     });
     if (res.ok) {
       setAccessCode(accessCodeEdit.trim());
@@ -388,16 +389,25 @@ export default function AdminDashboard() {
                   <p className="text-[10px] text-[#52525B]">Required on the age verification page to enter the site</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setAccessCodeEnabled(!accessCodeEnabled)}
+                  className={`relative w-10 h-5 rounded-full transition-colors ${accessCodeEnabled ? 'bg-[#34C759]' : 'bg-[#52525B]'}`}
+                  data-testid="access-code-toggle"
+                >
+                  <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${accessCodeEnabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                </button>
+                <span className="text-[10px] text-[#A1A1AA] w-6">{accessCodeEnabled ? 'ON' : 'OFF'}</span>
                 <Input
                   value={accessCodeEdit}
                   onChange={e => setAccessCodeEdit(e.target.value)}
-                  className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-9 w-32 text-center font-mono tracking-wider"
+                  disabled={!accessCodeEnabled}
+                  className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-9 w-32 text-center font-mono tracking-wider disabled:opacity-40"
                   data-testid="access-code-input-admin"
                 />
                 <Button
                   onClick={saveAccessCode}
-                  disabled={accessCodeSaving || accessCodeEdit === accessCode}
+                  disabled={accessCodeSaving || (accessCodeEdit === accessCode && accessCodeEnabled === (accessCodeEnabled))}
                   className={`rounded-none h-9 px-4 text-sm font-bold ${accessCodeMsg ? 'bg-[#34C759] hover:bg-[#34C759]' : 'bg-[#FF3B30] hover:bg-[#D62F24]'} text-white`}
                   data-testid="save-access-code-btn"
                 >

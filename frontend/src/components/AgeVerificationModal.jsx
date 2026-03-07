@@ -1,16 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, ChevronDown, ShieldCheck, Lock } from 'lucide-react';
+import { AlertTriangle, ShieldCheck, Lock } from 'lucide-react';
 import { Checkbox } from './ui/checkbox';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './ui/select';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -41,46 +34,50 @@ These terms are governed by the laws of the State of Florida, USA. Any disputes 
 CHANGES TO TERMS
 We may update these terms at any time. Continued use of the site constitutes acceptance of the updated terms.`;
 
+function getAge(dob) {
+  const today = new Date();
+  const birth = new Date(dob);
+  if (isNaN(birth.getTime())) return null;
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+  return age;
+}
+
 export const AgeVerificationModal = ({ onVerified }) => {
-  const [age, setAge] = useState('');
+  const [dob, setDob] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [accessCode, setAccessCode] = useState('');
   const [correctCode, setCorrectCode] = useState('');
+  const [codeEnabled, setCodeEnabled] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch(`${API}/api/access-code`).then(r => r.json()).then(d => setCorrectCode(d.code || '9876')).catch(() => setCorrectCode('9876'));
+    fetch(`${API}/api/access-code`)
+      .then(r => r.json())
+      .then(d => {
+        setCorrectCode(d.code || '9876');
+        setCodeEnabled(d.enabled !== false);
+      })
+      .catch(() => { setCorrectCode('9876'); setCodeEnabled(true); });
   }, []);
 
   const handleEnter = () => {
-    if (!accessCode.trim()) {
-      setError('Please enter the access code');
-      return;
+    if (codeEnabled) {
+      if (!accessCode.trim()) { setError('Please enter the access code'); return; }
+      if (accessCode.trim() !== correctCode) { setError('Invalid access code'); return; }
     }
-    if (accessCode.trim() !== correctCode) {
-      setError('Invalid access code');
-      return;
-    }
-    if (!age) {
-      setError('Please select your age');
-      return;
-    }
-    if (parseInt(age) < 21) {
-      setError('You must be 21 or older to enter this site');
-      return;
-    }
-    if (!agreedToTerms) {
-      setError('You must agree to the terms and conditions');
-      return;
-    }
-    
+    if (!dob) { setError('Please enter your date of birth'); return; }
+    const age = getAge(dob);
+    if (age === null) { setError('Please enter a valid date of birth'); return; }
+    if (age < 21) { setError('You must be 21 or older to enter this site'); return; }
+    if (!agreedToTerms) { setError('You must agree to the terms and conditions'); return; }
+
     localStorage.setItem('redpep_age_verified', 'true');
     onVerified();
   };
 
-  const handleExit = () => {
-    window.location.href = 'https://google.com';
-  };
+  const handleExit = () => { window.location.href = 'https://google.com'; };
 
   return (
     <AnimatePresence>
@@ -91,28 +88,26 @@ export const AgeVerificationModal = ({ onVerified }) => {
         className="fixed inset-0 z-[100] flex items-center justify-center age-modal-backdrop overflow-y-auto py-8"
         data-testid="age-verification-modal"
       >
-        {/* Background pattern */}
         <div className="absolute inset-0 grid-pattern opacity-30" />
-        
+
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full max-w-2xl mx-4 bg-[#0A0A0A] border border-white/10 p-8 md:p-10 my-auto"
         >
-          {/* Top accent line */}
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FF3B30] to-[#FF9500]" />
-          
+
           {/* Logo */}
           <div className="flex justify-center mb-5">
-            <img 
-              src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg" 
-              alt="Red Pepper Labs" 
+            <img
+              src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+              alt="Red Pepper Labs"
               className="h-20 w-20 object-contain"
             />
           </div>
 
-          {/* Legal Disclaimer — prominent */}
+          {/* Legal Disclaimer */}
           <div className="bg-[#FF3B30]/5 border-l-4 border-[#FF3B30] p-4 mb-5">
             <p className="text-xs text-[#D4D4D8] leading-relaxed whitespace-pre-line">
               {DISCLAIMER_TEXT}
@@ -127,7 +122,6 @@ export const AgeVerificationModal = ({ onVerified }) => {
             </span>
           </div>
 
-          {/* Title */}
           <h2 className="text-2xl md:text-3xl font-bold text-center text-white mb-1">
             You must be 21+ to enter
           </h2>
@@ -142,45 +136,36 @@ export const AgeVerificationModal = ({ onVerified }) => {
             </pre>
           </div>
 
-          {/* Access Code */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-[#A1A1AA] mb-2 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-[#FF3B30]" /> Access Code
-            </label>
-            <Input
-              type="text"
-              value={accessCode}
-              onChange={e => { setAccessCode(e.target.value); setError(''); }}
-              placeholder="Enter access code"
-              className="w-full bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white text-center text-lg tracking-[0.3em] font-mono"
-              data-testid="access-code-input"
-            />
-          </div>
+          {/* Access Code — only if enabled */}
+          {codeEnabled && (
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-[#A1A1AA] mb-2 flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#FF3B30]" /> Access Code
+              </label>
+              <Input
+                type="text"
+                value={accessCode}
+                onChange={e => { setAccessCode(e.target.value); setError(''); }}
+                placeholder="Enter access code"
+                className="w-full bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white text-center text-lg tracking-[0.3em] font-mono"
+                data-testid="access-code-input"
+              />
+            </div>
+          )}
 
-          {/* Age selector */}
+          {/* Date of Birth */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-[#A1A1AA] mb-2">
-              Select your age
+              Date of Birth
             </label>
-            <Select value={age} onValueChange={setAge}>
-              <SelectTrigger 
-                className="w-full bg-[#1C1C1E] border-white/10 h-12 rounded-none"
-                data-testid="age-select-trigger"
-              >
-                <SelectValue placeholder="Select age" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#1C1C1E] border-white/10 rounded-none z-[200] max-h-60">
-                {[...Array(83)].map((_, i) => (
-                  <SelectItem 
-                    key={i + 18} 
-                    value={String(i + 18)}
-                    className="hover:bg-[#FF3B30]/10"
-                  >
-                    {i + 18} years old
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Input
+              type="date"
+              value={dob}
+              onChange={e => { setDob(e.target.value); setError(''); }}
+              max={new Date().toISOString().split('T')[0]}
+              className="w-full bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white [color-scheme:dark]"
+              data-testid="dob-input"
+            />
           </div>
 
           {/* Checkbox */}
@@ -192,12 +177,12 @@ export const AgeVerificationModal = ({ onVerified }) => {
               className="mt-0.5 border-white/20 data-[state=checked]:bg-[#FF3B30] data-[state=checked]:border-[#FF3B30] rounded-none"
               data-testid="terms-checkbox"
             />
-            <label 
-              htmlFor="terms" 
+            <label
+              htmlFor="terms"
               className="text-sm text-[#A1A1AA] cursor-pointer leading-relaxed"
             >
-              I confirm that I am 21 years of age or older, I am a qualified researcher, 
-              and I agree to the Terms & Conditions. I understand all products are for 
+              I confirm that I am 21 years of age or older, I am a qualified researcher,
+              and I agree to the Terms & Conditions. I understand all products are for
               research use only and not for human consumption.
             </label>
           </div>
@@ -233,9 +218,8 @@ export const AgeVerificationModal = ({ onVerified }) => {
             </Button>
           </div>
 
-          {/* Bottom disclaimer */}
           <p className="text-xs text-[#52525B] text-center mt-5">
-            By entering, you agree to our Terms of Service and Privacy Policy. 
+            By entering, you agree to our Terms of Service and Privacy Policy.
             All products are for research use only.
           </p>
         </motion.div>

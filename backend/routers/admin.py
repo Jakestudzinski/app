@@ -1734,21 +1734,26 @@ async def update_partner_banner(body: dict, username: str = Depends(verify_token
 async def admin_get_access_code(username: str = Depends(verify_token)):
     setting = await db.app_settings.find_one({"key": "access_code"}, {"_id": 0})
     code = setting.get("code", "9876") if setting else "9876"
-    return {"code": code}
+    enabled = setting.get("enabled", True) if setting else True
+    return {"code": code, "enabled": enabled}
 
 
 @router.put("/admin/access-code")
 async def admin_update_access_code(body: dict, username: str = Depends(verify_token)):
     new_code = body.get("code", "").strip()
+    enabled = body.get("enabled")
     if not new_code:
         raise HTTPException(status_code=400, detail="Access code cannot be empty")
+    update = {"key": "access_code", "code": new_code, "updatedAt": datetime.now(timezone.utc).isoformat()}
+    if enabled is not None:
+        update["enabled"] = bool(enabled)
     await db.app_settings.update_one(
         {"key": "access_code"},
-        {"$set": {"key": "access_code", "code": new_code, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        {"$set": update},
         upsert=True,
     )
     await export_seed_data(db)
-    return {"success": True, "code": new_code}
+    return {"success": True, "code": new_code, "enabled": update.get("enabled", True)}
 
 
 # --- Ban Management ---

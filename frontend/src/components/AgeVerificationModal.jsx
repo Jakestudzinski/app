@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, ChevronDown, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ShieldCheck, Lock } from 'lucide-react';
 import { Checkbox } from './ui/checkbox';
 import { Button } from './ui/button';
+import { Input } from './ui/input';
 import {
   Select,
   SelectContent,
@@ -10,6 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+
+const DISCLAIMER_TEXT = `Red Pepper Labs operates solely as a chemical research supplier and is not a compounding pharmacy or chemical compounding facility as defined under Section 503A of the Federal Food, Drug, and Cosmetic Act. Additionally, Red Pepper Labs is not classified as an outsourcing facility under Section 503B of the same Act.
+
+The statements made on this website have not been evaluated by the U.S. Food and Drug Administration (FDA). Products sold by Red Pepper Labs are not intended to diagnose, treat, cure, or prevent any disease.`;
 
 const TERMS_TEXT = `By placing an order on Red Pepper Labs you agree to the following terms.
 
@@ -37,9 +44,23 @@ We may update these terms at any time. Continued use of the site constitutes acc
 export const AgeVerificationModal = ({ onVerified }) => {
   const [age, setAge] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [accessCode, setAccessCode] = useState('');
+  const [correctCode, setCorrectCode] = useState('');
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    fetch(`${API}/api/access-code`).then(r => r.json()).then(d => setCorrectCode(d.code || '9876')).catch(() => setCorrectCode('9876'));
+  }, []);
+
   const handleEnter = () => {
+    if (!accessCode.trim()) {
+      setError('Please enter the access code');
+      return;
+    }
+    if (accessCode.trim() !== correctCode) {
+      setError('Invalid access code');
+      return;
+    }
     if (!age) {
       setError('Please select your age');
       return;
@@ -67,7 +88,7 @@ export const AgeVerificationModal = ({ onVerified }) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center age-modal-backdrop"
+        className="fixed inset-0 z-[100] flex items-center justify-center age-modal-backdrop overflow-y-auto py-8"
         data-testid="age-verification-modal"
       >
         {/* Background pattern */}
@@ -77,22 +98,29 @@ export const AgeVerificationModal = ({ onVerified }) => {
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-2xl mx-4 bg-[#0A0A0A] border border-white/10 p-8 md:p-10"
+          className="relative w-full max-w-2xl mx-4 bg-[#0A0A0A] border border-white/10 p-8 md:p-10 my-auto"
         >
           {/* Top accent line */}
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FF3B30] to-[#FF9500]" />
           
           {/* Logo */}
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center mb-5">
             <img 
               src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg" 
               alt="Red Pepper Labs" 
-              className="h-24 w-24 object-contain"
+              className="h-20 w-20 object-contain"
             />
           </div>
 
+          {/* Legal Disclaimer — prominent */}
+          <div className="bg-[#FF3B30]/5 border-l-4 border-[#FF3B30] p-4 mb-5">
+            <p className="text-xs text-[#D4D4D8] leading-relaxed whitespace-pre-line">
+              {DISCLAIMER_TEXT}
+            </p>
+          </div>
+
           {/* Warning badge */}
-          <div className="flex items-center justify-center gap-2 mb-4">
+          <div className="flex items-center justify-center gap-2 mb-3">
             <ShieldCheck className="w-5 h-5 text-[#FF3B30]" />
             <span className="text-sm font-semibold tracking-widest uppercase text-[#A1A1AA]">
               Age Verification Required
@@ -100,18 +128,33 @@ export const AgeVerificationModal = ({ onVerified }) => {
           </div>
 
           {/* Title */}
-          <h2 className="text-2xl md:text-3xl font-bold text-center text-white mb-2">
+          <h2 className="text-2xl md:text-3xl font-bold text-center text-white mb-1">
             You must be 21+ to enter
           </h2>
-          <p className="text-[#A1A1AA] text-center mb-6">
+          <p className="text-[#A1A1AA] text-center mb-5 text-sm">
             All products are for research purposes only
           </p>
 
           {/* Terms scroll box */}
-          <div className="bg-[#050505] border border-white/5 p-4 mb-6 max-h-48 overflow-y-auto">
+          <div className="bg-[#050505] border border-white/5 p-4 mb-5 max-h-36 overflow-y-auto">
             <pre className="text-xs text-[#A1A1AA] whitespace-pre-wrap font-sans leading-relaxed">
               {TERMS_TEXT}
             </pre>
+          </div>
+
+          {/* Access Code */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-[#A1A1AA] mb-2 flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#FF3B30]" /> Access Code
+            </label>
+            <Input
+              type="text"
+              value={accessCode}
+              onChange={e => { setAccessCode(e.target.value); setError(''); }}
+              placeholder="Enter access code"
+              className="w-full bg-[#1C1C1E] border-white/10 h-12 rounded-none text-white text-center text-lg tracking-[0.3em] font-mono"
+              data-testid="access-code-input"
+            />
           </div>
 
           {/* Age selector */}
@@ -141,7 +184,7 @@ export const AgeVerificationModal = ({ onVerified }) => {
           </div>
 
           {/* Checkbox */}
-          <div className="flex items-start gap-3 mb-6">
+          <div className="flex items-start gap-3 mb-5">
             <Checkbox
               id="terms"
               checked={agreedToTerms}
@@ -191,7 +234,7 @@ export const AgeVerificationModal = ({ onVerified }) => {
           </div>
 
           {/* Bottom disclaimer */}
-          <p className="text-xs text-[#52525B] text-center mt-6">
+          <p className="text-xs text-[#52525B] text-center mt-5">
             By entering, you agree to our Terms of Service and Privacy Policy. 
             All products are for research use only.
           </p>

@@ -1707,6 +1707,11 @@
       "message": "Welcome partners! New commission rates coming soon.",
       "type": "promo",
       "updatedAt": "2026-03-04T04:29:34.422896+00:00"
+    },
+    {
+      "key": "access_code",
+      "code": "9876",
+      "updatedAt": "2026-03-07T15:22:41.859182+00:00"
     }
   ],
   "orders": [],

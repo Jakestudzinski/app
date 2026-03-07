@@ -1727,3 +1727,25 @@ async def update_partner_banner(body: dict, username: str = Depends(verify_token
         upsert=True,
     )
     return {"success": True}
+
+
+
+@router.get("/admin/access-code")
+async def admin_get_access_code(username: str = Depends(verify_token)):
+    setting = await db.app_settings.find_one({"key": "access_code"}, {"_id": 0})
+    code = setting.get("code", "9876") if setting else "9876"
+    return {"code": code}
+
+
+@router.put("/admin/access-code")
+async def admin_update_access_code(body: dict, username: str = Depends(verify_token)):
+    new_code = body.get("code", "").strip()
+    if not new_code:
+        raise HTTPException(status_code=400, detail="Access code cannot be empty")
+    await db.app_settings.update_one(
+        {"key": "access_code"},
+        {"$set": {"key": "access_code", "code": new_code, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    await export_seed_data(db)
+    return {"success": True, "code": new_code}

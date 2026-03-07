@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search, Globe, MapPin, Activity } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search, Globe, MapPin, Activity, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 
@@ -18,6 +18,10 @@ export default function AdminDashboard() {
   const [feedTab, setFeedTab] = useState('ips');
   const [newVisitorIps, setNewVisitorIps] = useState(new Set());
   const prevVisitorIpsRef = useRef(new Set());
+  const [accessCode, setAccessCode] = useState('');
+  const [accessCodeEdit, setAccessCodeEdit] = useState('');
+  const [accessCodeSaving, setAccessCodeSaving] = useState(false);
+  const [accessCodeMsg, setAccessCodeMsg] = useState('');
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -43,12 +47,14 @@ export default function AdminDashboard() {
       fetch(`${API}/api/admin/woocommerce/balance`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/partner-banner`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/google-clicks`, { headers }).then(r => r.json()),
-    ]).then(([s, a, w, b, gc]) => {
+      fetch(`${API}/api/admin/access-code`, { headers }).then(r => r.json()),
+    ]).then(([s, a, w, b, gc, ac]) => {
       setStats(s);
       setAnalytics(a);
       setWcBalance(w);
       if (b) setBanner({ enabled: b.enabled || false, message: b.message || '', type: b.type || 'info' });
       setGoogleClicks(gc);
+      if (ac) { setAccessCode(ac.code || '9876'); setAccessCodeEdit(ac.code || '9876'); }
     });
     fetchVisitorFeed();
     const interval = setInterval(fetchVisitorFeed, 30000);
@@ -65,6 +71,23 @@ export default function AdminDashboard() {
     setBannerSaving(false);
     setBannerSaved(true);
     setTimeout(() => setBannerSaved(false), 2000);
+  };
+
+  const saveAccessCode = async () => {
+    if (!accessCodeEdit.trim()) return;
+    setAccessCodeSaving(true);
+    setAccessCodeMsg('');
+    const res = await fetch(`${API}/api/admin/access-code`, {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: accessCodeEdit.trim() }),
+    });
+    if (res.ok) {
+      setAccessCode(accessCodeEdit.trim());
+      setAccessCodeMsg('Saved');
+      setTimeout(() => setAccessCodeMsg(''), 2000);
+    }
+    setAccessCodeSaving(false);
   };
 
   const topStatCards = stats ? [
@@ -351,6 +374,37 @@ export default function AdminDashboard() {
                 {banner.message}
               </div>
             )}
+          </div>
+
+          {/* Site Access Code */}
+          <div className="mb-8 bg-[#0A0A0A] border border-white/10 p-5" data-testid="access-code-admin">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-[#FF9500]/20 flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4 text-[#FF9500]" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white uppercase">Site Access Code</h3>
+                  <p className="text-[10px] text-[#52525B]">Required on the age verification page to enter the site</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Input
+                  value={accessCodeEdit}
+                  onChange={e => setAccessCodeEdit(e.target.value)}
+                  className="bg-[#1C1C1E] border-white/10 rounded-none text-white h-9 w-32 text-center font-mono tracking-wider"
+                  data-testid="access-code-input-admin"
+                />
+                <Button
+                  onClick={saveAccessCode}
+                  disabled={accessCodeSaving || accessCodeEdit === accessCode}
+                  className={`rounded-none h-9 px-4 text-sm font-bold ${accessCodeMsg ? 'bg-[#34C759] hover:bg-[#34C759]' : 'bg-[#FF3B30] hover:bg-[#D62F24]'} text-white`}
+                  data-testid="save-access-code-btn"
+                >
+                  {accessCodeMsg || (accessCodeSaving ? 'Saving...' : 'Save')}
+                </Button>
+              </div>
+            </div>
           </div>
 
           {/* Google Clicks Tracker */}

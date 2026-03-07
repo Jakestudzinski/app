@@ -137,6 +137,14 @@ async def track_visit(req: Request):
         update,
         upsert=True,
     )
+
+    # Also backfill DOB onto older entries for this IP that are missing it
+    if dob:
+        await db.visitor_logs.update_many(
+            {"ip": ip, "dob": {"$exists": False}},
+            {"$set": {"dob": dob}},
+        )
+
     return {"ok": True}
 
 

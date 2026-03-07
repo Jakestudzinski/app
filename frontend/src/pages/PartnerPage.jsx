@@ -85,6 +85,8 @@ const PartnerDashboardContent = () => {
   const [broadcastBanner, setBroadcastBanner] = useState(null);
   const [geoStats, setGeoStats] = useState(null);
   const [recentVisitors, setRecentVisitors] = useState([]);
+  const [partnerAvgAge, setPartnerAvgAge] = useState(null);
+  const [partnerAgeCount, setPartnerAgeCount] = useState(0);
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
@@ -106,7 +108,11 @@ const PartnerDashboardContent = () => {
       if (b && b.enabled) setBroadcastBanner(b);
     }).catch(() => {});
     fetch(`${API}/api/visitor-geo-stats`).then(r => r.json()).then(setGeoStats).catch(() => {});
-    fetch(`${API}/api/recent-visitors`).then(r => r.json()).then(d => setRecentVisitors(d.visitors || [])).catch(() => {});
+    fetch(`${API}/api/recent-visitors`).then(r => r.json()).then(d => {
+      setRecentVisitors(d.visitors || []);
+      if (d.averageAge != null) setPartnerAvgAge(d.averageAge);
+      if (d.ageCount != null) setPartnerAgeCount(d.ageCount);
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -270,9 +276,16 @@ const PartnerDashboardContent = () => {
         {/* Simplified Live Visitor Feed — location, hits, time (no IPs) */}
         {recentVisitors.length > 0 && (
           <div className="mb-6 bg-[#111] border border-white/5 p-4" data-testid="partner-visitor-feed">
-            <div className="flex items-center gap-2 mb-3">
-              <Eye className="w-4 h-4 text-[#007AFF]" />
-              <span className="text-xs font-bold text-white uppercase tracking-wider">Recent Visitors</span>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Eye className="w-4 h-4 text-[#007AFF]" />
+                <span className="text-xs font-bold text-white uppercase tracking-wider">Recent Visitors</span>
+              </div>
+              {partnerAvgAge && (
+                <span className="text-[10px] text-[#FF9500] bg-[#FF9500]/10 px-2 py-0.5 font-bold">
+                  Avg Age: {partnerAvgAge} ({partnerAgeCount})
+                </span>
+              )}
             </div>
             <div className="space-y-1 max-h-[240px] overflow-y-auto">
               {recentVisitors.map((v, i) => (

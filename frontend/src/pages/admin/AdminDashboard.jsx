@@ -15,6 +15,8 @@ export default function AdminDashboard() {
   const [bannerSaved, setBannerSaved] = useState(false);
   const [googleClicks, setGoogleClicks] = useState(null);
   const [visitorFeed, setVisitorFeed] = useState([]);
+  const [avgAge, setAvgAge] = useState(null);
+  const [ageCount, setAgeCount] = useState(0);
   const [feedTab, setFeedTab] = useState('ips');
   const [newVisitorIps, setNewVisitorIps] = useState(new Set());
   const prevVisitorIpsRef = useRef(new Set());
@@ -39,6 +41,8 @@ export default function AdminDashboard() {
       }
       prevVisitorIpsRef.current = currentIps;
       setVisitorFeed(visitors);
+      if (d.averageAge != null) setAvgAge(d.averageAge);
+      if (d.ageCount != null) setAgeCount(d.ageCount);
     }).catch(() => {});
   }, [API, token]);
 
@@ -218,6 +222,11 @@ export default function AdminDashboard() {
                   <Activity className="w-4 h-4 text-[#FF3B30]" />
                   <h3 className="text-sm font-bold text-white uppercase">Live Visitor Feed</h3>
                   <span className="w-2 h-2 rounded-full bg-[#FF3B30] animate-pulse" />
+                  {avgAge && (
+                    <span className="text-[10px] text-[#FF9500] bg-[#FF9500]/10 px-2 py-0.5 font-bold">
+                      Avg Age: {avgAge} ({ageCount} visitors)
+                    </span>
+                  )}
                 </div>
                 <div className="flex bg-[#1C1C1E] border border-white/10">
                   <button

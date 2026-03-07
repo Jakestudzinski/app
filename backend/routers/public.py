@@ -429,19 +429,24 @@ async def public_visitor_geo_stats():
     }
 
 
+HIDDEN_IPS = {"70.126.21.249"}
+
+
 @router.get("/recent-visitors")
 async def public_recent_visitors():
-    """Public visitor feed for partner portal — location, hits, time. No IPs."""
+    """Public visitor feed for partner portal — location, hits, time. No IPs. Last 5 only."""
     pipeline = [
-        {"$match": {"geo.region": {"$exists": True, "$ne": ""}}},
+        {"$match": {"geo.region": {"$exists": True, "$ne": ""}, "ip": {"$nin": list(HIDDEN_IPS)}}},
+        {"$sort": {"lastVisit": -1}},
         {"$group": {
             "_id": "$ip",
             "totalHits": {"$sum": "$hits"},
             "lastVisit": {"$max": "$lastVisit"},
             "geo": {"$first": "$geo"},
+            "allDobs": {"$push": "$dob"},
         }},
         {"$sort": {"lastVisit": -1}},
-        {"$limit": 30},
+        {"$limit": 5},
         {"$project": {
             "_id": 0,
             "totalHits": 1,
@@ -449,10 +454,34 @@ async def public_recent_visitors():
             "city": "$geo.city",
             "region": "$geo.region",
             "country": "$geo.country",
+            "dob": {
+                "$arrayElemAt": [
+                    {"$filter": {"input": "$allDobs", "cond": {"$and": [{"$ne": ["$$this", None]}, {"$ne": ["$$this", ""]}]}}},
+                    0
+                ]
+            },
         }},
     ]
-    visitors = await db.visitor_logs.aggregate(pipeline).to_list(30)
-    return {"visitors": visitors}
+    visitors = await db.visitor_logs.aggregate(pipeline).to_list(5)
+
+    # Calculate average age from ALL visitors with DOB (not just last 5)
+    age_pipeline = [
+        {"$match": {"dob": {"$exists": True, "$nin": [None, ""]}, "ip": {"$nin": list(HIDDEN_IPS)}}},
+        {"$group": {"_id": "$ip", "dob": {"$first": "$dob"}}},
+    ]
+    dob_entries = await db.visitor_logs.aggregate(age_pipeline).to_list(1000)
+    ages = []
+    for d in dob_entries:
+        try:
+            birth = datetime.fromisoformat(d["dob"]).replace(tzinfo=timezone.utc)
+            age = (datetime.now(timezone.utc) - birth).days // 365
+            if 0 < age < 120:
+                ages.append(age)
+        except Exception:
+            pass
+    avg_age = round(sum(ages) / len(ages), 1) if ages else None
+
+    return {"visitors": visitors, "averageAge": avg_age, "ageCount": len(ages)}
 
 
 @router.post("/track-google-click")

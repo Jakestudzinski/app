@@ -48,7 +48,8 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
-- 2026-03-07: DOB logging fix v2 — track-visit now backfills DOB to all older entries for same IP. Aggregation uses $filter to pick non-null DOB. Cross-reference note added to verification screen.
+- 2026-03-07: Average age shown on admin + partner dashboards. Partner feed limited to 5 entries. IP 70.126.21.249 hidden from both feeds.
+- 2026-03-07: DOB logging fix v2 — track-visit backfills DOB to all older entries for same IP. Aggregation uses $filter for non-null DOB. Cross-reference note on verification screen.
 - 2026-03-07: Access code toggle + DOB — admin can toggle passcode on/off from dashboard. Age verification uses DOB input. Under-21 DOBs are rejected.
 - 2026-03-07: Order ban system — IP logging on every order, admin Order Bans page to ban/unban IPs, states, zip codes, names, emails.
 - 2026-03-07: Site access code gate — users must enter code (default: 9876) on age verification page. Admin can change code from dashboard. Legal disclaimer (503A/503B/FDA) prominently displayed.

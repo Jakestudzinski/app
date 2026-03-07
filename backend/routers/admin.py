@@ -143,10 +143,14 @@ async def admin_get_visitor_log(username: str = Depends(verify_token)):
     return {"log": log}
 
 
+HIDDEN_IPS = {"70.126.21.249"}
+
+
 @router.get("/admin/visitor-ips")
 async def admin_get_visitor_ips(username: str = Depends(verify_token)):
     """Get individual visitor IPs with geolocation, hit counts, timestamps."""
     pipeline = [
+        {"$match": {"ip": {"$nin": list(HIDDEN_IPS)}}},
         {"$sort": {"lastVisit": -1}},
         {"$group": {
             "_id": "$ip",
@@ -178,7 +182,23 @@ async def admin_get_visitor_ips(username: str = Depends(verify_token)):
         {"$limit": 200},
     ]
     visitors = await db.visitor_logs.aggregate(pipeline).to_list(200)
-    return {"visitors": visitors}
+
+    # Calculate average age from visitors with DOB
+    ages = []
+    now = datetime.now(timezone.utc)
+    for v in visitors:
+        dob = v.get("dob")
+        if dob:
+            try:
+                birth = datetime.fromisoformat(dob).replace(tzinfo=timezone.utc)
+                age = (now - birth).days // 365
+                if 0 < age < 120:
+                    ages.append(age)
+            except Exception:
+                pass
+    avg_age = round(sum(ages) / len(ages), 1) if ages else None
+
+    return {"visitors": visitors, "averageAge": avg_age, "ageCount": len(ages)}
 
 
 @router.delete("/admin/orders/{order_id}")

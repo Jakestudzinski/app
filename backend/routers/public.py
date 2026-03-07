@@ -96,6 +96,14 @@ async def track_visit(req: Request):
     now = datetime.now(timezone.utc)
     date_str = now.strftime("%Y-%m-%d")
 
+    # Parse optional DOB from body
+    dob = None
+    try:
+        body = await req.json()
+        dob = body.get("dob") if body else None
+    except Exception:
+        pass
+
     # Check if we already have geo for this IP
     existing = await db.visitor_logs.find_one({"ip": ip, "geo": {"$exists": True}}, {"_id": 0, "geo": 1})
     geo = existing.get("geo") if existing else None
@@ -121,6 +129,8 @@ async def track_visit(req: Request):
     update = {"$set": {"ip": ip, "date": date_str, "lastVisit": now.isoformat()}, "$inc": {"hits": 1}}
     if geo:
         update["$set"]["geo"] = geo
+    if dob:
+        update["$set"]["dob"] = dob
 
     await db.visitor_logs.update_one(
         {"ip": ip, "date": date_str},

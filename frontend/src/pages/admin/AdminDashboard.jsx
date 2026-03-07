@@ -258,6 +258,11 @@ export default function AdminDashboard() {
                               <span className="truncate">{v.geo.city}{v.geo.city && v.geo.region ? ', ' : ''}{v.geo.region}</span>
                             </span>
                           )}
+                          {v.dob && (
+                            <span className="text-[#FF9500] text-[10px] shrink-0">
+                              Age {Math.floor((Date.now() - new Date(v.dob).getTime()) / 31557600000)} | {v.dob}
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-3 shrink-0 ml-2">
                           <span className="text-[#52525B]">{v.totalHits} hit{v.totalHits !== 1 ? 's' : ''}</span>

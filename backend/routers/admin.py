@@ -155,6 +155,7 @@ async def admin_get_visitor_ips(username: str = Depends(verify_token)):
             "lastVisit": {"$max": "$lastVisit"},
             "daysActive": {"$addToSet": "$date"},
             "geo": {"$first": "$geo"},
+            "dob": {"$last": "$dob"},
         }},
         {"$project": {
             "_id": 0,
@@ -165,6 +166,7 @@ async def admin_get_visitor_ips(username: str = Depends(verify_token)):
             "lastVisit": 1,
             "daysActive": {"$size": "$daysActive"},
             "geo": 1,
+            "dob": 1,
         }},
         {"$sort": {"lastVisit": -1}},
         {"$limit": 200},

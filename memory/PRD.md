@@ -48,6 +48,7 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
+- 2026-03-07: DOB logging — visitor DOB entered on age verification screen is stored with visitor log. Admin Live Visitor Feed shows Age & DOB in orange next to each visitor.
 - 2026-03-07: Access code toggle + DOB — admin can toggle passcode on/off from dashboard. Age verification now uses Date of Birth input instead of age dropdown. Under-21 DOBs are rejected.
 - 2026-03-07: Order ban system — IP logging on every order, admin Order Bans page to ban/unban IPs, states, zip codes, names, emails.
 - 2026-03-07: Site access code gate — users must enter code (default: 9876) on age verification page. Admin can change code from dashboard. Legal disclaimer (503A/503B/FDA) prominently displayed.

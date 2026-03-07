@@ -74,6 +74,7 @@ export const AgeVerificationModal = ({ onVerified }) => {
     if (!agreedToTerms) { setError('You must agree to the terms and conditions'); return; }
 
     localStorage.setItem('redpep_age_verified', 'true');
+    localStorage.setItem('redpep_dob', dob);
     onVerified();
   };
 

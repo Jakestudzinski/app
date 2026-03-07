@@ -82,8 +82,13 @@ function PublicWrapper() {
     if (verified === 'true') setIsVerified(true);
     setIsLoading(false);
 
-    // Track visit
-    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/track-visit`, { method: 'POST' }).catch(() => {});
+    // Track visit (include DOB if available)
+    const storedDob = localStorage.getItem('redpep_dob') || '';
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/track-visit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dob: storedDob }),
+    }).catch(() => {});
 
     // Track Google clicks
     const utmSource = params.get('utm_source');

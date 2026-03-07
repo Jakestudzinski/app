@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { LayoutDashboard, Package, Users, MessageSquare, LogOut, Send, Tag, ShoppingCart, Share2, Star, Boxes, Award, Eye, TrendingUp, TrendingDown, Minus, X, PlusCircle, Crown, Handshake, BarChart3, MapPin, Globe, Wifi, Clock } from 'lucide-react';
+import { LayoutDashboard, Package, Users, MessageSquare, LogOut, Send, Tag, ShoppingCart, Share2, Star, Boxes, Award, Eye, TrendingUp, TrendingDown, Minus, X, PlusCircle, Crown, Handshake, BarChart3, MapPin, Globe, Wifi, Clock, ShieldBan } from 'lucide-react';
 
 const navItems = [
   { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
@@ -20,6 +20,7 @@ const navItems = [
   { to: '/admin/loyalty', icon: Award, label: 'Loyalty' },
   { to: '/admin/messages', icon: MessageSquare, label: 'Messages' },
   { to: '/admin/seo', icon: BarChart3, label: 'SEO' },
+  { to: '/admin/bans', icon: ShieldBan, label: 'Order Bans' },
 ];
 
 const Trend = ({ current, previous }) => {

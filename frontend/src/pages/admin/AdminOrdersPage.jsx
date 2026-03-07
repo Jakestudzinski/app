@@ -308,6 +308,9 @@ export default function AdminOrdersPage() {
                 <p className="text-sm text-white">{selectedOrder.customer?.firstName} {selectedOrder.customer?.lastName}</p>
                 <p className="text-xs text-[#A1A1AA]">{selectedOrder.customer?.email}</p>
                 <p className="text-xs text-[#52525B]">{selectedOrder.customer?.phone}</p>
+                {selectedOrder.clientIp && (
+                  <p className="text-xs text-[#FF9500] font-mono mt-1">IP: {selectedOrder.clientIp}</p>
+                )}
               </div>
 
               {/* Items */}

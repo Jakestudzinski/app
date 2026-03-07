@@ -55,6 +55,7 @@ import AdminPriceMatchPage from "./pages/admin/AdminPriceMatchPage";
 import AdminPartnersPage from "./pages/admin/AdminPartnersPage";
 import AdminCustomerAnalyticsPage from "./pages/admin/AdminCustomerAnalyticsPage";
 import AdminSEOPage from "./pages/admin/AdminSEOPage";
+import AdminBansPage from "./pages/admin/AdminBansPage";
 
 // Partner
 import { PartnerAuthProvider } from "./context/PartnerAuthContext";
@@ -154,6 +155,7 @@ function App() {
             <Route path="partners" element={<AdminPartnersPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
             <Route path="seo" element={<AdminSEOPage />} />
+            <Route path="bans" element={<AdminBansPage />} />
           </Route>
         </Route>
 

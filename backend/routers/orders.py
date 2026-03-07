@@ -17,11 +17,60 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+def get_client_ip(req: Request) -> str:
+    """Extract real client IP from proxy headers."""
+    forwarded = req.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    real_ip = req.headers.get("x-real-ip", "")
+    if real_ip:
+        return real_ip
+    return req.client.host if req.client else "unknown"
+
+
+async def check_ban(ip: str, customer: dict, shipping: dict):
+    """Check if the order should be blocked by any ban rule."""
+    bans = await db.banned_entities.find({"active": True}, {"_id": 0}).to_list(500)
+    email = customer.get("email", "").lower().strip()
+    name = f"{customer.get('firstName', '')} {customer.get('lastName', '')}".strip().lower()
+    first_name = customer.get("firstName", "").strip().lower()
+    last_name = customer.get("lastName", "").strip().lower()
+    state = (shipping.get("state", "") or "").strip().lower()
+    zip_code = (shipping.get("zip", "") or shipping.get("zipCode", "") or shipping.get("postalCode", "")).strip()
+
+    for ban in bans:
+        ban_type = ban.get("type", "")
+        ban_value = ban.get("value", "").strip().lower()
+        if not ban_value:
+            continue
+        if ban_type == "ip" and ip.lower() == ban_value:
+            return f"Order blocked: IP address banned"
+        if ban_type == "email" and email == ban_value:
+            return f"Order blocked: email banned"
+        if ban_type == "name" and (ban_value in name or ban_value == first_name or ban_value == last_name):
+            return f"Order blocked: name banned"
+        if ban_type == "state" and state == ban_value:
+            return f"Order blocked: state banned"
+        if ban_type == "zip" and zip_code == ban_value:
+            return f"Order blocked: zip code banned"
+    return None
+
+
 @router.post("/orders")
-async def create_order(request: dict):
+async def create_order(req: Request):
     try:
+        request = await req.json()
+        client_ip = get_client_ip(req)
+        customer = request.get("customer", {})
+        shipping = request.get("shippingAddress") or request.get("shipping") or {}
+
+        # Check bans
+        ban_msg = await check_ban(client_ip, customer, shipping)
+        if ban_msg:
+            raise HTTPException(status_code=403, detail=ban_msg)
+
         order_id = f"RPL-{uuid.uuid4().hex[:8].upper()}"
-        customer_email = request.get("customer", {}).get("email", "").lower().strip()
+        customer_email = customer.get("email", "").lower().strip()
 
         # SERVER-SIDE PRICE RESOLUTION: Always use the authoritative price from the DB
         raw_items = request.get("items", [])
@@ -132,6 +181,7 @@ async def create_order(request: dict):
             "trackingNumber": None,
             "carrier": None,
             "notes": [],
+            "clientIp": client_ip,
             "createdAt": datetime.now(timezone.utc).isoformat(),
         }
         await db.orders.insert_one(order_doc)
@@ -200,6 +250,8 @@ async def create_order(request: dict):
             "pointsEarned": points_earned,
             "message": "Order created successfully",
         }
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error creating order: {e}")
         raise HTTPException(status_code=500, detail="Failed to create order")

@@ -3527,6 +3527,18 @@
       },
       "hits": 24,
       "lastVisit": "2026-03-05T21:57:45.165265+00:00"
+    },
+    {
+      "date": "2026-03-07",
+      "ip": "35.225.230.28",
+      "geo": {
+        "country": "United States",
+        "region": "Iowa",
+        "city": "Council Bluffs",
+        "isp": "Google LLC"
+      },
+      "hits": 8,
+      "lastVisit": "2026-03-07T15:23:10.462204+00:00"
     }
   ],
   "google_clicks": [
@@ -4033,5 +4045,6 @@
       "updatedAt": "2026-03-01T21:42:14.128037+00:00"
     }
   ],
-  "abandoned_carts": []
+  "abandoned_carts": [],
+  "banned_entities": []
 }

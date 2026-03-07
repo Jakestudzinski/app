@@ -1749,3 +1749,47 @@ async def admin_update_access_code(body: dict, username: str = Depends(verify_to
     )
     await export_seed_data(db)
     return {"success": True, "code": new_code}
+
+
+# --- Ban Management ---
+
+@router.get("/admin/bans")
+async def admin_get_bans(username: str = Depends(verify_token)):
+    bans = await db.banned_entities.find({}, {"_id": 0}).sort("createdAt", -1).to_list(500)
+    return {"bans": bans}
+
+
+@router.post("/admin/bans")
+async def admin_create_ban(body: dict, username: str = Depends(verify_token)):
+    ban_type = body.get("type", "").strip().lower()
+    ban_value = body.get("value", "").strip()
+    reason = body.get("reason", "").strip()
+    if ban_type not in ("ip", "email", "name", "state", "zip"):
+        raise HTTPException(status_code=400, detail="Invalid ban type. Choose: ip, email, name, state, zip")
+    if not ban_value:
+        raise HTTPException(status_code=400, detail="Ban value is required")
+    existing = await db.banned_entities.find_one({"type": ban_type, "value": ban_value.lower()}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=409, detail=f"This {ban_type} is already banned")
+    ban = {
+        "id": str(uuid.uuid4()),
+        "type": ban_type,
+        "value": ban_value.lower(),
+        "displayValue": ban_value,
+        "reason": reason,
+        "active": True,
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "createdBy": username,
+    }
+    await db.banned_entities.insert_one(ban)
+    await export_seed_data(db)
+    return {"success": True, "ban": {k: v for k, v in ban.items() if k != "_id"}}
+
+
+@router.delete("/admin/bans/{ban_id}")
+async def admin_delete_ban(ban_id: str, username: str = Depends(verify_token)):
+    result = await db.banned_entities.delete_one({"id": ban_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Ban not found")
+    await export_seed_data(db)
+    return {"success": True}

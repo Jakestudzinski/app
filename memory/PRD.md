@@ -48,6 +48,7 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
+- 2026-03-08: P0 FIX — Production checkout bug resolved. Root cause: `.env` WooCommerce API key was READ-ONLY (ck_71f...), could not create orders. Updated `.env` to use the WRITE-capable key (ck_d2a...). Added credential fallback mechanism in `create_wc_order` — if DB credentials fail, automatically retries with `.env` credentials. Added `/api/admin/wc-status` diagnostic endpoint. Refactored `woocommerce_service.py` for robustness.
 - 2026-03-07: Average age shown on admin + partner dashboards. Partner feed limited to 5 entries. IP 70.126.21.249 hidden from both feeds.
 - 2026-03-07: DOB logging fix v2 — track-visit backfills DOB to all older entries for same IP. Aggregation uses $filter for non-null DOB. Cross-reference note on verification screen.
 - 2026-03-07: Access code toggle + DOB — admin can toggle passcode on/off from dashboard. Age verification uses DOB input. Under-21 DOBs are rejected.

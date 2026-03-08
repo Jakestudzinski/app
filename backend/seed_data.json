@@ -1034,8 +1034,8 @@
       "phone": "",
       "addresses": [],
       "createdAt": "2026-02-26T07:55:47.881919+00:00",
-      "lifetimePoints": 269,
-      "loyaltyPoints": 269
+      "lifetimePoints": 318,
+      "loyaltyPoints": 318
     },
     {
       "id": "7d8ea5d5-09f9-41b7-b6d2-bb59186dc38b",
@@ -1650,6 +1650,33 @@
       "orderId": "RPL-F86DD108",
       "note": "Earned from order RPL-F86DD108 (Bronze 1.0x)",
       "createdAt": "2026-03-08T15:23:32.480494+00:00"
+    },
+    {
+      "id": "30a53541-db5e-45b6-9ad2-03e96e7bd327",
+      "email": "test@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-4A54AAC2",
+      "note": "Earned from order RPL-4A54AAC2 (Bronze 1.0x)",
+      "createdAt": "2026-03-08T15:29:23.019462+00:00"
+    },
+    {
+      "id": "8caec93a-2274-4144-8204-237913dda0ce",
+      "email": "checkouttest@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-862CB6A0",
+      "note": "Earned from order RPL-862CB6A0 (Bronze 1.0x)",
+      "createdAt": "2026-03-08T15:32:31.170076+00:00"
+    },
+    {
+      "id": "0b8e7b84-3456-4ee7-8594-086b389a3251",
+      "email": "finaltest@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-45FE6F90",
+      "note": "Earned from order RPL-45FE6F90 (Bronze 1.0x)",
+      "createdAt": "2026-03-08T15:34:05.612024+00:00"
     }
   ],
   "app_settings": [
@@ -1766,6 +1793,132 @@
       "createdAt": "2026-03-08T15:23:31.049720+00:00",
       "paymentUrl": "https://checkout.redpep.shop/checkout/order-pay/154/?pay_for_order=true&key=wc_order_qyAMITngfBBsP",
       "wcOrderId": 154
+    },
+    {
+      "id": "d14b47e8-55e8-4a87-a3a8-301ee9b0e1f0",
+      "orderId": "RPL-4A54AAC2",
+      "customer": {
+        "firstName": "Test",
+        "lastName": "User",
+        "email": "test@test.com",
+        "phone": "5551234567"
+      },
+      "shippingAddress": {
+        "address": "123 Test St",
+        "city": "Portland",
+        "state": "OR",
+        "zipCode": "97201"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-08T15:29:21.782311+00:00",
+      "paymentUrl": "https://checkout.redpep.shop/checkout/order-pay/155/?pay_for_order=true&key=wc_order_d2xn1TVUHpf73",
+      "wcOrderId": 155
+    },
+    {
+      "id": "34c0c4dd-590d-44ad-ba7a-b6219d3696b7",
+      "orderId": "RPL-862CB6A0",
+      "customer": {
+        "firstName": "Checkout",
+        "lastName": "Test",
+        "email": "checkouttest@test.com",
+        "phone": "5551234567"
+      },
+      "shippingAddress": {
+        "address": "456 Test Ave",
+        "city": "Seattle",
+        "state": "WA",
+        "zipCode": "98101"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-08T15:32:30.130486+00:00",
+      "paymentUrl": "https://checkout.redpep.shop/checkout/order-pay/156/?pay_for_order=true&key=wc_order_U59GLuWcwZ2L9",
+      "wcOrderId": 156
+    },
+    {
+      "id": "a56c02f0-1fe7-403c-a8da-479254d5b55d",
+      "orderId": "RPL-45FE6F90",
+      "customer": {
+        "firstName": "Final",
+        "lastName": "Test",
+        "email": "finaltest@test.com",
+        "phone": "5551234567"
+      },
+      "shippingAddress": {
+        "address": "999 Test Way",
+        "city": "Miami",
+        "state": "FL",
+        "zipCode": "33101"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-08T15:34:03.727213+00:00",
+      "paymentUrl": "https://checkout.redpep.shop/checkout/order-pay/158/?pay_for_order=true&key=wc_order_OsstRYps9QqvU",
+      "wcOrderId": 158
     }
   ],
   "reviews": [

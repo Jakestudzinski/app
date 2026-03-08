@@ -59,6 +59,18 @@ async def admin_set_wc_config(body: dict, username: str = Depends(verify_token))
     return {"success": True}
 
 
+@router.get("/admin/wc-status")
+async def admin_wc_status(username: str = Depends(verify_token)):
+    """Diagnostic: check WooCommerce API connectivity with both credential sets."""
+    import asyncio
+    from woocommerce_service import check_wc_connection
+    wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
+    wc_db_config = wc_settings.get("config") if wc_settings else None
+    result = await asyncio.get_event_loop().run_in_executor(None, check_wc_connection, wc_db_config)
+    return {"success": True, "credentials": result}
+
+
+
 # --- Admin: Visitors ---
 
 @router.get("/admin/visitors")

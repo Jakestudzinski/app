@@ -1,16 +1,4 @@
-<analysis>An analysis of the user's conversation with the agent reveals a session dominated by two phases: first, completing feature requests, and second, an extensive and difficult debugging process to get the application working in the production environment.
-
-Initially, the agent successfully implemented the user's requests, including a partner payment logging system, a Google click tracker, and a comprehensive data persistence mechanism that saves 25 different data collections to a  file. It also migrated all existing data from the user's live site and redesigned the admin dashboard to include a real-time visitor feed.
-
-The second half of the session was consumed by deployment hell. A series of environment variable mismatches between the local preview and the live production environment caused the deployed application to fail. The agent systematically identified and fixed several root causes:
-1.  **Missing Partner Passwords**: The initial data migration script failed to include password hashes, locking all partners out.
-2.  **Database Authorization Failure**: The production environment used an unexpected database name ( instead of the expected ), causing the application to fail to connect to MongoDB.
-3.  **Incorrect Backend URL**: The deployed frontend was hardcoded to call a non-existent backend URL (), which was the ultimate cause of the login failures the user was experiencing.
-
-The agent has implemented fixes for all these issues. The final implemented solution makes the backend dynamically discover the correct database name and makes the frontend use relative API URLs, which should resolve the deployment problems. The next step is for the user to redeploy the application with these final fixes.
-
----
-**original_problem_statement**: The user wants to build a professional and trustworthy peptide website named Red Pepper Labs, modeled after .
+<analysis>**original_problem_statement**: The user wants to build a professional and trustworthy peptide website named Red Pepper Labs, modeled after .
 
 **PRODUCT REQUIREMENTS**:
 The initial goal was to build a full-featured e-commerce and marketing site. The project has since evolved to include a comprehensive admin panel (for managing sales, users, content, promotions), a multi-tiered customer loyalty system, an advanced social media referral contest, dynamic pricing controls, visitor tracking with geolocation, an inventory management system, a price match guarantee feature, a complete partner/affiliate program with payment logging, a direct WooCommerce refund system, and a robust data persistence mechanism for partners and pricing.
@@ -20,72 +8,882 @@ A critical requirement that emerged is that **all application data must be prese
 **User's preferred language**: English
 
 **what currently exists?**
-A feature-rich full-stack application that is complete and tested in the preview environment. The app includes a full e-commerce flow, an advanced admin panel with a real-time visitor feed, and a comprehensive data persistence system that backs up 25 data collections into a  file. This file contains all migrated data from the user's live site, including all partners with their correct password hashes.
+A full-stack application with a React frontend, FastAPI backend, and MongoDB database. The application is feature-rich, including a customer-facing e-commerce store, a partner portal, and an extensive admin dashboard.
 
-However, the **live production deployment is currently broken**. The agent has implemented several critical fixes to address a series of environment-specific issues (database authorization, incorrect frontend backend URL) that were preventing the deployed app from running. The code is now robust and ready for a final deployment attempt.
+Key features implemented in the last session include:
+- A site-wide access gate requiring a DOB and a configurable access code.
+- A comprehensive ban system for orders (by IP, name, email, state, zip).
+- Logging of visitor DOB and displaying calculated age in admin/partner feeds.
+- Dynamic generation of product images for items without one.
+- Partner self-service password changes.
+- Numerous UI/UX improvements and bug fixes, including persistent custom products, inventory sync, and correct sale price display.
+
+The application's data persistence is robust, with most critical data changes (new products, bans, settings) being saved to  immediately to survive deployments.
+
+However, the **live production deployment has a critical bug preventing all sales.**
 
 **Last working item**:
-The agent was diagnosing and fixing a series of critical production deployment failures. The final root cause was identified as the deployed frontend having a hardcoded, incorrect backend URL, which prevented any API calls from working.
+The agent was diagnosing a critical failure in the production checkout flow where the payment form fails to load for customers.
 
--   **Last item agent was working**: Fixing the frontend to use relative API URLs by setting  to an empty string. This makes the application environment-agnostic. Additionally, warnings from deployment logs regarding JWT key length and IP geolocation API rate-limiting were fixed.
--   **Status**: IN PROGRESS (Fixes are implemented, but user needs to redeploy to verify the solution in production).
--   **Agent Testing Done**: Y (The agent verified that using relative URLs works correctly in the preview environment).
--   **Which testing method agent to use?**: Manual user testing. The user needs to:
-    1.  Click Redeploy Changes to push the latest fixes to the live site.
-    2.  Once deployed, navigate to .
-    3.  Attempt to log in with the admin credentials.
--   **User Testing Done**: N
+-   **Last item agent was working**: Investigating why the  endpoint returns a   on the production environment, while it works correctly in the preview environment. The agent had confirmed the issue via  and was about to inspect the production backend logs after discovering a discrepancy between WooCommerce credentials stored in the database versus the  file.
+-   **Status**: IN PROGRESS
+-   **Agent Testing Done**: Y (Agent reproduced the  response on the production API via curl).
+-   **Which testing method agent to use?**: backend testing agent. The agent should start by inspecting the backend logs (==> /var/log/supervisor/backend.err.log <==
+2026-03-07 15:50:37,799 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:50:37,960 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:50:45,850 - routers.orders - ERROR - Error creating order: 403: Order blocked: state banned
+2026-03-07 15:50:45,957 - routers.orders - ERROR - Error creating order: 403: Order blocked: IP address banned
+WARNING:  WatchFiles detected changes in 'routers/orders.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1360]
+INFO:     Started server process [1617]
+INFO:     Waiting for application startup.
+2026-03-07 15:50:58,291 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 15:50:58,292 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 15:50:58,302 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 15:50:58,315 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 15:51:08,305 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:08,446 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:30,631 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:32,307 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:40,872 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:41,019 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1617]
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Started server process [1984]
+INFO:     Waiting for application startup.
+2026-03-07 16:01:52,134 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 16:01:52,135 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 16:01:52,149 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 16:01:52,164 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 16:03:13,768 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 16:03:14,072 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 16:13:59,597 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 16:14:23,627 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1984]
+INFO:     Started server process [2954]
+INFO:     Waiting for application startup.
+2026-03-07 16:30:08,806 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 16:30:08,807 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 16:30:08,820 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 16:30:08,838 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2954]
+INFO:     Started server process [2993]
+INFO:     Waiting for application startup.
+2026-03-07 16:30:22,897 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 16:30:22,898 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 16:30:22,911 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 16:30:22,924 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 16:30:55,119 - httpx - INFO - HTTP Request: GET http://ip-api.com/json/99.88.77.66?fields=status,country,regionName,city,isp "HTTP/1.1 200 OK"
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [48] using WatchFiles
+INFO:     Started server process [86]
+INFO:     Waiting for application startup.
+2026-03-07 17:25:40,591 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 17:25:40,592 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 17:25:40,718 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 17:25:40,736 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 17:28:14,027 - httpx - INFO - HTTP Request: GET http://ip-api.com/json/34.170.12.145?fields=status,country,regionName,city,isp "HTTP/1.1 200 OK"
+2026-03-07 17:28:14,028 - httpx - INFO - HTTP Request: GET http://ip-api.com/json/34.170.12.145?fields=status,country,regionName,city,isp "HTTP/1.1 200 OK"
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [86]
+INFO:     Started server process [389]
+INFO:     Waiting for application startup.
+2026-03-07 17:29:42,533 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 17:29:42,537 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 17:29:42,560 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 17:29:42,576 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [389]
+INFO:     Started server process [741]
+INFO:     Waiting for application startup.
+2026-03-07 17:49:52,783 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 17:49:52,784 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 17:49:52,804 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 17:49:52,825 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [741]
+INFO:     Started server process [764]
+INFO:     Waiting for application startup.
+2026-03-07 17:50:01,342 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 17:50:01,343 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 17:50:01,351 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 17:50:01,361 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 17:50:23,511 - httpx - INFO - HTTP Request: GET http://ip-api.com/json/11.22.33.44?fields=status,country,regionName,city,isp "HTTP/1.1 200 OK"
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [47] using WatchFiles
+INFO:     Started server process [91]
+INFO:     Waiting for application startup.
+2026-03-07 18:53:37,007 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:53:37,008 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:53:37,126 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:53:37,139 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [91]
+INFO:     Started server process [227]
+INFO:     Waiting for application startup.
+2026-03-07 18:55:35,689 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:55:35,689 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:55:35,698 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:55:35,708 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [227]
+INFO:     Started server process [250]
+INFO:     Waiting for application startup.
+2026-03-07 18:55:47,329 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:55:47,330 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:55:47,337 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:55:47,347 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [250]
+INFO:     Started server process [544]
+INFO:     Waiting for application startup.
+2026-03-07 18:58:23,481 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:58:23,482 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:58:23,489 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:58:23,499 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [544]
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Started server process [630]
+INFO:     Waiting for application startup.
+2026-03-07 18:58:53,953 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:58:53,954 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:58:53,962 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:58:53,976 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 18:59:31,664 - passlib.handlers.bcrypt - WARNING - (trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [44] using WatchFiles
+INFO:     Started server process [83]
+INFO:     Waiting for application startup.
+2026-03-08 15:22:15,757 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-08 15:22:15,758 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-08 15:22:15,826 - server - INFO - Collections already populated, skipping seed import
+2026-03-08 15:22:15,846 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-08 15:23:32,477 - woocommerce_service - INFO - WooCommerce order created: #154, payment_url: https://checkout.redpep.shop/checkout/order-pay/154/?pay_for_order=true&key=wc_order_qyAMITngfBBsP
+2026-03-08 15:23:32,496 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 1 orders, 92 visitors, 1 google_clicks
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [46] using WatchFiles
+INFO:     Started server process [83]
+INFO:     Waiting for application startup.
+2026-03-08 15:27:01,865 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-08 15:27:01,866 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-08 15:27:01,970 - server - INFO - Collections already populated, skipping seed import
+2026-03-08 15:27:01,988 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 1 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+
+==> /var/log/supervisor/backend.out.log <==
+INFO:     10.208.138.71:34196 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49848 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49862 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49854 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49846 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.71:34212 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:34208 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49862 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49888 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49864 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:34208 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49848 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:34212 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49880 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:36718 - "PUT /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:35280 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:51508 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.71:35280 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:51508 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:51508 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:51508 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.71:35280 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:35280 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45702 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45702 - "PUT /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46860 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46860 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46860 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46862 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:59892 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45448 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39352 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45448 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39352 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39352 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45466 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45464 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39362 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45448 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39390 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39362 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45466 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45466 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39390 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39374 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45448 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39374 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39390 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46782 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:37096 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38416 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38416 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57544 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57550 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52852 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57544 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52862 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52852 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52862 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52868 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52882 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57544 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52852 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52882 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57544 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38468 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41976 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41992 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41970 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38468 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38468 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38492 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38468 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38476 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38492 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38502 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38504 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38502 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38492 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41992 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38492 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41992 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41976 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46760 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:47624 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:47624 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46760 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57566 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57566 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:39770 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48958 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48958 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39770 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48960 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48960 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48974 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48958 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48974 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48974 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43304 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45940 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43304 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45944 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45938 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43310 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43310 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45940 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45944 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43304 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43324 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45940 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43310 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45944 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43324 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43304 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45940 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43310 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46230 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38466 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46230 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41150 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46428 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41150 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:49006 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41596 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41596 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41602 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41602 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41602 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41596 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41596 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54846 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54846 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54852 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45114 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45110 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54852 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45114 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45110 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54868 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54846 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54868 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54852 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45110 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54846 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45110 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45114 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45128 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54868 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:33510 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:33510 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:33510 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:36322 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:36322 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48998 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46276 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43870 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46276 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48336 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48336 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50868 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50882 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48358 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48342 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48336 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48368 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48356 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50898 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50882 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48342 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50868 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48342 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50882 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48386 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48370 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48358 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56504 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56504 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:32824 - "POST /api/partners/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:32824 - "GET /api/partners/dashboard HTTP/1.1" 200 OK
+INFO:     10.208.138.71:32824 - "GET /api/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56512 - "GET /api/visitor-geo-stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56512 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56528 - "GET /api/partners/dashboard HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56528 - "GET /api/visitor-geo-stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56512 - "GET /api/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:32824 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.71:44722 - "POST /api/orders HTTP/1.1" 200 OK) immediately after a failed checkout attempt to find the WooCommerce API error.
+-   **User Testing Done**: N/A (User reported the issue).
 
 **All Pending/In progress Issue list**:
--   **Issue 1**: (P0) Production Deployment is Non-Functional
+-   **Issue 1**: (P0) Production Checkout Is Not Loading
 
 **Issues Detail**:
--   **Issue 1: Production Deployment is Non-Functional**
-    -   **Description**: The live application at  is not working. Logins fail, and pages appear stuck because the frontend is making API calls to an incorrect, non-existent backend URL. This is due to environment variable misconfigurations in the production build.
-    -   **Attempted fixes**:
-        1.  **DB Authorization Fix**: Implemented a database proxy in  that dynamically discovers the correct production database name, overcoming an environment-specific naming mismatch ( vs. ).
-        2.  **Backend URL Fix**: Set  to an empty string in . This forces the React application to use relative URLs (e.g., ), ensuring it always calls the backend hosted on the same domain.
-        3.  **Data Integrity Fix**: Migrated all live production data, including partner password hashes, into  to ensure no data is lost and logins will work post-deployment.
-        4.  **Deployment Warnings Fix**: Increased JWT secret key length to fix security warnings and replaced a rate-limited geolocation API.
+-   **Issue 1: Production Checkout Is Not Loading**
+    -   **Attempted fixes**: The agent confirmed the backend works in the preview environment. It identified that on production, the call to  within the  endpoint in  is failing, resulting in a  . It noted that WooCommerce credentials in the  collection in the database differ from those in , which could be a factor.
     -   **Next debug checklist**:
-        1.  The user must click **Redeploy Changes** to push the latest batch of fixes to their live deployment.
-        2.  After deployment, the agent should verify  returns a healthy status with the correct database connection.
-        3.  The user must test logging into  and confirm the site is working.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical blocker. Fixing it will make the entire application functional for the first time in the production environment.
+        1.  Examine the production backend logs (==> /var/log/supervisor/backend.err.log <==
+2026-03-07 15:50:37,799 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:50:37,960 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:50:45,850 - routers.orders - ERROR - Error creating order: 403: Order blocked: state banned
+2026-03-07 15:50:45,957 - routers.orders - ERROR - Error creating order: 403: Order blocked: IP address banned
+WARNING:  WatchFiles detected changes in 'routers/orders.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1360]
+INFO:     Started server process [1617]
+INFO:     Waiting for application startup.
+2026-03-07 15:50:58,291 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 15:50:58,292 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 15:50:58,302 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 15:50:58,315 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 15:51:08,305 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:08,446 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:30,631 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:32,307 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:40,872 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 15:51:41,019 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1617]
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Started server process [1984]
+INFO:     Waiting for application startup.
+2026-03-07 16:01:52,134 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 16:01:52,135 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 16:01:52,149 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 16:01:52,164 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 16:03:13,768 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 16:03:14,072 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 16:13:59,597 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+2026-03-07 16:14:23,627 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1984]
+INFO:     Started server process [2954]
+INFO:     Waiting for application startup.
+2026-03-07 16:30:08,806 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 16:30:08,807 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 16:30:08,820 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 16:30:08,838 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2954]
+INFO:     Started server process [2993]
+INFO:     Waiting for application startup.
+2026-03-07 16:30:22,897 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 16:30:22,898 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 16:30:22,911 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 16:30:22,924 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 16:30:55,119 - httpx - INFO - HTTP Request: GET http://ip-api.com/json/99.88.77.66?fields=status,country,regionName,city,isp "HTTP/1.1 200 OK"
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [48] using WatchFiles
+INFO:     Started server process [86]
+INFO:     Waiting for application startup.
+2026-03-07 17:25:40,591 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 17:25:40,592 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 17:25:40,718 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 17:25:40,736 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 17:28:14,027 - httpx - INFO - HTTP Request: GET http://ip-api.com/json/34.170.12.145?fields=status,country,regionName,city,isp "HTTP/1.1 200 OK"
+2026-03-07 17:28:14,028 - httpx - INFO - HTTP Request: GET http://ip-api.com/json/34.170.12.145?fields=status,country,regionName,city,isp "HTTP/1.1 200 OK"
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [86]
+INFO:     Started server process [389]
+INFO:     Waiting for application startup.
+2026-03-07 17:29:42,533 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 17:29:42,537 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 17:29:42,560 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 17:29:42,576 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [389]
+INFO:     Started server process [741]
+INFO:     Waiting for application startup.
+2026-03-07 17:49:52,783 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 17:49:52,784 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 17:49:52,804 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 17:49:52,825 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [741]
+INFO:     Started server process [764]
+INFO:     Waiting for application startup.
+2026-03-07 17:50:01,342 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 17:50:01,343 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 17:50:01,351 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 17:50:01,361 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 17:50:23,511 - httpx - INFO - HTTP Request: GET http://ip-api.com/json/11.22.33.44?fields=status,country,regionName,city,isp "HTTP/1.1 200 OK"
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [47] using WatchFiles
+INFO:     Started server process [91]
+INFO:     Waiting for application startup.
+2026-03-07 18:53:37,007 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:53:37,008 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:53:37,126 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:53:37,139 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [91]
+INFO:     Started server process [227]
+INFO:     Waiting for application startup.
+2026-03-07 18:55:35,689 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:55:35,689 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:55:35,698 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:55:35,708 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [227]
+INFO:     Started server process [250]
+INFO:     Waiting for application startup.
+2026-03-07 18:55:47,329 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:55:47,330 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:55:47,337 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:55:47,347 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [250]
+INFO:     Started server process [544]
+INFO:     Waiting for application startup.
+2026-03-07 18:58:23,481 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:58:23,482 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:58:23,489 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:58:23,499 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'routers/admin.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [544]
+WARNING:  WatchFiles detected changes in 'routers/public.py'. Reloading...
+INFO:     Started server process [630]
+INFO:     Waiting for application startup.
+2026-03-07 18:58:53,953 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-07 18:58:53,954 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-07 18:58:53,962 - server - INFO - Collections already populated, skipping seed import
+2026-03-07 18:58:53,976 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-07 18:59:31,664 - passlib.handlers.bcrypt - WARNING - (trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [44] using WatchFiles
+INFO:     Started server process [83]
+INFO:     Waiting for application startup.
+2026-03-08 15:22:15,757 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-08 15:22:15,758 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-08 15:22:15,826 - server - INFO - Collections already populated, skipping seed import
+2026-03-08 15:22:15,846 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 0 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+2026-03-08 15:23:32,477 - woocommerce_service - INFO - WooCommerce order created: #154, payment_url: https://checkout.redpep.shop/checkout/order-pay/154/?pay_for_order=true&key=wc_order_qyAMITngfBBsP
+2026-03-08 15:23:32,496 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 1 orders, 92 visitors, 1 google_clicks
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [46] using WatchFiles
+INFO:     Started server process [83]
+INFO:     Waiting for application startup.
+2026-03-08 15:27:01,865 - database - INFO - MongoDB connected to: redpepperlabs
+2026-03-08 15:27:01,866 - server - INFO - Seed file path: /app/backend/seed_data.json, exists: True
+2026-03-08 15:27:01,970 - server - INFO - Collections already populated, skipping seed import
+2026-03-08 15:27:01,988 - seed_export - INFO - Exported seed data: 9 partners, 16 promos, 35 pricing, 31 stock, 13 subscribers, 33 customers, 0 commissions, 2 payouts, 1 orders, 92 visitors, 1 google_clicks
+INFO:     Application startup complete.
+
+==> /var/log/supervisor/backend.out.log <==
+INFO:     10.208.138.71:34196 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49848 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49862 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49854 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49846 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.71:34212 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:34208 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49862 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49888 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49864 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:34208 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49848 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:34212 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49880 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:36718 - "PUT /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:35280 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:51508 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.71:35280 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:51508 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:51508 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:51508 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.71:35280 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:35280 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45702 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45702 - "PUT /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46860 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46860 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46860 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46862 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:59892 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45448 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39352 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45448 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39352 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39352 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45466 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45464 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39362 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45448 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39390 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39362 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45466 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45466 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39390 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39374 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45448 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39374 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39390 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46782 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:37096 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38416 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38416 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57544 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57550 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52852 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57544 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52862 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52852 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52862 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52868 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52882 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57544 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52852 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:52882 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57544 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38468 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41976 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41992 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41970 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38468 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38468 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38492 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38468 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38476 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38492 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38502 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38504 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38502 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38492 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41992 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38492 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41992 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41976 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46760 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:47624 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:47624 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46760 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57566 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:57566 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:39770 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48958 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48958 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.66:39770 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48960 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48960 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48974 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48958 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48974 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.66:49024 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48974 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43304 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45940 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43304 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45944 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45938 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43310 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43310 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45940 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45944 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43304 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43324 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45940 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43310 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45944 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43324 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43304 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:45940 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43310 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46230 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38466 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:46230 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41150 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46428 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41150 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:49006 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41596 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41596 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41602 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41602 - "POST /api/track-visit HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/referral-leaderboard HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41602 - "GET /api/price-match/count HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41596 - "GET /api/reviews HTTP/1.1" 200 OK
+INFO:     10.208.138.66:38264 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.71:41596 - "GET /api/pricing HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54846 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54846 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54852 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45114 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45110 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54852 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45114 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45110 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54868 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54846 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54868 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54852 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45110 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54846 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45110 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45114 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:45128 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:54868 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:33510 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:33510 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:33510 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:36322 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.66:36322 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48998 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46276 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:43870 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:46276 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48336 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48336 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50868 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50882 - "GET /api/admin/verify HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48358 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48342 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48336 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48368 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48356 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50898 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50882 - "GET /api/admin/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48342 - "GET /api/admin/visitor-ips HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50868 - "GET /api/admin/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48342 - "GET /api/admin/google-clicks HTTP/1.1" 200 OK
+INFO:     10.208.138.66:50882 - "GET /api/admin/woocommerce/balance HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48386 - "GET /api/admin/analytics HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48370 - "GET /api/admin/stats HTTP/1.1" 200 OK
+INFO:     10.208.138.71:48358 - "GET /api/admin/visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56504 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56504 - "GET /api/access-code HTTP/1.1" 200 OK
+INFO:     10.208.138.71:32824 - "POST /api/partners/login HTTP/1.1" 200 OK
+INFO:     10.208.138.71:32824 - "GET /api/partners/dashboard HTTP/1.1" 200 OK
+INFO:     10.208.138.71:32824 - "GET /api/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56512 - "GET /api/visitor-geo-stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56512 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56528 - "GET /api/partners/dashboard HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56528 - "GET /api/visitor-geo-stats HTTP/1.1" 200 OK
+INFO:     10.208.138.66:56512 - "GET /api/partner-banner HTTP/1.1" 200 OK
+INFO:     10.208.138.71:32824 - "GET /api/recent-visitors HTTP/1.1" 200 OK
+INFO:     10.208.138.71:44722 - "POST /api/orders HTTP/1.1" 200 OK) to find the specific error message from the WooCommerce API when an order creation fails.
+        2.  Focus investigation on the  function in .
+        3.  Determine if the credential discrepancy (DB vs. ) is the root cause and unify them to the correct, working set for production.
+    -   **Why fix this issue and what will be achieved with the fix?**: This is a P0 Blocker. Fixing it will restore the ability to process payments and make sales on the live site.
     -   **Status**: IN PROGRESS
-    -   **Is recurring issue?**: Y (The deployment has failed multiple times for different underlying reasons).
-    -   **Should Test frontend/backend/both after fix?**: Both (via user testing the live site).
+    -   **Is recurring issue?**: N
+    -   **Should Test frontend/backend/both after fix?**: Both. A  test to confirm  is generated, followed by an end-to-end frontend test of the entire checkout flow.
     -   **Blocked on other issue**: None.
 
 **In progress Task List**:
--   None. All development is blocked pending the successful deployment of the application.
+-   None.
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks**:
     -   (P1) **Centralize Product Data**: Refactor the frontend to fetch product data from a  endpoint instead of the static  file to create a single source of truth.
     -   (P2) **Batch Number Lookup Tool**: Create a tool for customers to look up information about their product batch for authenticity/quality assurance.
+    -   (P2) **Admin UI for Hidden IPs**: Create an admin interface to manage the list of IPs that are hidden from visitor feeds, rather than having it hardcoded.
 -   **Future Tasks**:
     -   The user has deferred the blog/research section indefinitely.
 
 **Completed work in this session**
--   **Feature: Partner Payment Logging**: Completed the backend endpoint and frontend modal for admins to log manual payouts to partners.
--   **Feature: Google Clicks Tracker**: Completed the backend endpoint and frontend dashboard widget to track and display clicks from Google.
--   **Feature: Live Admin Visitor Feed**: Replaced the static chart on the admin dashboard with a real-time, auto-updating Live Visitor Feed that highlights new visitors, as per the user's detailed request.
--   **Feature: Lifetime Points Display**: Added the customer's lifetime reward points to the customer account page and the admin customer analytics pages.
--   **Data Persistence Overhaul**:
-    -   Expanded the  to export and import **25 different data collections**, ensuring all critical business data is preserved in .
-    -   Successfully migrated all critical data (partners, promos, customers, pricing, visitors, etc.) from the user's live site into the  file.
-    -   Fixed a critical data migration flaw by ensuring partner  values were captured, enabling partner logins.
--   **Production Deployment Debugging**:
-    -   Diagnosed and fixed multiple critical deployment blockers, including a database authorization failure and an incorrect backend URL in the frontend build.
-    -   Created a resilient database connector in  that auto-discovers the correct DB name in production.
-    -   Created a  endpoint for easier diagnosis of future deployment issues.
--   **UI/UX**: Made visitor statistics labels red as requested.
+-   **Production Deployment Fixes**: Resolved partner login issues by fixing a route mismatch ( vs ).
+-   **Site Access Gate**: Implemented a mandatory site-entry gate with DOB input and an admin-configurable access code. Added a toggle in the admin panel to enable/disable the code requirement.
+-   **Order Ban System**: Created a feature to ban orders by IP, state, zip code, name, or email, with a management page in the admin panel. Client IPs are now logged with each order.
+-   **Visitor DOB & Age Logging**: The system now captures visitor DOB at the entry gate, stores it, and displays the calculated age and DOB in both admin and partner visitor feeds.
+-   **Product Management Enhancements**:
+    -   **Dynamic Default Images**: New products created without an image now have one generated dynamically, showing a blank vial with the product name and dosage rendered on the label.
+    -   **Product Persistence**: Custom products added/deleted via the admin panel are now immediately saved to/removed from  to persist across deployments.
+    -   **Inventory Sync**: The admin inventory page now correctly displays and manages stock for both default and custom-added products.
+-   **Partner Portal Improvements**:
+    -   Partners can now change their own passwords.
+    -   The visitor stats section was revamped to show a Today view, average visitor age, and a simplified live visitor feed (limited to 5 entries, no IPs).
+-   **Bug Fixes**:
+    -   Fixed promo code deletion to be a hard delete.
+    -   Fixed sale prices not showing for Featured Compounds on the homepage.
+    -   Fixed visitor log sorting and timestamp display issues.
+    -   Fixed a bug where the access code toggle state would not save correctly.
 
 **Earlier issues found/mentioned but not fixed**
 -   **Issue 1: Centralize Product Data**
     -   **Debug checklist**:
-        1.  Create a  endpoint that returns all product data from the database.
+        1.  Create a  endpoint that returns all product data (default + custom) from the database.
         2.  Refactor all frontend components that import  to instead fetch data from the new API endpoint.
         3.  Delete the now-redundant  file.
     -   **Why to solve this issue and what will be achieved with this?**: This will eliminate data duplication and create a single source of truth for all product information, improving maintainability.
@@ -99,82 +897,85 @@ The agent was diagnosing and fixing a series of critical production deployment f
 
 
 **Key Technical Concepts**
--   **Dynamic Database Resolution**: A proxy system in  that attempts to connect to a list of potential database names (, , etc.) on startup. This makes the application resilient to platform-specific environment inconsistencies.
--   **Relative Backend URLs**: By setting  to an empty string, the frontend is forced to make relative API calls (e.g., ). This ensures it always communicates with the backend on the same domain, whether in preview or production.
--   **Comprehensive Data Seeding**: The application uses  and  to persist and restore 25 critical data collections on startup, ensuring no data loss between deployments.
--   **Live Data Migration**: The agent successfully pulled data from the user's live production APIs to populate , including partners, customers, and visitor logs.
+-   **Dynamic Product Image Generation**: Using relative CSS positioning to overlay text (, ) onto a default background image for products that lack a custom image.
+-   **Real-time Data Persistence**: Calling an  function after critical admin CRUD operations (e.g., creating products, adding bans) to immediately save changes to , ensuring they survive redeployments.
+-   **Conditional Aggregation (MongoDB)**: Using , , and complex  stages to reliably calculate visitor age and average age, even with sparse or missing  data.
+-   **Middleware-like Order Validation**: Implementing a ban check in the  endpoint that queries a  collection and blocks the order if a match is found on IP, name, email, or shipping address components.
+-   **Site-wide Gating Logic**: Using  and a centralized  collection in the DB to manage and enforce a site-wide access code and DOB check via a React Modal.
 
 **key DB schema**
--   No new collections were added, but the seeding process now covers almost all collections, including: , , , , , , , , , , , , .
--   The  collection in  now reliably includes the  field.
+-   **banned_entities**:  - Stores rules for blocking orders.
+-   **app_settings**:  - Stores global settings like the site access code () and its status ().
+-   **orders**: Added .
+-   **visitor_logs**: Added .
+-   **custom_products**: Now correctly synced with  and  upon creation/deletion, and included in .
 
 **changes in tech stack**
--   **passlib[bcrypt]**: Used for password hashing.
--   **python-jose[cryptography]**: Used for JWT tokens.
--   **ipapi.co**: Replaced  for IP geolocation to avoid rate limits.
+-   None.
 
 **All files of reference**
--    (Handles dynamic DB connection)
--    (Handles data persistence)
--    (Key change for relative URLs)
--    (Key change for JWT secret and DB name)
--    (Contains the Live Visitor Feed)
--    (Includes the  endpoint)
--    (Contains all the application's critical data)
+-    (Location of the checkout bug)
+-    (Likely source of the checkout bug)
+-    (Ban management, access code logic)
+-    (UI for the ban system)
+-    (UI for the site access gate)
+-    (UI for access code toggle and visitor stats)
+-    (Handles data persistence for new features)
 
 **Areas that need refactoring**:
--   **Centralize Product Data**: The task to consolidate  into a database-backed API remains outstanding and is a source of technical debt.
+-   **Centralize Product Data**: The task to consolidate  into a database-backed API remains outstanding.
+-   **Hardcoded Hidden IPs**: The IP  is hardcoded in  and . This logic should be moved to a configurable list in  managed by an admin UI.
 
 **key api endpoints**
--   : A new endpoint to diagnose the backend's status and database connectivity.
--   : Logs a manual payment to a partner.
--   : Tracks a click from a Google source.
--   : Updated to support resetting a partner's password.
+-   : **(BROKEN IN PRODUCTION)** Creates an order.
+-   , , : Manages the order ban list.
+-   , : Manages the site access code and its enabled/disabled state.
+-   : Validates the user-entered access code.
+-   : Provides a sanitized visitor list for the partner dashboard.
+-   : Allows a logged-in partner to change their password.
+-   The CRUD endpoints for  and  were modified to ensure data persistence and correct deletion behavior.
 
 **Critical Info for New Agent**
--   **The absolute #1 priority is to guide the user through a final, successful deployment.** The code is believed to be fixed, but it needs to be pushed and verified on the live site.
--   The user must **Redeploy Changes**. After they do, you must immediately check  to see if the backend is working. If it is, the user should be able to log in.
--   **DO NOT** attempt to change the database connection logic or the frontend URL handling. The current implementation (dynamic DB discovery and relative frontend URLs) is the intended solution.
--   The  file is now the source of truth for the application's initial state. It contains all migrated data from production. After a successful deployment, any future fork should begin by ensuring this file is up-to-date.
--   The user is frustrated and low on credits. Be direct, concise, and focused solely on getting the deployment to work.
+-   **The absolute #1 priority is the P0 production checkout bug.** The live site cannot process any sales.
+-   The bug is production-only. The  returned from the WooCommerce service is . The immediate next step is to inspect the production backend logs for specific WooCommerce API errors during an order creation attempt.
+-   The discrepancy between WooCommerce credentials in the database () and  is a strong lead and should be investigated.
+-   Do not get sidetracked by other tasks until the checkout flow is restored.
 
 **documents and test reports created in this job**
--    (Updated with a critical note about post-fork data migration)
--   
--   
+-    (Continuously updated)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: My live site is broken. Admin login doesn't work after I replaced the deployment. (RESOLVED - Root cause found).
-2.  **User**: The live site is still not working. Make it work like the preview. (IN PROGRESS - Fix implemented, pending deployment).
-3.  **User**: Explained that redeploying from a different fork () won't work as it has the same underlying DB issue. (RESOLVED - User understood).
-4.  **User**: The new deployment is hanging on health checks. (RESOLVED - Explained this is due to the DB issue the agent is fixing).
-5.  **User**: Still not working, can't reach support. Can you do anything? (IN PROGRESS - Agent is working on the fix).
-6.  **User**: Still not working after another redeploy. (IN PROGRESS).
-7.  **User**: Provided a screenshot showing the live site URL is different from the build's preview URL, questioning if that's the issue. (RESOLVED - This was a key clue).
-8.  **User**: Asked if they can redeploy an even older fork to go back. (RESOLVED - Advised against it as the old version was also broken).
-9.  **User**: Asked the agent to run the deployer agent's health check. (RESOLVED - Agent ran it and fixed blockers).
-10. **User**: Provided deployment logs showing errors. (RESOLVED - Agent analyzed logs and implemented final fixes).
+1.  **User**: Fix live visitor feed not showing Age/DOB. Also add note to verification screen. (RESOLVED)
+2.  **User**: There are visitors with only 1 hit, and it's still not showing age and DOB. (RESOLVED - Agent fixed aggregation logic).
+3.  **User**: Show average visitor age on admin/partner dashboards. Limit partner feed to 5 entries. Hide a specific IP. (RESOLVED)
+4.  **User**: Customers are getting a complete payment message but the checkout page isn't loading payment info. (IN PROGRESS - THIS IS THE CURRENT P0 BUG)
+5.  **User**: Go back to previous codebase? (RESOLVED - Agent advised against it, explained rollback feature).
+6.  **User**: When adding products, the default image is wrong. Generate it with text. (RESOLVED)
+7.  **User**: Make sure added products are stored permanently and survive forks. (RESOLVED)
+8.  **User**: When a product is added, it needs to also appear on the inventory page. Also, promo codes aren't deleting. (RESOLVED)
+9.  **User**: Change partner visitor stats to Today only and add a simplified live visitor feed without IPs. (RESOLVED)
+10. **User**: Add a site-wide access code gate (code: 9876), manageable from the admin panel, and add a legal disclaimer. (RESOLVED)
 
 **Project Health Check:**
--   **Broken**: The live production deployment at  is non-functional.
--   **Mocked**: None.
--   **Healthy**: The local preview environment is fully functional and contains all the necessary code fixes and data.
+-   **Broken**: The production checkout flow is non-functional, blocking all sales.
+-   **Healthy**: The local preview environment is fully functional with all the latest features.
 
 **3rd Party Integrations**
--   **WooCommerce**: Checkout and refund REST API.
+-   **WooCommerce**: Checkout and refund REST API. **Currently failing on production**, preventing order creation.
 -   **SMTP (Hostinger)**: Automated emails.
 -   **BeautifulSoup4**: Price-match web scraping.
 -   **ipapi.co**: IP geolocation lookup (free, no key required).
 
 **Testing status**
--   **Testing agent used after significant changes**: YES, multiple times. All features passed comprehensive testing in the preview environment.
+-   **Testing agent used after significant changes**: NO. The agent performed extensive manual testing via  and screenshots for each feature and bug fix.
 -   **Troubleshoot agent used after agent stuck in loop**: NO.
 -   **Test files created**: None.
--   **Known regressions**: None in the preview environment. The production environment is not in a testable state.
+-   **Known regressions**: The entire production checkout flow is a regression.
 
 **Credentials to test flow:**
 -   **Admin**:  / 
--   **Partner**:  /  (and all other migrated partners have had their passwords reset to )
+-   **Partner**:  /  (or any partner username, password is the same as the username)
+-   **Site Access Code**: 
 
 **What agent forgot to execute**
--   The task to centralize product data by removing  and creating a new API endpoint was not started due to the priority shifting to data persistence and critical deployment issues.</analysis>
+-   While the agent implemented logic to hide a specific hardcoded IP address, it did not create the admin UI to manage this list, which would be necessary for the user to add or remove IPs themselves. This is now an upcoming task.</analysis>

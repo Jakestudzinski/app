@@ -1641,6 +1641,15 @@
       "orderId": "RPL-ACF2B65A",
       "note": "Earned from order RPL-ACF2B65A (Bronze 1.0x)",
       "createdAt": "2026-02-28T18:13:54.502425+00:00"
+    },
+    {
+      "id": "816c17ca-d091-4d01-add1-28abfe1d170f",
+      "email": "test@example.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-F86DD108",
+      "note": "Earned from order RPL-F86DD108 (Bronze 1.0x)",
+      "createdAt": "2026-03-08T15:23:32.480494+00:00"
     }
   ],
   "app_settings": [
@@ -1715,7 +1724,50 @@
       "enabled": true
     }
   ],
-  "orders": [],
+  "orders": [
+    {
+      "id": "97c3c7cc-c0b6-4d0b-aa7f-31539be81581",
+      "orderId": "RPL-F86DD108",
+      "customer": {
+        "firstName": "Test",
+        "lastName": "User",
+        "email": "test@example.com",
+        "phone": "5551234567"
+      },
+      "shippingAddress": {
+        "address": "123 Test St",
+        "city": "Miami",
+        "state": "Florida",
+        "zip": "33101",
+        "country": "US"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157 10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-08T15:23:31.049720+00:00",
+      "paymentUrl": "https://checkout.redpep.shop/checkout/order-pay/154/?pay_for_order=true&key=wc_order_qyAMITngfBBsP",
+      "wcOrderId": 154
+    }
+  ],
   "reviews": [
     {
       "id": "d5b5f59a-7ffa-4056-b425-c2b923635e6c",

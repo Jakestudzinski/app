@@ -38,6 +38,7 @@ export const ShopPage = () => {
   const [priceMatches, setPriceMatches] = useState({});
   const [totalMatches, setTotalMatches] = useState(0);
   const [productRatings, setProductRatings] = useState({});
+  const [custBanner, setCustBanner] = useState(null);
   const { viewedIds, addViewed } = useRecentlyViewed();
 
   useEffect(() => {
@@ -60,6 +61,10 @@ export const ShopPage = () => {
     fetch(`${BACKEND_URL}/api/reviews/ratings`)
       .then(r => r.json())
       .then(d => setProductRatings(d.ratings || {}))
+      .catch(() => {});
+    fetch(`${BACKEND_URL}/api/customer-banner`)
+      .then(r => r.json())
+      .then(d => { if (d && d.enabled) setCustBanner(d); })
       .catch(() => {});
 
     // Check if customer is logged in and get their tier
@@ -196,6 +201,19 @@ export const ShopPage = () => {
       <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]} />
       <ProductListSchema products={filteredProducts} />
       <LaunchBanner />
+      {custBanner && custBanner.enabled && custBanner.message && (
+        <div
+          className={`border-b text-center py-3 px-4 text-sm font-medium ${
+            custBanner.type === 'warning' ? 'bg-[#FF9500]/10 border-[#FF9500]/20 text-[#FF9500]' :
+            custBanner.type === 'success' ? 'bg-[#34C759]/10 border-[#34C759]/20 text-[#34C759]' :
+            custBanner.type === 'promo' ? 'bg-[#FFD700]/10 border-[#FFD700]/20 text-[#FFD700]' :
+            'bg-[#007AFF]/10 border-[#007AFF]/20 text-[#007AFF]'
+          }`}
+          data-testid="customer-broadcast-banner"
+        >
+          {custBanner.message}
+        </div>
+      )}
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-12">
         {/* Page header */}
         <motion.div

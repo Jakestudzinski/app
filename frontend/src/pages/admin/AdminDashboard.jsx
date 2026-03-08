@@ -13,6 +13,9 @@ export default function AdminDashboard() {
   const [banner, setBanner] = useState({ enabled: false, message: '', type: 'info' });
   const [bannerSaving, setBannerSaving] = useState(false);
   const [bannerSaved, setBannerSaved] = useState(false);
+  const [custBanner, setCustBanner] = useState({ enabled: false, message: '', type: 'info' });
+  const [custBannerSaving, setCustBannerSaving] = useState(false);
+  const [custBannerSaved, setCustBannerSaved] = useState(false);
   const [googleClicks, setGoogleClicks] = useState(null);
   const [visitorFeed, setVisitorFeed] = useState([]);
   const [avgAge, setAvgAge] = useState(null);
@@ -56,13 +59,15 @@ export default function AdminDashboard() {
       fetch(`${API}/api/admin/partner-banner`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/google-clicks`, { headers }).then(r => r.json()),
       fetch(`${API}/api/admin/access-code`, { headers }).then(r => r.json()),
-    ]).then(([s, a, w, b, gc, ac]) => {
+      fetch(`${API}/api/admin/customer-banner`, { headers }).then(r => r.json()),
+    ]).then(([s, a, w, b, gc, ac, cb]) => {
       setStats(s);
       setAnalytics(a);
       setWcBalance(w);
       if (b) setBanner({ enabled: b.enabled || false, message: b.message || '', type: b.type || 'info' });
       setGoogleClicks(gc);
       if (ac) { setAccessCode(ac.code || '9876'); setAccessCodeEdit(ac.code || '9876'); setAccessCodeEnabled(ac.enabled !== false); setAccessCodeEnabledOrig(ac.enabled !== false); }
+      if (cb) setCustBanner({ enabled: cb.enabled || false, message: cb.message || '', type: cb.type || 'info' });
     });
     // WooCommerce connectivity check
     fetch(`${API}/api/admin/wc-status`, { headers }).then(r => r.json()).then(d => {
@@ -92,6 +97,18 @@ export default function AdminDashboard() {
     setBannerSaving(false);
     setBannerSaved(true);
     setTimeout(() => setBannerSaved(false), 2000);
+  };
+
+  const saveCustBanner = async () => {
+    setCustBannerSaving(true);
+    await fetch(`${API}/api/admin/customer-banner`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(custBanner),
+    });
+    setCustBannerSaving(false);
+    setCustBannerSaved(true);
+    setTimeout(() => setCustBannerSaved(false), 2000);
   };
 
   const saveAccessCode = async () => {
@@ -363,6 +380,72 @@ export default function AdminDashboard() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Customer Broadcast Banner */}
+          <div className="mb-8 bg-[#0A0A0A] border border-white/10 p-5" data-testid="customer-banner-admin">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#007AFF]" />
+                <h3 className="text-sm font-bold text-white uppercase">Customer Broadcast Banner</h3>
+                <span className="text-[9px] text-[#52525B] bg-[#1C1C1E] px-2 py-0.5">Shown on Shop page</span>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <span className="text-[10px] text-[#52525B] uppercase">{custBanner.enabled ? 'Active' : 'Off'}</span>
+                <button
+                  onClick={() => setCustBanner(b => ({ ...b, enabled: !b.enabled }))}
+                  className={`w-10 h-5 rounded-full transition-colors relative ${custBanner.enabled ? 'bg-[#34C759]' : 'bg-[#333]'}`}
+                  data-testid="customer-banner-toggle"
+                >
+                  <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${custBanner.enabled ? 'left-5.5 translate-x-1' : 'left-0.5'}`} />
+                </button>
+              </label>
+            </div>
+            <div className="flex gap-3 items-end">
+              <div className="flex-1">
+                <label className="text-[10px] text-[#52525B] uppercase block mb-1">Message</label>
+                <Input
+                  value={custBanner.message}
+                  onChange={e => setCustBanner(b => ({ ...b, message: e.target.value }))}
+                  placeholder="e.g., Free shipping on orders over $150! Limited time offer."
+                  className="bg-[#1C1C1E] border-white/10 text-white h-9 text-sm rounded-none"
+                  data-testid="customer-banner-message-input"
+                />
+              </div>
+              <div className="w-32">
+                <label className="text-[10px] text-[#52525B] uppercase block mb-1">Type</label>
+                <select
+                  value={custBanner.type}
+                  onChange={e => setCustBanner(b => ({ ...b, type: e.target.value }))}
+                  className="w-full bg-[#1C1C1E] border border-white/10 text-white h-9 text-sm px-2"
+                  data-testid="customer-banner-type-select"
+                >
+                  <option value="info">Info</option>
+                  <option value="warning">Warning</option>
+                  <option value="success">Success</option>
+                  <option value="promo">Promo</option>
+                </select>
+              </div>
+              <Button
+                onClick={saveCustBanner}
+                disabled={custBannerSaving}
+                className={`rounded-none h-9 px-4 text-sm font-bold ${custBannerSaved ? 'bg-[#34C759] hover:bg-[#34C759]' : 'bg-[#007AFF] hover:bg-[#0066CC]'} text-white`}
+                data-testid="customer-banner-save-btn"
+              >
+                {custBannerSaved ? <><CheckCircle className="w-3.5 h-3.5 mr-1" /> Saved</> : <><Save className="w-3.5 h-3.5 mr-1" /> Save</>}
+              </Button>
+            </div>
+            {custBanner.enabled && custBanner.message && (
+              <div className={`mt-3 p-3 border text-sm ${
+                custBanner.type === 'warning' ? 'bg-[#FF9500]/10 border-[#FF9500]/30 text-[#FF9500]' :
+                custBanner.type === 'success' ? 'bg-[#34C759]/10 border-[#34C759]/30 text-[#34C759]' :
+                custBanner.type === 'promo' ? 'bg-[#FFD700]/10 border-[#FFD700]/30 text-[#FFD700]' :
+                'bg-[#007AFF]/10 border-[#007AFF]/30 text-[#007AFF]'
+              }`} data-testid="customer-banner-preview">
+                <p className="text-[10px] text-[#52525B] mb-1">Preview (as customers will see it):</p>
+                {custBanner.message}
+              </div>
+            )}
           </div>
 
           {/* Partner Broadcast Banner */}

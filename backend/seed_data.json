@@ -1749,6 +1749,13 @@
       "code": "9876",
       "updatedAt": "2026-03-07T16:14:23.612316+00:00",
       "enabled": true
+    },
+    {
+      "key": "customer_banner",
+      "enabled": true,
+      "message": "Grand Opening Special! Free shipping on all orders over $150!",
+      "type": "promo",
+      "updatedAt": "2026-03-08T15:46:38.049589+00:00"
     }
   ],
   "orders": [

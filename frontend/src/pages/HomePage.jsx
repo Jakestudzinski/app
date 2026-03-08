@@ -83,11 +83,16 @@ export const HomePage = () => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pricingOverrides, setPricingOverrides] = useState({});
+  const [custBanner, setCustBanner] = useState(null);
 
   useEffect(() => {
     fetch(`${BACKEND_URL}/api/pricing`)
       .then(r => r.json())
       .then(d => setPricingOverrides(d || {}))
+      .catch(() => {});
+    fetch(`${BACKEND_URL}/api/customer-banner`)
+      .then(r => r.json())
+      .then(d => { if (d && d.enabled) setCustBanner(d); })
       .catch(() => {});
   }, []);
 
@@ -107,6 +112,19 @@ export const HomePage = () => {
       <BreadcrumbSchema items={[{ name: 'Home', path: '/' }]} />
       {/* Launch Countdown Banner */}
       <LaunchBanner />
+      {custBanner && custBanner.enabled && custBanner.message && (
+        <div
+          className={`border-b text-center py-3 px-4 text-sm font-medium ${
+            custBanner.type === 'warning' ? 'bg-[#FF9500]/10 border-[#FF9500]/20 text-[#FF9500]' :
+            custBanner.type === 'success' ? 'bg-[#34C759]/10 border-[#34C759]/20 text-[#34C759]' :
+            custBanner.type === 'promo' ? 'bg-[#FFD700]/10 border-[#FFD700]/20 text-[#FFD700]' :
+            'bg-[#007AFF]/10 border-[#007AFF]/20 text-[#007AFF]'
+          }`}
+          data-testid="customer-broadcast-banner"
+        >
+          {custBanner.message}
+        </div>
+      )}
 
       {/* Welcome Back Banner */}
       <WelcomeBackBanner />

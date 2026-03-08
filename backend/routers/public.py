@@ -400,6 +400,19 @@ async def public_partner_banner():
     }
 
 
+@router.get("/customer-banner")
+async def public_customer_banner():
+    """Public endpoint for customer broadcast banner."""
+    banner = await db.app_settings.find_one({"key": "customer_banner"}, {"_id": 0})
+    if not banner or not banner.get("enabled"):
+        return {"enabled": False, "message": "", "type": "info"}
+    return {
+        "enabled": True,
+        "message": banner.get("message", ""),
+        "type": banner.get("type", "info"),
+    }
+
+
 @router.get("/access-code")
 async def get_access_code():
     """Get the current site access code and enabled status."""

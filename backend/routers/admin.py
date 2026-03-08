@@ -1769,6 +1769,39 @@ async def update_partner_banner(body: dict, username: str = Depends(verify_token
     return {"success": True}
 
 
+@router.get("/admin/customer-banner")
+async def get_customer_banner(username: str = Depends(verify_token)):
+    """Get current customer broadcast banner."""
+    banner = await db.app_settings.find_one({"key": "customer_banner"}, {"_id": 0})
+    if not banner:
+        return {"enabled": False, "message": "", "type": "info"}
+    return {
+        "enabled": banner.get("enabled", False),
+        "message": banner.get("message", ""),
+        "type": banner.get("type", "info"),
+        "updatedAt": banner.get("updatedAt", ""),
+    }
+
+
+@router.post("/admin/customer-banner")
+async def update_customer_banner(body: dict, username: str = Depends(verify_token)):
+    """Update customer broadcast banner."""
+    await db.app_settings.update_one(
+        {"key": "customer_banner"},
+        {"$set": {
+            "key": "customer_banner",
+            "enabled": body.get("enabled", False),
+            "message": body.get("message", ""),
+            "type": body.get("type", "info"),
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }},
+        upsert=True,
+    )
+    from seed_export import export_seed_data
+    await export_seed_data(db)
+    return {"success": True}
+
+
 
 @router.get("/admin/access-code")
 async def admin_get_access_code(username: str = Depends(verify_token)):

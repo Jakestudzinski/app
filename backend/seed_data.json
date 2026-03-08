@@ -4316,5 +4316,29 @@
     }
   ],
   "abandoned_carts": [],
-  "banned_entities": []
+  "banned_entities": [],
+  "customer_price_matches": [
+    {
+      "email": "pricematch_test@test.com",
+      "productId": "bpc-157",
+      "competitorPrice": 39.0,
+      "competitorUrl": "https://preload-test-4e93e5e4.com/product",
+      "createdAt": "2026-02-28T03:05:12.304118+00:00",
+      "expiresAt": "2026-03-01T03:05:12.304125+00:00",
+      "matchId": "29ee6929-d60",
+      "matchedPrice": 38.0,
+      "originalPrice": 45.0
+    },
+    {
+      "email": "pricematch_test@test.com",
+      "productId": "tb-500",
+      "competitorPrice": 42.0,
+      "competitorUrl": "https://example.com/tb-500",
+      "createdAt": "2026-02-28T03:32:03.122706+00:00",
+      "expiresAt": "2026-03-01T03:32:03.122710+00:00",
+      "matchId": "90a16700-12e",
+      "matchedPrice": 41.0,
+      "originalPrice": 0
+    }
+  ]
 }

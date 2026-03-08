@@ -48,6 +48,8 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
+- 2026-03-08: WooCommerce status light on admin dashboard — shows green/red indicator next to "Dashboard" heading. Polls `/api/admin/wc-status` on load. Tooltip shows which credential set is active.
+- 2026-03-08: Data persistence hardened — added `customer_price_matches` to seed export/import. All 27 collections now fully persisted in `seed_data.json`.
 - 2026-03-08: P0 FIX — Production checkout bug resolved. Root cause: `.env` WooCommerce API key was READ-ONLY (ck_71f...), could not create orders. Updated `.env` to use the WRITE-capable key (ck_d2a...). Added credential fallback mechanism in `create_wc_order` — if DB credentials fail, automatically retries with `.env` credentials. Added `/api/admin/wc-status` diagnostic endpoint. Refactored `woocommerce_service.py` for robustness.
 - 2026-03-07: Average age shown on admin + partner dashboards. Partner feed limited to 5 entries. IP 70.126.21.249 hidden from both feeds.
 - 2026-03-07: DOB logging fix v2 — track-visit backfills DOB to all older entries for same IP. Aggregation uses $filter for non-null DOB. Cross-reference note on verification screen.

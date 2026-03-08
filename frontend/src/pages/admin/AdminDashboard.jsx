@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search, Globe, MapPin, Activity, ShieldCheck } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search, Globe, MapPin, Activity, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 
@@ -26,6 +26,8 @@ export default function AdminDashboard() {
   const [accessCodeEnabledOrig, setAccessCodeEnabledOrig] = useState(true);
   const [accessCodeSaving, setAccessCodeSaving] = useState(false);
   const [accessCodeMsg, setAccessCodeMsg] = useState('');
+  const [wcStatus, setWcStatus] = useState(null); // null=loading, 'ok', 'error'
+  const [wcStatusDetail, setWcStatusDetail] = useState('');
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -62,6 +64,19 @@ export default function AdminDashboard() {
       setGoogleClicks(gc);
       if (ac) { setAccessCode(ac.code || '9876'); setAccessCodeEdit(ac.code || '9876'); setAccessCodeEnabled(ac.enabled !== false); setAccessCodeEnabledOrig(ac.enabled !== false); }
     });
+    // WooCommerce connectivity check
+    fetch(`${API}/api/admin/wc-status`, { headers }).then(r => r.json()).then(d => {
+      const creds = d.credentials || {};
+      const anyOk = Object.values(creds).some(c => c.ok);
+      setWcStatus(anyOk ? 'ok' : 'error');
+      if (!anyOk) {
+        const errors = Object.entries(creds).map(([k, v]) => `${k}: ${v.status}`).join(', ');
+        setWcStatusDetail(`All credential sets failing (${errors})`);
+      } else {
+        const working = Object.entries(creds).filter(([, v]) => v.ok).map(([k]) => k).join(', ');
+        setWcStatusDetail(`Connected (${working})`);
+      }
+    }).catch(() => { setWcStatus('error'); setWcStatusDetail('Could not reach WC status endpoint'); });
     fetchVisitorFeed();
     const interval = setInterval(fetchVisitorFeed, 30000);
     return () => clearInterval(interval);
@@ -139,7 +154,29 @@ export default function AdminDashboard() {
   return (
     <div data-testid="admin-dashboard">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-white">Dashboard</h1>
+        <div className="flex items-center gap-4">
+          <h1 className="text-2xl font-bold text-white">Dashboard</h1>
+          {/* WooCommerce Status Light */}
+          <div
+            className={`flex items-center gap-2 px-3 py-1.5 border text-xs font-bold uppercase tracking-wider cursor-default ${
+              wcStatus === 'ok'
+                ? 'bg-[#34C759]/10 border-[#34C759]/30 text-[#34C759]'
+                : wcStatus === 'error'
+                ? 'bg-[#FF3B30]/10 border-[#FF3B30]/30 text-[#FF3B30]'
+                : 'bg-[#52525B]/10 border-[#52525B]/30 text-[#52525B]'
+            }`}
+            title={wcStatusDetail}
+            data-testid="wc-status-light"
+          >
+            {wcStatus === 'ok' ? (
+              <><Wifi className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#34C759] animate-pulse" /> WooCommerce</>
+            ) : wcStatus === 'error' ? (
+              <><WifiOff className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#FF3B30] animate-pulse" /> WooCommerce</>
+            ) : (
+              <><Wifi className="w-3.5 h-3.5 animate-pulse" /> Checking...</>
+            )}
+          </div>
+        </div>
         {/* WooCommerce Payments Overview */}
         {wcBalance && (
           <div className="flex items-center gap-3" data-testid="wc-balance-overview">

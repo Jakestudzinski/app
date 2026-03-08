@@ -42,6 +42,7 @@ async def export_seed_data(db):
         seo_settings = await db.seo_settings.find({}, {"_id": 0}).to_list(100)
         abandoned_carts = await db.abandoned_carts.find({}, {"_id": 0}).to_list(50000)
         banned_entities = await db.banned_entities.find({}, {"_id": 0}).to_list(500)
+        customer_price_matches = await db.customer_price_matches.find({}, {"_id": 0}).to_list(5000)
 
         seed = {
             "partners": partners,
@@ -70,6 +71,7 @@ async def export_seed_data(db):
             "seo_settings": seo_settings,
             "abandoned_carts": abandoned_carts,
             "banned_entities": banned_entities,
+            "customer_price_matches": customer_price_matches,
         }
 
         with open(SEED_FILE, "w") as f:
@@ -300,6 +302,13 @@ async def import_seed_data(db):
         for b in seed["banned_entities"]:
             await db.banned_entities.insert_one(b)
         logger.info(f"Imported {len(seed['banned_entities'])} banned entit(ies) from seed file")
+        imported = True
+
+    # Customer price matches
+    if await db.customer_price_matches.count_documents({}) == 0 and seed.get("customer_price_matches"):
+        for m in seed["customer_price_matches"]:
+            await db.customer_price_matches.insert_one(m)
+        logger.info(f"Imported {len(seed['customer_price_matches'])} customer price match(es) from seed file")
         imported = True
 
     return imported

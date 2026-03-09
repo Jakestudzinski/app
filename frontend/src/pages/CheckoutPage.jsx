@@ -8,9 +8,11 @@ import {
   AlertTriangle, 
   CheckCircle2,
   ArrowLeft,
-  ExternalLink,
   Loader2,
-  Info
+  Info,
+  Copy,
+  Check,
+  RefreshCw
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
@@ -28,7 +30,6 @@ import { Checkbox } from '../components/ui/checkbox';
 import ProductImage from '../components/ProductImage';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const WOOCOMMERCE_URL = process.env.REACT_APP_WOOCOMMERCE_URL || 'https://checkout.redpep.shop';
 
 const US_STATES = [
   'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut',
@@ -64,7 +65,9 @@ export const CheckoutPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderComplete, setOrderComplete] = useState(false);
   const [orderId, setOrderId] = useState('');
-  const [paymentUrl, setPaymentUrl] = useState('');
+  const [btcPayment, setBtcPayment] = useState(null);
+  const [copied, setCopied] = useState('');
+  const [refreshingPrice, setRefreshingPrice] = useState(false);
   const [orderTotal, setOrderTotal] = useState(0);
   const [promoCode, setPromoCode] = useState('');
   const [promoResult, setPromoResult] = useState(null);
@@ -249,6 +252,7 @@ export const CheckoutPage = () => {
       if (response.ok) {
         setOrderId(result.orderId);
         setOrderTotal(result.total || getFinalTotal());
+        setBtcPayment(result.btcPayment || null);
         setOrderComplete(true);
         clearCart();
         // Mark abandoned cart as converted
@@ -257,13 +261,6 @@ export const CheckoutPage = () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: formData.email }),
         }).catch(() => {});
-        // Auto-redirect to WooCommerce payment page if available
-        if (result.paymentUrl) {
-          setPaymentUrl(result.paymentUrl);
-          setTimeout(() => {
-            window.location.href = result.paymentUrl;
-          }, 3000);
-        }
       } else {
         throw new Error(result.detail || 'Failed to create order');
       }
@@ -275,8 +272,23 @@ export const CheckoutPage = () => {
     }
   };
 
-  const redirectToWooCommerce = () => {
-    window.open(WOOCOMMERCE_URL, '_blank');
+  const copyToClipboard = (text, field) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(field);
+      setTimeout(() => setCopied(''), 2000);
+    });
+  };
+
+  const refreshBtcPrice = async () => {
+    setRefreshingPrice(true);
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/orders/${orderId}/retry-payment`, { method: 'POST' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.btcPayment) setBtcPayment(data.btcPayment);
+      }
+    } catch { /* silent */ }
+    setRefreshingPrice(false);
   };
 
   // Redirect if cart is empty (unless order is complete)
@@ -297,7 +309,7 @@ export const CheckoutPage = () => {
     );
   }
 
-  // Order complete screen
+  // Order complete screen — BTC Payment
   if (orderComplete) {
     return (
       <div className="min-h-screen py-12" data-testid="order-complete">
@@ -305,84 +317,122 @@ export const CheckoutPage = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-[#0A0A0A] border border-white/10 p-8 text-center"
+            className="bg-[#0A0A0A] border border-white/10 p-8"
           >
-            <div className="w-20 h-20 bg-[#34C759]/20 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="w-10 h-10 text-[#34C759]" />
+            <div className="w-16 h-16 bg-[#FF9500]/20 rounded-full flex items-center justify-center mx-auto mb-5">
+              <CheckCircle2 className="w-8 h-8 text-[#FF9500]" />
             </div>
             
-            <h1 className="text-3xl font-bold text-white mb-2">Order Received!</h1>
-            <p className="text-[#A1A1AA] mb-2">
-              Your order <span className="text-white font-semibold">#{orderId}</span> has been saved.
+            <h1 className="text-2xl font-bold text-white text-center mb-1">Order Received!</h1>
+            <p className="text-[#A1A1AA] text-center mb-6">
+              Order <span className="text-white font-semibold">#{orderId}</span> &mdash; Send Bitcoin to complete your purchase.
             </p>
-            
-            {paymentUrl ? (
-              <>
-                <div className="bg-[#1C1C1E] p-4 mb-6 flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#FF3B30]" />
-                  <p className="text-sm text-[#A1A1AA]">Redirecting you to secure payment...</p>
+
+            {btcPayment ? (
+              <div className="space-y-5">
+                {/* QR Code */}
+                <div className="flex justify-center">
+                  <div className="bg-[#0A0A0A] p-2 border border-white/10 inline-block">
+                    <img
+                      src={`data:image/png;base64,${btcPayment.qrCode}`}
+                      alt="Bitcoin Payment QR"
+                      className="w-48 h-48"
+                      data-testid="btc-qr-code"
+                    />
+                  </div>
                 </div>
-                
-                <Button
-                  onClick={() => { window.location.href = paymentUrl; }}
-                  className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 font-bold text-base btn-glow mb-4"
-                  data-testid="pay-now-btn"
+
+                {/* BTC Amount */}
+                <div className="bg-[#1C1C1E] border border-[#FF9500]/20 p-4">
+                  <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-1">Send Exactly</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-2xl font-bold text-[#FF9500] font-mono" data-testid="btc-amount">
+                      {btcPayment.btcAmount} BTC
+                    </span>
+                    <button
+                      onClick={() => copyToClipboard(String(btcPayment.btcAmount), 'amount')}
+                      className="flex items-center gap-1 text-xs text-[#A1A1AA] hover:text-white transition-colors px-2 py-1 border border-white/10"
+                      data-testid="copy-btc-amount-btn"
+                    >
+                      {copied === 'amount' ? <Check className="w-3 h-3 text-[#34C759]" /> : <Copy className="w-3 h-3" />}
+                      {copied === 'amount' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <p className="text-xs text-[#52525B] mt-1">
+                    ≈ ${btcPayment.usdAmount.toFixed(2)} USD @ ${btcPayment.btcPrice.toLocaleString()}/BTC
+                  </p>
+                </div>
+
+                {/* BTC Address */}
+                <div className="bg-[#1C1C1E] border border-white/10 p-4">
+                  <p className="text-[10px] text-[#52525B] uppercase tracking-wider mb-1">To Address</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm text-white font-mono break-all" data-testid="btc-address">
+                      {btcPayment.address}
+                    </span>
+                    <button
+                      onClick={() => copyToClipboard(btcPayment.address, 'address')}
+                      className="flex items-center gap-1 text-xs text-[#A1A1AA] hover:text-white transition-colors px-2 py-1 border border-white/10 flex-shrink-0"
+                      data-testid="copy-btc-address-btn"
+                    >
+                      {copied === 'address' ? <Check className="w-3 h-3 text-[#34C759]" /> : <Copy className="w-3 h-3" />}
+                      {copied === 'address' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Refresh Price */}
+                <button
+                  onClick={refreshBtcPrice}
+                  disabled={refreshingPrice}
+                  className="flex items-center gap-2 text-xs text-[#A1A1AA] hover:text-white transition-colors mx-auto"
+                  data-testid="refresh-btc-price-btn"
                 >
-                  PAY NOW — SECURE CHECKOUT
-                  <ExternalLink className="w-5 h-5 ml-2" />
-                </Button>
-                
-                <p className="text-xs text-[#52525B]">
-                  If you are not redirected automatically, click the button above.
-                </p>
-              </>
+                  <RefreshCw className={`w-3 h-3 ${refreshingPrice ? 'animate-spin' : ''}`} />
+                  Refresh BTC price
+                </button>
+
+                {/* Instructions */}
+                <div className="bg-[#1C1C1E] border border-white/10 p-4 space-y-2 text-sm text-[#A1A1AA]">
+                  <p className="text-white font-semibold text-xs uppercase tracking-wider mb-2">Payment Instructions</p>
+                  <p>1. Open your Bitcoin wallet app</p>
+                  <p>2. Scan the QR code or copy the address above</p>
+                  <p>3. Send the <span className="text-[#FF9500] font-semibold">exact BTC amount</span> shown</p>
+                  <p>4. Your order will be processed after payment is confirmed</p>
+                  <p className="text-[#FF9500] text-xs mt-3 pt-3 border-t border-white/10">
+                    Please send the exact amount. Payments are manually verified &mdash; allow up to 24 hours for confirmation.
+                  </p>
+                </div>
+              </div>
             ) : (
-              <>
-                <div className="bg-[#1C1C1E] p-6 mb-6">
-                  <p className="text-white font-semibold mb-2">Order Total</p>
-                  <p className="text-3xl font-bold text-[#FF3B30]">${orderTotal.toFixed(2)}</p>
-                </div>
-                
-                <Button
-                  onClick={async () => {
-                    try {
-                      const res = await fetch(`${BACKEND_URL}/api/orders/${orderId}/retry-payment`, { method: 'POST' });
-                      if (res.ok) {
-                        const data = await res.json();
-                        if (data.paymentUrl) {
-                          setPaymentUrl(data.paymentUrl);
-                          window.location.href = data.paymentUrl;
-                          return;
-                        }
-                      }
-                      setErrors({ submit: 'Payment system temporarily unavailable. Please contact support@redpep.shop with your order number.' });
-                    } catch {
-                      setErrors({ submit: 'Could not connect to payment. Please contact support@redpep.shop.' });
-                    }
-                  }}
-                  className="w-full bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none h-14 font-bold text-base btn-glow mb-4"
-                  data-testid="retry-payment-btn"
-                >
-                  COMPLETE PAYMENT — SECURE CHECKOUT
-                  <ExternalLink className="w-5 h-5 ml-2" />
-                </Button>
-                
-                {errors.submit && (
-                  <p className="text-xs text-[#FF3B30] mb-2">{errors.submit}</p>
-                )}
-                <p className="text-xs text-[#52525B]">
-                  Your order #{orderId} has been saved. Click above to proceed to payment.
+              /* Fallback if BTC payment info couldn't be generated */
+              <div className="bg-[#1C1C1E] border border-white/10 p-6 text-center">
+                <p className="text-white font-semibold mb-2">Order Total: ${orderTotal.toFixed(2)}</p>
+                <p className="text-sm text-[#A1A1AA] mb-4">
+                  Send Bitcoin to: <span className="text-white font-mono text-xs">3PovuoNcr7rVcY5xqehLr32acjLATcXED7</span>
                 </p>
-              </>
+                <button
+                  onClick={refreshBtcPrice}
+                  disabled={refreshingPrice}
+                  className="text-xs text-[#FF9500] hover:underline flex items-center gap-1 mx-auto"
+                >
+                  <RefreshCw className={`w-3 h-3 ${refreshingPrice ? 'animate-spin' : ''}`} />
+                  Get exact BTC amount
+                </button>
+              </div>
             )}
             
-            <Button
-              onClick={() => navigate('/shop')}
-              variant="ghost"
-              className="mt-6 text-[#A1A1AA]"
-            >
-              Continue Shopping
-            </Button>
+            <div className="flex items-center justify-between mt-6 pt-4 border-t border-white/10">
+              <p className="text-[10px] text-[#52525B]">
+                Questions? Email support@redpep.shop with order #{orderId}
+              </p>
+              <button
+                onClick={() => navigate('/shop')}
+                className="text-sm text-[#A1A1AA] hover:text-white transition-colors"
+              >
+                Continue Shopping
+              </button>
+            </div>
           </motion.div>
         </div>
       </div>
@@ -784,12 +834,12 @@ export const CheckoutPage = () => {
                       PROCESSING...
                     </>
                   ) : (
-                    'PLACE ORDER & PAY'
+                    'PLACE ORDER — PAY WITH BITCOIN'
                   )}
                 </Button>
                 
                 <p className="text-xs text-[#52525B] text-center mt-4">
-                  Secure payment via WooCommerce
+                  Payment via Bitcoin (BTC)
                 </p>
               </motion.div>
             </div>

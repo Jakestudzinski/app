@@ -5,6 +5,7 @@ from models import OrderLookupRequest
 from helpers import FREE_SHIPPING_THRESHOLD, get_loyalty_settings, award_loyalty_points
 from email_service import send_order_confirmation, send_abandoned_cart_email
 from woocommerce_service import create_wc_order
+from btc_service import create_btc_payment, get_btc_price_usd, BTC_ADDRESS
 from referral_service import create_referral, track_referral_purchase, process_wc_webhook, send_referral_email
 from seed_export import export_seed_data
 from datetime import datetime, timezone
@@ -200,23 +201,26 @@ async def create_order(req: Request):
                     }}
                 )
 
-        # Create WooCommerce order and get payment URL
-        wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
-        wc_db_config = wc_settings.get("config") if wc_settings else None
-        wc_result = await asyncio.get_event_loop().run_in_executor(None, create_wc_order, order_doc, wc_db_config)
-        payment_url = None
-        if wc_result:
-            payment_url = wc_result.get("payment_url")
-            wc_order_id = wc_result.get("wc_order_id")
+        # Generate BTC payment info
+        btc_payment = await asyncio.get_event_loop().run_in_executor(None, create_btc_payment, round(total, 2))
+        if btc_payment:
             await db.orders.update_one(
                 {"orderId": order_id},
-                {"$set": {"wcOrderId": wc_order_id, "paymentUrl": payment_url}}
+                {"$set": {
+                    "btcPayment": {
+                        "address": btc_payment["address"],
+                        "btcAmount": btc_payment["btcAmount"],
+                        "btcPrice": btc_payment["btcPrice"],
+                        "generatedAt": btc_payment["generatedAt"],
+                    },
+                    "paymentMethod": "btc",
+                }}
             )
         else:
-            logger.error(f"WooCommerce order creation failed for {order_id} - total: {round(total, 2)}, discount: {round(discount, 2)}, loyaltyDiscount: {loyalty_discount}")
+            logger.error(f"BTC payment generation failed for {order_id}")
             await db.orders.update_one(
                 {"orderId": order_id},
-                {"$set": {"wcError": "WooCommerce order creation failed"}}
+                {"$set": {"paymentMethod": "btc", "btcError": "Could not fetch BTC price"}}
             )
 
         # Track referral purchase if referral code was used
@@ -246,7 +250,7 @@ async def create_order(req: Request):
             "discount": round(discount, 2),
             "total": round(total, 2),
             "referralCode": referral_code,
-            "paymentUrl": payment_url,
+            "btcPayment": btc_payment,
             "pointsEarned": points_earned,
             "message": "Order created successfully",
         }
@@ -259,25 +263,37 @@ async def create_order(req: Request):
 
 @router.post("/orders/{order_id}/retry-payment")
 async def retry_payment(order_id: str):
-    """Retry WooCommerce order creation if initial attempt failed."""
+    """Refresh BTC payment info for an existing order."""
     order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    if order.get("paymentUrl"):
-        return {"success": True, "paymentUrl": order["paymentUrl"]}
 
-    wc_settings = await db.app_settings.find_one({"key": "wc_config"}, {"_id": 0})
-    wc_db_config = wc_settings.get("config") if wc_settings else None
-    wc_result = await asyncio.get_event_loop().run_in_executor(None, create_wc_order, order, wc_db_config)
-    if wc_result:
-        payment_url = wc_result.get("payment_url")
-        wc_order_id = wc_result.get("wc_order_id")
+    total = order.get("total", 0)
+    btc_payment = await asyncio.get_event_loop().run_in_executor(None, create_btc_payment, round(total, 2))
+    if btc_payment:
         await db.orders.update_one(
             {"orderId": order_id},
-            {"$set": {"wcOrderId": wc_order_id, "paymentUrl": payment_url}, "$unset": {"wcError": ""}}
+            {"$set": {
+                "btcPayment": {
+                    "address": btc_payment["address"],
+                    "btcAmount": btc_payment["btcAmount"],
+                    "btcPrice": btc_payment["btcPrice"],
+                    "generatedAt": btc_payment["generatedAt"],
+                },
+            }}
         )
-        return {"success": True, "paymentUrl": payment_url}
-    raise HTTPException(status_code=502, detail="Could not connect to payment processor. Please try again or contact support.")
+        return {"success": True, "btcPayment": btc_payment}
+    raise HTTPException(status_code=502, detail="Could not fetch BTC price. Please try again.")
+
+
+@router.get("/btc-price")
+async def btc_price():
+    """Get current BTC/USD price."""
+    price = await asyncio.get_event_loop().run_in_executor(None, get_btc_price_usd)
+    if not price:
+        raise HTTPException(status_code=502, detail="Could not fetch BTC price")
+    return {"btcPrice": price, "address": BTC_ADDRESS}
+
 
 
 @router.get("/orders/{order_id}")

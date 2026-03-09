@@ -69,19 +69,16 @@ export default function AdminDashboard() {
       if (ac) { setAccessCode(ac.code || '9876'); setAccessCodeEdit(ac.code || '9876'); setAccessCodeEnabled(ac.enabled !== false); setAccessCodeEnabledOrig(ac.enabled !== false); }
       if (cb) setCustBanner({ enabled: cb.enabled || false, message: cb.message || '', type: cb.type || 'info' });
     });
-    // WooCommerce connectivity check
-    fetch(`${API}/api/admin/wc-status`, { headers }).then(r => r.json()).then(d => {
-      const creds = d.credentials || {};
-      const anyOk = Object.values(creds).some(c => c.ok);
-      setWcStatus(anyOk ? 'ok' : 'error');
-      if (!anyOk) {
-        const errors = Object.entries(creds).map(([k, v]) => `${k}: ${v.status}`).join(', ');
-        setWcStatusDetail(`All credential sets failing (${errors})`);
+    // BTC payment connectivity check (replaces WooCommerce check)
+    fetch(`${API}/api/btc-price`).then(r => r.json()).then(d => {
+      if (d.btcPrice) {
+        setWcStatus('ok');
+        setWcStatusDetail(`BTC price: $${Number(d.btcPrice).toLocaleString()} — Live feed active`);
       } else {
-        const working = Object.entries(creds).filter(([, v]) => v.ok).map(([k]) => k).join(', ');
-        setWcStatusDetail(`Connected (${working})`);
+        setWcStatus('error');
+        setWcStatusDetail('Could not fetch BTC price from any API');
       }
-    }).catch(() => { setWcStatus('error'); setWcStatusDetail('Could not reach WC status endpoint'); });
+    }).catch(() => { setWcStatus('error'); setWcStatusDetail('BTC price endpoint unreachable'); });
     fetchVisitorFeed();
     const interval = setInterval(fetchVisitorFeed, 30000);
     return () => clearInterval(interval);
@@ -186,9 +183,9 @@ export default function AdminDashboard() {
             data-testid="wc-status-light"
           >
             {wcStatus === 'ok' ? (
-              <><Wifi className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#34C759] animate-pulse" /> WooCommerce</>
+              <><Wifi className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#34C759] animate-pulse" /> BTC Payments</>
             ) : wcStatus === 'error' ? (
-              <><WifiOff className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#FF3B30] animate-pulse" /> WooCommerce</>
+              <><WifiOff className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#FF3B30] animate-pulse" /> BTC Payments</>
             ) : (
               <><Wifi className="w-3.5 h-3.5 animate-pulse" /> Checking...</>
             )}

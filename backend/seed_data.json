@@ -1677,6 +1677,60 @@
       "orderId": "RPL-45FE6F90",
       "note": "Earned from order RPL-45FE6F90 (Bronze 1.0x)",
       "createdAt": "2026-03-08T15:34:05.612024+00:00"
+    },
+    {
+      "id": "7e90efcc-687b-40a5-b0a9-19c693f3ab04",
+      "email": "btcbuyer@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-5D078559",
+      "note": "Earned from order RPL-5D078559 (Bronze 1.0x)",
+      "createdAt": "2026-03-09T11:46:22.651812+00:00"
+    },
+    {
+      "id": "53a88afd-4bd2-45b3-96bf-85f69cca3cca",
+      "email": "btctest@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-E3518DBA",
+      "note": "Earned from order RPL-E3518DBA (Bronze 1.0x)",
+      "createdAt": "2026-03-09T11:47:06.252084+00:00"
+    },
+    {
+      "id": "e1faef35-0836-45de-b75d-d5199cb0d947",
+      "email": "test_btc_9f026b@test.com",
+      "type": "earn",
+      "points": 105,
+      "orderId": "RPL-4CBFD8B6",
+      "note": "Earned from order RPL-4CBFD8B6 (Bronze 1.0x)",
+      "createdAt": "2026-03-09T11:50:48.232591+00:00"
+    },
+    {
+      "id": "00259cf9-2737-47b3-8c3c-6c79a931053e",
+      "email": "test_freeship_0edced@test.com",
+      "type": "earn",
+      "points": 60,
+      "orderId": "RPL-10085CB5",
+      "note": "Earned from order RPL-10085CB5 (Bronze 1.0x)",
+      "createdAt": "2026-03-09T11:50:48.503099+00:00"
+    },
+    {
+      "id": "a76f903f-b3ef-4f11-9761-8e8d7139a11f",
+      "email": "test_retry_cdbef1@test.com",
+      "type": "earn",
+      "points": 64,
+      "orderId": "RPL-47C763CC",
+      "note": "Earned from order RPL-47C763CC (Bronze 1.0x)",
+      "createdAt": "2026-03-09T11:50:48.724883+00:00"
+    },
+    {
+      "id": "cb2b6c36-77b4-4e50-9ea2-6747326e1fbc",
+      "email": "test_get_e770b5@test.com",
+      "type": "earn",
+      "points": 144,
+      "orderId": "RPL-B41BDE4A",
+      "note": "Earned from order RPL-B41BDE4A (Bronze 1.0x)",
+      "createdAt": "2026-03-09T11:50:49.253735+00:00"
     }
   ],
   "app_settings": [
@@ -1926,6 +1980,287 @@
       "createdAt": "2026-03-08T15:34:03.727213+00:00",
       "paymentUrl": "https://checkout.redpep.shop/checkout/order-pay/158/?pay_for_order=true&key=wc_order_OsstRYps9QqvU",
       "wcOrderId": 158
+    },
+    {
+      "id": "6b8cc533-e4ca-4899-aab3-efda670f018e",
+      "orderId": "RPL-5D078559",
+      "customer": {
+        "firstName": "BTC",
+        "lastName": "Buyer",
+        "email": "btcbuyer@test.com",
+        "phone": "5551234567"
+      },
+      "shippingAddress": {
+        "address": "100 BTC Ave",
+        "city": "Austin",
+        "state": "Texas",
+        "zipCode": "73301"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-09T11:46:22.562102+00:00",
+      "btcError": "Could not fetch BTC price",
+      "paymentMethod": "btc"
+    },
+    {
+      "id": "02bb638e-7cdd-436b-b5cf-f3ed18fde09f",
+      "orderId": "RPL-E3518DBA",
+      "customer": {
+        "firstName": "BTC",
+        "lastName": "Test",
+        "email": "btctest@test.com",
+        "phone": "5551234567"
+      },
+      "shippingAddress": {
+        "address": "100 Bitcoin Blvd",
+        "city": "Austin",
+        "state": "Texas",
+        "zipCode": "73301"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-09T11:47:06.124687+00:00",
+      "btcPayment": {
+        "address": "3PovuoNcr7rVcY5xqehLr32acjLATcXED7",
+        "btcAmount": 0.00072468,
+        "btcPrice": 67616.18,
+        "generatedAt": "2026-03-09T11:47:06.249402+00:00"
+      },
+      "paymentMethod": "btc"
+    },
+    {
+      "id": "6db4a284-0e30-4b2e-99f5-f3a586d71ac0",
+      "orderId": "RPL-4CBFD8B6",
+      "customer": {
+        "email": "test_btc_9f026b@test.com",
+        "firstName": "BTC",
+        "lastName": "TestUser",
+        "phone": "555-123-4567"
+      },
+      "shippingAddress": {
+        "address": "123 Bitcoin Ave",
+        "city": "Crypto City",
+        "state": "California",
+        "zipCode": "90210"
+      },
+      "items": [
+        {
+          "productId": "bpc-157",
+          "name": "BPC-157",
+          "dosage": "5mg",
+          "price": 45.0,
+          "quantity": 2,
+          "isBulk": false
+        }
+      ],
+      "subtotal": 90.0,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 105.0,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-09T11:50:48.115138+00:00",
+      "btcPayment": {
+        "address": "3PovuoNcr7rVcY5xqehLr32acjLATcXED7",
+        "btcAmount": 0.00155253,
+        "btcPrice": 67631.35,
+        "generatedAt": "2026-03-09T11:50:48.230220+00:00"
+      },
+      "paymentMethod": "btc"
+    },
+    {
+      "id": "64abd121-62dd-4ac8-8d94-3626008c0b1c",
+      "orderId": "RPL-10085CB5",
+      "customer": {
+        "email": "test_freeship_0edced@test.com",
+        "firstName": "FreeShip",
+        "lastName": "TestUser",
+        "phone": "555-999-8888"
+      },
+      "shippingAddress": {
+        "address": "456 Free Ship Lane",
+        "city": "Savings City",
+        "state": "Texas",
+        "zipCode": "75001"
+      },
+      "items": [
+        {
+          "productId": "bpc-157",
+          "name": "BPC-157",
+          "dosage": "5mg",
+          "price": 45.0,
+          "quantity": 1,
+          "isBulk": false
+        }
+      ],
+      "subtotal": 45.0,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 60.0,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-09T11:50:48.408248+00:00",
+      "btcPayment": {
+        "address": "3PovuoNcr7rVcY5xqehLr32acjLATcXED7",
+        "btcAmount": 0.00088716,
+        "btcPrice": 67631.35,
+        "generatedAt": "2026-03-09T11:50:48.500831+00:00"
+      },
+      "paymentMethod": "btc"
+    },
+    {
+      "id": "b41d0582-0353-46f5-bc53-e1bcc09bfded",
+      "orderId": "RPL-47C763CC",
+      "customer": {
+        "email": "test_retry_cdbef1@test.com",
+        "firstName": "Retry",
+        "lastName": "TestUser",
+        "phone": "555-777-6666"
+      },
+      "shippingAddress": {
+        "address": "789 Retry Road",
+        "city": "Refresh City",
+        "state": "Nevada",
+        "zipCode": "89101"
+      },
+      "items": [
+        {
+          "productId": "tb-500",
+          "name": "TB-500",
+          "dosage": "5mg",
+          "price": 49.99,
+          "quantity": 1,
+          "isBulk": false
+        }
+      ],
+      "subtotal": 49.99,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 64.99,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-09T11:50:48.629946+00:00",
+      "btcPayment": {
+        "address": "3PovuoNcr7rVcY5xqehLr32acjLATcXED7",
+        "btcAmount": 0.00096094,
+        "btcPrice": 67631.35,
+        "generatedAt": "2026-03-09T11:50:48.927663+00:00"
+      },
+      "paymentMethod": "btc"
+    },
+    {
+      "id": "f8e57cd3-5ccb-4e5f-a397-377f89a93a3e",
+      "orderId": "RPL-B41BDE4A",
+      "customer": {
+        "email": "test_get_e770b5@test.com",
+        "firstName": "GetOrder",
+        "lastName": "TestUser",
+        "phone": "555-444-3333"
+      },
+      "shippingAddress": {
+        "address": "321 Get Order St",
+        "city": "Fetch City",
+        "state": "Arizona",
+        "zipCode": "85001"
+      },
+      "items": [
+        {
+          "productId": "semaglutide",
+          "name": "Semaglutide",
+          "dosage": "5mg",
+          "price": 129.99,
+          "quantity": 1,
+          "isBulk": false
+        }
+      ],
+      "subtotal": 129.99,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 144.99,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-09T11:50:49.167626+00:00",
+      "btcPayment": {
+        "address": "3PovuoNcr7rVcY5xqehLr32acjLATcXED7",
+        "btcAmount": 0.00214383,
+        "btcPrice": 67631.35,
+        "generatedAt": "2026-03-09T11:50:49.251376+00:00"
+      },
+      "paymentMethod": "btc"
     }
   ],
   "reviews": [
@@ -3831,6 +4166,19 @@
       },
       "hits": 1,
       "lastVisit": "2026-03-08T15:48:17.055782+00:00"
+    },
+    {
+      "ip": "35.184.53.215",
+      "date": "2026-03-09",
+      "dob": "1990-01-01",
+      "geo": {
+        "country": "United States",
+        "region": "Iowa",
+        "city": "Council Bluffs",
+        "isp": "Google LLC"
+      },
+      "hits": 2,
+      "lastVisit": "2026-03-09T11:49:17.041127+00:00"
     }
   ],
   "google_clicks": [

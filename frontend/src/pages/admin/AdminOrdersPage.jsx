@@ -329,6 +329,15 @@ export default function AdminOrdersPage() {
                 )}
               </div>
 
+              {/* Shipping Address */}
+              {selectedOrder.shippingAddress && (
+                <div>
+                  <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Shipping Address</h3>
+                  <p className="text-sm text-white">{selectedOrder.shippingAddress.address}{selectedOrder.shippingAddress.apartment ? `, ${selectedOrder.shippingAddress.apartment}` : ''}</p>
+                  <p className="text-sm text-white">{selectedOrder.shippingAddress.city}, {selectedOrder.shippingAddress.state} {selectedOrder.shippingAddress.zipCode}</p>
+                </div>
+              )}
+
               {/* Items */}
               <div>
                 <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Items</h3>

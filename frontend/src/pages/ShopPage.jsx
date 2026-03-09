@@ -252,7 +252,7 @@ export const ShopPage = () => {
             <div className="lg:mt-8 flex-shrink-0" data-testid="payment-methods">
               <p className="text-[10px] text-[#52525B] uppercase tracking-widest mb-2">We Accept</p>
               <div className="flex flex-wrap gap-2 max-w-[220px]">
-                {['Visa', 'Mastercard', 'Amex', 'Discover', 'Apple Pay', 'Google Pay', 'WooPay', 'Klarna', 'Affirm', 'Afterpay'].map(method => (
+                {['Bitcoin (BTC)'].map(method => (
                   <span key={method} className="bg-[#1C1C1E] border border-white/10 px-2 py-1 text-[9px] font-medium text-[#A1A1AA] whitespace-nowrap">
                     {method}
                   </span>

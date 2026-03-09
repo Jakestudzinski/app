@@ -398,10 +398,15 @@ export const CheckoutPage = () => {
                   <p>1. Open your Bitcoin wallet app</p>
                   <p>2. Scan the QR code or copy the address above</p>
                   <p>3. Send the <span className="text-[#FF9500] font-semibold">exact BTC amount</span> shown</p>
-                  <p>4. Your order will be processed after payment is confirmed</p>
-                  <p className="text-[#FF9500] text-xs mt-3 pt-3 border-t border-white/10">
-                    Please send the exact amount. Payments are manually verified &mdash; allow up to 24 hours for confirmation.
-                  </p>
+                  <p>4. <span className="text-white font-semibold">Take a screenshot</span> of your completed transaction</p>
+                  <p>5. Email the screenshot to <a href={`mailto:support@redpep.shop?subject=BTC Payment - Order ${orderId}&body=Order ID: ${orderId}%0ABTC Amount: ${btcPayment?.btcAmount || ''}%0A%0APlease find my transaction screenshot attached.`} className="text-[#FF3B30] hover:underline font-semibold">support@redpep.shop</a> with your order number</p>
+                  <div className="mt-3 pt-3 border-t border-white/10 bg-[#FF9500]/5 -mx-4 -mb-4 p-4">
+                    <p className="text-[#FF9500] text-xs font-semibold mb-1">Why send a screenshot?</p>
+                    <p className="text-[11px] text-[#A1A1AA]">
+                      This helps us verify and match your payment quickly, especially if multiple orders are placed around the same time. 
+                      Your order will be processed once payment is confirmed (typically within 24 hours).
+                    </p>
+                  </div>
                 </div>
               </div>
             ) : (

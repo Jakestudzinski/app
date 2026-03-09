@@ -328,3 +328,62 @@ def send_refund_email(order: dict, refund_amount: float, refund_reason: str = ""
     </div>"""
 
     return _send_email(to_email, f"Refund Processed - Order #{order.get('orderId','')}", html)
+
+
+def send_btc_confirmed_email(order: dict):
+    """Send BTC payment confirmed email to customer."""
+    customer = order.get("customer", {})
+    to_email = customer.get("email")
+    if not to_email:
+        return False
+
+    btc = order.get("btcPayment", {})
+    btc_amount = btc.get("btcAmount", "N/A")
+
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
+        <div style="background:linear-gradient(to right,#FF9500,#34C759);padding:3px 0;"></div>
+        <div style="padding:32px 24px;">
+            <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
+                 alt="Red Pepper Labs" style="height:64px;width:64px;margin-bottom:16px;" />
+            <h1 style="color:#34C759;font-size:24px;margin:0 0 8px;">Payment Confirmed!</h1>
+            <p style="color:#A1A1AA;margin:0 0 24px;font-size:14px;">
+                Hi {customer.get('firstName', 'there')}, your Bitcoin payment has been received and verified.
+            </p>
+
+            <div style="background:#111;border:2px solid #34C759;padding:24px;margin-bottom:24px;text-align:center;">
+                <p style="color:#34C759;font-size:10px;letter-spacing:2px;margin:0 0 8px;">PAYMENT RECEIVED</p>
+                <p style="color:#34C759;font-size:28px;font-weight:bold;margin:0;">{btc_amount} BTC</p>
+                <p style="color:#A1A1AA;font-size:13px;margin:4px 0 0;">(${order.get('total', 0):.2f} USD)</p>
+            </div>
+
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#FF3B30;font-weight:bold;margin:0 0 8px;">Order #{order.get('orderId','')}</p>
+                <table style="width:100%;color:#A1A1AA;font-size:13px;">
+                    <tr><td style="padding:4px 0;">Status:</td><td style="padding:4px 0;text-align:right;color:#34C759;font-weight:bold;">Paid</td></tr>
+                    <tr><td style="padding:4px 0;">Order Total:</td><td style="padding:4px 0;text-align:right;color:#fff;">${order.get('total', 0):.2f}</td></tr>
+                </table>
+            </div>
+
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#A1A1AA;font-size:12px;margin:0 0 4px;">WHAT'S NEXT</p>
+                <p style="color:#fff;margin:0;font-size:14px;line-height:1.6;">
+                    Your order is now being processed and prepared for shipment.
+                    You'll receive another email with tracking information once your package ships.
+                </p>
+            </div>
+
+            <div style="text-align:center;margin-bottom:24px;">
+                <a href="https://redpep.shop/track-order" style="display:inline-block;background:#FF3B30;color:#fff;padding:12px 32px;text-decoration:none;font-weight:bold;font-size:14px;">
+                    Track Your Order
+                </a>
+            </div>
+
+            <p style="color:#52525B;font-size:11px;text-align:center;margin:24px 0 0;">
+                FOR RESEARCH PURPOSES ONLY. Not for human consumption.<br>
+                Red Pepper Labs | support@redpep.shop
+            </p>
+        </div>
+    </div>"""
+
+    return _send_email(to_email, f"Payment Confirmed - Order #{order.get('orderId','')}", html)

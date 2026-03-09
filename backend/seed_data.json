@@ -1731,6 +1731,15 @@
       "orderId": "RPL-B41BDE4A",
       "note": "Earned from order RPL-B41BDE4A (Bronze 1.0x)",
       "createdAt": "2026-03-09T11:50:49.253735+00:00"
+    },
+    {
+      "id": "bb3d4e47-f5f5-4979-ba54-e4f36d2d9cab",
+      "email": "screenshot@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-343A55DF",
+      "note": "Earned from order RPL-343A55DF (Bronze 1.0x)",
+      "createdAt": "2026-03-09T12:13:59.776648+00:00"
     }
   ],
   "app_settings": [
@@ -2259,6 +2268,53 @@
         "btcAmount": 0.00214383,
         "btcPrice": 67631.35,
         "generatedAt": "2026-03-09T11:50:49.251376+00:00"
+      },
+      "paymentMethod": "btc"
+    },
+    {
+      "id": "bdd6bfb1-2b06-44f3-93dc-14338fc87c77",
+      "orderId": "RPL-343A55DF",
+      "customer": {
+        "firstName": "Screenshot",
+        "lastName": "Tester",
+        "email": "screenshot@test.com",
+        "phone": "5551234567"
+      },
+      "shippingAddress": {
+        "address": "100 BTC Ave",
+        "city": "Austin",
+        "state": "TX",
+        "zipCode": "73301"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "paid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.184.53.215",
+      "createdAt": "2026-03-09T12:13:59.655549+00:00",
+      "btcPayment": {
+        "address": "3PovuoNcr7rVcY5xqehLr32acjLATcXED7",
+        "btcAmount": 0.00072271,
+        "btcPrice": 67800.67,
+        "generatedAt": "2026-03-09T12:13:59.774366+00:00"
       },
       "paymentMethod": "btc"
     }
@@ -4177,8 +4233,8 @@
         "city": "Council Bluffs",
         "isp": "Google LLC"
       },
-      "hits": 2,
-      "lastVisit": "2026-03-09T11:49:17.041127+00:00"
+      "hits": 9,
+      "lastVisit": "2026-03-09T11:52:50.719584+00:00"
     }
   ],
   "google_clicks": [

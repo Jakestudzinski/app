@@ -124,7 +124,7 @@ export const OrderTrackingPage = () => {
                   <div>
                     <p className="text-[#52525B]">Payment</p>
                     <p className={`font-semibold ${order.paymentStatus === 'paid' ? 'text-[#34C759]' : 'text-[#FF9500]'}`}>
-                      {order.paymentStatus?.charAt(0).toUpperCase() + order.paymentStatus?.slice(1)}
+                      {order.paymentStatus === 'paid' ? 'Confirmed' : order.paymentStatus === 'unpaid' ? 'Awaiting Confirmation' : order.paymentStatus?.charAt(0).toUpperCase() + order.paymentStatus?.slice(1)}
                     </p>
                   </div>
                   <div>
@@ -132,6 +132,29 @@ export const OrderTrackingPage = () => {
                     <p className="text-white font-bold">${order.total?.toFixed(2)}</p>
                   </div>
                 </div>
+
+                {/* BTC payment status message */}
+                {order.paymentStatus === 'unpaid' && (
+                  <div className="mt-4 bg-[#FF9500]/10 border border-[#FF9500]/20 p-3">
+                    <p className="text-xs text-[#FF9500] font-bold mb-1">AWAITING BTC PAYMENT CONFIRMATION</p>
+                    <p className="text-[11px] text-[#A1A1AA]">
+                      If you've already sent your Bitcoin payment, please allow up to 24 hours for manual verification.
+                      To speed things up, email a screenshot of your transaction to{' '}
+                      <a href={`mailto:support@redpep.shop?subject=BTC Payment - Order ${order.orderId}`} className="text-[#FF3B30] hover:underline">
+                        support@redpep.shop
+                      </a>{' '}
+                      with your order number.
+                    </p>
+                  </div>
+                )}
+                {order.paymentStatus === 'paid' && (
+                  <div className="mt-4 bg-[#34C759]/10 border border-[#34C759]/20 p-3 flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-[#34C759] flex-shrink-0" />
+                    <p className="text-xs text-[#34C759] font-semibold">
+                      Bitcoin payment received and confirmed. Your order is being processed.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Tracking */}

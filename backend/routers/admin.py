@@ -508,32 +508,38 @@ async def admin_update_order_status(order_id: str, body: OrderStatusUpdate, user
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Order not found")
 
-    # If marking as paid, also process partner commission if pending
+    # If marking as paid, also process partner commission if pending + send BTC confirmation email
     if body.paymentStatus == "paid":
         order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
-        if order and order.get("partnerCommissionPending") and order.get("partnerId"):
-            commissionable_amount = round(order.get("total", 0) + order.get("loyaltyDiscount", 0), 2)
-            commission_rate = order.get("partnerCommissionRate", 0.20)
-            commission_earned = round(commissionable_amount * commission_rate, 2)
-            customer_email = order.get("customer", {}).get("email", "").lower()
-            await db.partner_commissions.insert_one({
-                "partnerId": order["partnerId"],
-                "orderId": order["orderId"],
-                "customerEmail": customer_email,
-                "orderTotal": round(order.get("total", 0), 2),
-                "loyaltyPointsValue": order.get("loyaltyDiscount", 0),
-                "commissionableAmount": commissionable_amount,
-                "commissionRate": commission_rate,
-                "commissionEarned": commission_earned,
-                "createdAt": datetime.now(timezone.utc).isoformat(),
-            })
-            await db.orders.update_one(
-                {"orderId": order_id},
-                {"$set": {
-                    "partnerCommission": commission_earned,
-                    "partnerCommissionPending": False,
-                }}
-            )
+        if order:
+            # Send BTC payment confirmed email
+            from email_service import send_btc_confirmed_email
+            asyncio.get_event_loop().run_in_executor(None, send_btc_confirmed_email, order)
+
+            # Process partner commission
+            if order.get("partnerCommissionPending") and order.get("partnerId"):
+                commissionable_amount = round(order.get("total", 0) + order.get("loyaltyDiscount", 0), 2)
+                commission_rate = order.get("partnerCommissionRate", 0.20)
+                commission_earned = round(commissionable_amount * commission_rate, 2)
+                customer_email = order.get("customer", {}).get("email", "").lower()
+                await db.partner_commissions.insert_one({
+                    "partnerId": order["partnerId"],
+                    "orderId": order["orderId"],
+                    "customerEmail": customer_email,
+                    "orderTotal": round(order.get("total", 0), 2),
+                    "loyaltyPointsValue": order.get("loyaltyDiscount", 0),
+                    "commissionableAmount": commissionable_amount,
+                    "commissionRate": commission_rate,
+                    "commissionEarned": commission_earned,
+                    "createdAt": datetime.now(timezone.utc).isoformat(),
+                })
+                await db.orders.update_one(
+                    {"orderId": order_id},
+                    {"$set": {
+                        "partnerCommission": commission_earned,
+                        "partnerCommissionPending": False,
+                    }}
+                )
 
     await export_seed_data(db)
     return {"success": True}

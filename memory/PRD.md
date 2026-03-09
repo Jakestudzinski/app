@@ -48,6 +48,7 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
+- 2026-03-09: BTC Payment Confirmation Flow — Admin can confirm BTC received via green button in order drawer + Bitcoin icon in order list. Triggers confirmation email to customer. Order tracking & account pages show payment status (Awaiting/Confirmed). Checkout instructs customers to screenshot transaction and email support@redpep.shop.
 - 2026-03-09: BTC Direct Payment — Replaced WooCommerce checkout with direct Bitcoin payment (address: 3PovuoNcr7rVcY5xqehLr32acjLATcXED7). Checkout now shows QR code, exact BTC amount (live price from Blockchain.info/Kraken/Bitfinex), copy buttons for address & amount, payment instructions. Admin status light updated to "BTC Payments". Retry-payment endpoint refreshes BTC price. All 6 backend tests + frontend verified.
 - 2026-03-08: Customer Broadcast Banner — admin can broadcast messages to customers (above partner banner in admin panel). Displays on Shop and Home pages. Types: info/warning/success/promo. Persisted to seed_data.json.
 - 2026-03-08: WooCommerce status light on admin dashboard — shows green/red indicator next to "Dashboard" heading. Polls `/api/admin/wc-status` on load. Tooltip shows which credential set is active.

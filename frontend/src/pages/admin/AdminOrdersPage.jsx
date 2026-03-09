@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
-import { Package, Search, ChevronLeft, ChevronRight, Eye, Truck, Clock, Check, X, AlertTriangle, DollarSign, RefreshCcw, Send, FileText, ArrowUpDown, Trash2 } from 'lucide-react';
+import { Package, Search, ChevronLeft, ChevronRight, Eye, Truck, Clock, Check, X, AlertTriangle, DollarSign, RefreshCcw, Send, FileText, ArrowUpDown, Trash2, Bitcoin, CheckCircle } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -87,6 +87,17 @@ export default function AdminOrdersPage() {
     await fetch(`${API}/api/admin/orders/${orderId}/resend-confirmation`, {
       method: 'POST', headers,
     });
+  };
+
+  const confirmBtcPayment = async (orderId) => {
+    if (!window.confirm(`Mark BTC payment as RECEIVED for order ${orderId}? This will send a confirmation email to the customer.`)) return;
+    await fetch(`${API}/api/admin/orders/${orderId}/status`, {
+      method: 'PATCH', headers, body: JSON.stringify({ paymentStatus: 'paid' }),
+    });
+    fetchOrders();
+    if (selectedOrder?.orderId === orderId) {
+      setSelectedOrder(prev => ({ ...prev, paymentStatus: 'paid' }));
+    }
   };
 
   const deleteOrder = async (orderId) => {
@@ -261,6 +272,11 @@ export default function AdminOrdersPage() {
                     <button onClick={() => setSelectedOrder(order)} className="p-1 hover:text-white text-[#52525B]" data-testid={`view-btn-${order.orderId}`}>
                       <Eye className="w-3.5 h-3.5" />
                     </button>
+                    {order.paymentStatus === 'unpaid' && (
+                      <button onClick={() => confirmBtcPayment(order.orderId)} className="p-1 hover:text-[#34C759] text-[#52525B]" title="Confirm BTC Payment" data-testid={`confirm-btc-btn-${order.orderId}`}>
+                        <Bitcoin className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     <button onClick={() => openRefundModal(order)} className="p-1 hover:text-[#FF3B30] text-[#52525B]" title="Issue Refund" data-testid={`refund-btn-${order.orderId}`}>
                       <RefreshCcw className="w-3.5 h-3.5" />
                     </button>
@@ -366,10 +382,13 @@ export default function AdminOrdersPage() {
               {/* Payment Actions */}
               <div>
                 <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Payment</h3>
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center flex-wrap">
                   <span className={`text-xs font-bold uppercase ${paymentColors[selectedOrder.paymentStatus] || ''}`}>
                     {selectedOrder.paymentStatus?.replace('_', ' ')}
                   </span>
+                  {selectedOrder.paymentMethod === 'btc' && (
+                    <span className="text-[10px] text-[#FF9500] bg-[#FF9500]/10 px-2 py-0.5">BTC</span>
+                  )}
                   <button onClick={() => openRefundModal(selectedOrder)}
                     className="text-[10px] font-bold uppercase px-2 py-1 bg-[#FF3B30]/20 text-[#FF3B30] hover:bg-[#FF3B30]/30"
                     data-testid="issue-refund-drawer-btn"
@@ -377,6 +396,47 @@ export default function AdminOrdersPage() {
                     Issue Refund
                   </button>
                 </div>
+
+                {/* BTC Payment Details */}
+                {selectedOrder.btcPayment && (
+                  <div className="mt-3 bg-[#1C1C1E] border border-[#FF9500]/20 p-3 space-y-2">
+                    <p className="text-[10px] text-[#FF9500] font-bold uppercase">Bitcoin Payment Details</p>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#A1A1AA]">Amount:</span>
+                      <span className="text-white font-mono">{selectedOrder.btcPayment.btcAmount} BTC</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#A1A1AA]">USD Value:</span>
+                      <span className="text-white">${selectedOrder.total?.toFixed(2)}</span>
+                    </div>
+                    <div className="text-xs">
+                      <span className="text-[#A1A1AA]">To: </span>
+                      <span className="text-white font-mono text-[10px] break-all">{selectedOrder.btcPayment.address}</span>
+                    </div>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#A1A1AA]">Rate:</span>
+                      <span className="text-[#52525B]">${selectedOrder.btcPayment.btcPrice?.toLocaleString()}/BTC</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Confirm BTC Payment Button */}
+                {selectedOrder.paymentStatus === 'unpaid' && (
+                  <button
+                    onClick={() => confirmBtcPayment(selectedOrder.orderId)}
+                    className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 bg-[#34C759] hover:bg-[#2DB14E] text-white text-sm font-bold transition-colors"
+                    data-testid="confirm-btc-payment-drawer-btn"
+                  >
+                    <CheckCircle className="w-4 h-4" />
+                    CONFIRM BTC PAYMENT RECEIVED
+                  </button>
+                )}
+                {selectedOrder.paymentStatus === 'paid' && (
+                  <div className="mt-3 flex items-center gap-2 py-2 px-3 bg-[#34C759]/10 border border-[#34C759]/30">
+                    <CheckCircle className="w-4 h-4 text-[#34C759]" />
+                    <span className="text-xs text-[#34C759] font-bold">Payment Confirmed</span>
+                  </div>
+                )}
               </div>
 
               {/* Tracking */}

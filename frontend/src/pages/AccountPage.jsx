@@ -159,6 +159,9 @@ export const AccountPage = () => {
                   <div className="flex items-center gap-4 flex-wrap">
                     <span className="text-sm font-bold text-[#FF3B30] font-mono">{order.orderId}</span>
                     <span className={`px-2 py-0.5 text-[10px] font-bold uppercase ${STATUS_COLORS[order.status] || ''}`}>{order.status}</span>
+                    <span className={`px-2 py-0.5 text-[10px] font-bold uppercase ${order.paymentStatus === 'paid' ? 'bg-[#34C759]/20 text-[#34C759]' : 'bg-[#FF9500]/20 text-[#FF9500]'}`}>
+                      {order.paymentStatus === 'paid' ? 'Paid' : 'Awaiting Payment'}
+                    </span>
                     <span className="text-sm font-semibold text-white">${order.total?.toFixed(2)}</span>
                     <span className="text-xs text-[#52525B]">{order.createdAt?.slice(0, 10)}</span>
                   </div>

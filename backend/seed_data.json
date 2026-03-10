@@ -716,16 +716,6 @@
       "updatedBy": "admin"
     },
     {
-      "productId": "glutathione-750mcg-bulk",
-      "bulkPrice": 109,
-      "displayName": "Glutathione",
-      "onSale": true,
-      "singlePrice": null,
-      "trialDataUrl": "",
-      "updatedAt": "2026-03-04T13:36:10.411888+00:00",
-      "updatedBy": "admin"
-    },
-    {
       "productId": "sermorelin-10mg-bulk",
       "bulkPrice": 279,
       "displayName": "Sermorelin",
@@ -891,11 +881,6 @@
     },
     {
       "productId": "mt2-10mg-bulk",
-      "inStock": true,
-      "lowStock": false
-    },
-    {
-      "productId": "glutathione-750mcg-bulk",
       "inStock": true,
       "lowStock": false
     },
@@ -1815,10 +1800,10 @@
     },
     {
       "key": "customer_banner",
-      "enabled": true,
-      "message": "Grand Opening Special! Free shipping on all orders over $150!",
-      "type": "promo",
-      "updatedAt": "2026-03-08T15:46:38.049589+00:00"
+      "enabled": false,
+      "message": "",
+      "type": "info",
+      "updatedAt": "2026-03-10T15:50:48.897965+00:00"
     }
   ],
   "orders": [
@@ -2319,264 +2304,7 @@
       "paymentMethod": "btc"
     }
   ],
-  "reviews": [
-    {
-      "id": "d5b5f59a-7ffa-4056-b425-c2b923635e6c",
-      "email": "test@test.com",
-      "firstName": "Test",
-      "lastName": "User",
-      "rating": 5,
-      "text": "Amazing quality peptides. Purity was exactly as advertised. Fast shipping too!",
-      "productName": null,
-      "status": "active",
-      "createdAt": "2026-02-26T08:20:00.709787+00:00"
-    },
-    {
-      "id": "1de47a73-e5d4-473c-8208-a6220567092c",
-      "email": "test@test.com",
-      "firstName": "Test",
-      "lastName": "User",
-      "rating": 4,
-      "text": "Great product quality and excellent customer service. Will definitely order again.",
-      "productName": null,
-      "status": "active",
-      "createdAt": "2026-02-26T08:20:00.858182+00:00"
-    },
-    {
-      "id": "0ebcf860-e6c1-48d4-aca8-10377574fed3",
-      "email": "reviewer1@test.com",
-      "firstName": "Alex",
-      "lastName": "Chen",
-      "rating": 5,
-      "text": "Exceptional purity and fast delivery. These research compounds are exactly what our lab needed.",
-      "productName": null,
-      "status": "active",
-      "createdAt": "2026-02-26T08:20:15.043559+00:00"
-    },
-    {
-      "id": "0414fdf5-d7c1-4cb6-b0bd-51dc47faf1de",
-      "email": "reviewer2@test.com",
-      "firstName": "Sarah",
-      "lastName": "Park",
-      "rating": 4,
-      "text": "Consistent quality across multiple orders. The COAs are always accurate and readily available.",
-      "productName": null,
-      "status": "active",
-      "createdAt": "2026-02-26T08:20:15.855685+00:00"
-    },
-    {
-      "id": "461ec7ba-baab-4397-b3af-b105f15fe6db",
-      "email": "reviewer3@test.com",
-      "firstName": "Michael",
-      "lastName": "Rivera",
-      "rating": 5,
-      "text": "Best value for research-grade peptides. The bulk pricing is very competitive.",
-      "productName": null,
-      "status": "active",
-      "createdAt": "2026-02-26T08:20:16.663931+00:00"
-    },
-    {
-      "id": "739f2b14-ed92-42af-843f-07459dda12c4",
-      "email": "reviewer4@test.com",
-      "firstName": "Emma",
-      "lastName": "Kim",
-      "rating": 4,
-      "text": "Reliable supplier with great communication. Tracking was provided same day.",
-      "productName": null,
-      "status": "active",
-      "createdAt": "2026-02-26T08:20:17.412528+00:00"
-    },
-    {
-      "id": "e346b772-fc6c-4763-8f72-1b71fa39807b",
-      "email": "reviewer5@test.com",
-      "firstName": "David",
-      "lastName": "Nguyen",
-      "rating": 5,
-      "text": "Top-notch quality control. Every batch we've tested meets or exceeds specifications.",
-      "productName": null,
-      "status": "active",
-      "createdAt": "2026-02-26T08:20:18.163202+00:00"
-    },
-    {
-      "id": "c178fb8a-54b2-478e-b28c-bed1c66cc0ed",
-      "email": "test@test.com",
-      "firstName": "Test",
-      "lastName": "User",
-      "rating": 4,
-      "text": "PLAYWRIGHT_TEST: Testing review submission flow. This is a test review!",
-      "productName": null,
-      "status": "active",
-      "createdAt": "2026-02-26T08:25:18.438195+00:00"
-    },
-    {
-      "id": "1c017192-942d-4c0f-985f-22b98ca6dc3e",
-      "email": "censortestuser@test.com",
-      "firstName": "Censor",
-      "lastName": "Tester",
-      "rating": 5,
-      "text": "[Review removed for testing purposes]",
-      "productName": "BPC-157",
-      "productId": "bpc-157",
-      "status": "active",
-      "createdAt": "2026-03-01T18:01:20.923916+00:00",
-      "censored": true,
-      "censoredAt": "2026-03-01T18:01:21.046173+00:00",
-      "censoredBy": "admin"
-    },
-    {
-      "id": "cbd68f3c-db9f-4382-b271-4a05f0b13c1a",
-      "email": "profanitytestfd02@test.com",
-      "firstName": "Profanity",
-      "lastName": "Tester",
-      "rating": 1,
-      "text": "This product is fucking terrible",
-      "productName": "Test Product",
-      "productId": "test-product",
-      "status": "active",
-      "createdAt": "2026-03-01T18:01:21.886445+00:00"
-    },
-    {
-      "id": "3b0e0a7f-8579-4819-89fa-1e117726ec86",
-      "email": "profanitytestfd02@test.com",
-      "firstName": "Profanity",
-      "lastName": "Tester",
-      "rating": 5,
-      "text": "This product is amazing and works great!",
-      "productName": "BPC-157",
-      "productId": "bpc-157",
-      "status": "active",
-      "createdAt": "2026-03-01T18:01:22.014302+00:00"
-    },
-    {
-      "id": "521d25c9-5e38-4798-8de1-1987523e8796",
-      "email": "profanitychecktest123@test.com",
-      "firstName": "Test",
-      "lastName": "User",
-      "rating": 1,
-      "text": "This product is fucking terrible",
-      "productName": "Test Product",
-      "productId": "test-product",
-      "status": "active",
-      "createdAt": "2026-03-01T18:01:34.969987+00:00"
-    },
-    {
-      "id": "50a83921-ee67-4455-8314-d9531da1d892",
-      "email": "censortestuser@test.com",
-      "firstName": "Censor",
-      "lastName": "Tester",
-      "rating": 5,
-      "text": "[Review removed for testing purposes]",
-      "productName": "BPC-157",
-      "productId": "bpc-157",
-      "status": "active",
-      "createdAt": "2026-03-01T18:01:59.711940+00:00",
-      "censored": true,
-      "censoredAt": "2026-03-01T18:01:59.835923+00:00",
-      "censoredBy": "admin"
-    },
-    {
-      "id": "42011ff9-3324-4dea-8f2f-23c9881c0cb0",
-      "email": "profanitytest4136@test.com",
-      "firstName": "Profanity",
-      "lastName": "Tester",
-      "rating": 5,
-      "text": "This product is amazing and works great!",
-      "productName": "BPC-157",
-      "productId": "bpc-157",
-      "status": "active",
-      "createdAt": "2026-03-01T18:02:00.731284+00:00"
-    },
-    {
-      "id": "3da0e759-4e39-4b82-9969-d0132e67cfea",
-      "email": "test_api_1772392195@test.com",
-      "firstName": "API",
-      "lastName": "Test",
-      "rating": 5,
-      "text": "TEST_api_1772392201 - Great peptide!",
-      "productName": "BPC-157 10mg",
-      "productId": "bpc157-10mg",
-      "status": "active",
-      "createdAt": "2026-03-01T19:10:01.625332+00:00"
-    },
-    {
-      "id": "cdc177ea-2c2e-4d9c-9a63-b5ec4647bf7d",
-      "email": "verified_test@test.com",
-      "firstName": "Verified",
-      "lastName": "Tester",
-      "rating": 4,
-      "text": "Great product for research",
-      "productName": "BPC-157 10mg",
-      "productId": "bpc157-10mg",
-      "verifiedPurchase": false,
-      "status": "active",
-      "createdAt": "2026-03-01T19:14:58.685925+00:00"
-    },
-    {
-      "id": "ccc99f5a-1bb5-4047-a7aa-2649ee5a6e21",
-      "email": "verified_test@test.com",
-      "firstName": "Verified",
-      "lastName": "Tester",
-      "rating": 5,
-      "text": "Amazing quality BPC-157, fast shipping too!",
-      "productName": "BPC-157 10mg",
-      "productId": "bpc157-10mg",
-      "verifiedPurchase": true,
-      "status": "active",
-      "createdAt": "2026-03-01T19:15:27.182843+00:00"
-    },
-    {
-      "id": "31d83172-4a36-4a52-8ea2-d75ae338974e",
-      "email": "verified_test@test.com",
-      "firstName": "Verified",
-      "lastName": "Tester",
-      "rating": 5,
-      "text": "Test verified review 1772392616 - great product for research",
-      "productName": "BPC-157 10mg",
-      "productId": "bpc157-10mg",
-      "verifiedPurchase": true,
-      "status": "active",
-      "createdAt": "2026-03-01T19:16:58.142864+00:00"
-    },
-    {
-      "id": "0b51c2dc-3e04-4c1c-9465-f9acc1561277",
-      "email": "verified_test@test.com",
-      "firstName": "Verified",
-      "lastName": "Tester",
-      "rating": 4,
-      "text": "Test non-verified review 1772392616 - researching this compound",
-      "productName": "Semaglutide 5mg",
-      "productId": "semaglutide-5mg",
-      "verifiedPurchase": false,
-      "status": "active",
-      "createdAt": "2026-03-01T19:16:58.392263+00:00"
-    },
-    {
-      "id": "5f73a469-6e45-49e0-af47-4b4a4308039d",
-      "email": "verified_test@test.com",
-      "firstName": "Verified",
-      "lastName": "Tester",
-      "rating": 5,
-      "text": "Test verified review 1772392773 - great product for research",
-      "productName": "BPC-157 10mg",
-      "productId": "bpc157-10mg",
-      "verifiedPurchase": true,
-      "status": "active",
-      "createdAt": "2026-03-01T19:19:34.672527+00:00"
-    },
-    {
-      "id": "eaa93205-a00a-4b2d-a028-fa0547ddc037",
-      "email": "verified_test@test.com",
-      "firstName": "Verified",
-      "lastName": "Tester",
-      "rating": 4,
-      "text": "Test non-verified review 1772392773 - researching this compound",
-      "productName": "Semaglutide 5mg",
-      "productId": "semaglutide-5mg",
-      "verifiedPurchase": false,
-      "status": "active",
-      "createdAt": "2026-03-01T19:19:34.892402+00:00"
-    }
-  ],
+  "reviews": [],
   "custom_products": [],
   "visitors": [
     {

@@ -335,17 +335,6 @@ export const bulkOnlyProducts = [
     woocommerceSlug: 'mt2-10-mg',
   },
   {
-    id: 'glutathione-750mcg-bulk',
-    name: 'Glutathione',
-    dosage: '750mcg',
-    category: 'Peptide',
-    bulkPrice: 120,
-    bulkQty: 10,
-    description: 'An antioxidant tripeptide. Trials demonstrate reduced oxidative damage, improved liver function, and better glycemic control in diabetes.',
-    form: 'Lyophilized',
-    woocommerceSlug: 'glutathione-750-mcg',
-  },
-  {
     id: 'sermorelin-10mg-bulk',
     name: 'Sermorelin',
     dosage: '10mg',

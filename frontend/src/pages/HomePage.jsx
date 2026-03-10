@@ -84,6 +84,7 @@ export const HomePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pricingOverrides, setPricingOverrides] = useState({});
   const [custBanner, setCustBanner] = useState(null);
+  const [stockStatus, setStockStatus] = useState({});
 
   useEffect(() => {
     fetch(`${BACKEND_URL}/api/pricing`)
@@ -93,6 +94,10 @@ export const HomePage = () => {
     fetch(`${BACKEND_URL}/api/customer-banner`)
       .then(r => r.json())
       .then(d => { if (d && d.enabled) setCustBanner(d); })
+      .catch(() => {});
+    fetch(`${BACKEND_URL}/api/stock`)
+      .then(r => r.json())
+      .then(d => setStockStatus(d || {}))
       .catch(() => {});
   }, []);
 
@@ -104,6 +109,31 @@ export const HomePage = () => {
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setSelectedProduct(null);
+  };
+
+  const isOutOfStock = (id) => {
+    const s = stockStatus[id];
+    if (typeof s === 'object') {
+      if (s.individualInStock !== undefined || s.bulkInStock !== undefined) {
+        return !s.individualInStock && !s.bulkInStock;
+      }
+      return s.inStock === false;
+    }
+    return s === false;
+  };
+
+  const isLowStock = (id) => {
+    const s = stockStatus[id];
+    if (typeof s === 'object') return s.lowStock === true;
+    return false;
+  };
+
+  const getVariantStock = (id) => {
+    const s = stockStatus[id];
+    if (typeof s === 'object' && (s.individualInStock !== undefined || s.bulkInStock !== undefined)) {
+      return { individualInStock: s.individualInStock !== false, bulkInStock: s.bulkInStock !== false };
+    }
+    return null;
   };
 
   return (
@@ -300,6 +330,10 @@ export const HomePage = () => {
                 index={index} 
                 onViewDetails={handleViewDetails}
                 priceOverride={pricingOverrides[product.id]}
+                outOfStock={isOutOfStock(product.id)}
+                lowStock={isLowStock(product.id)}
+                stockInfo={stockStatus[product.id]}
+                variantStock={getVariantStock(product.id)}
               />
             ))}
           </div>
@@ -331,6 +365,8 @@ export const HomePage = () => {
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         priceOverride={selectedProduct ? pricingOverrides[selectedProduct.id] : null}
+        outOfStock={selectedProduct ? isOutOfStock(selectedProduct.id) : false}
+        stockInfo={selectedProduct ? stockStatus[selectedProduct.id] : null}
       />
 
       {/* Stats Section */}

@@ -1800,10 +1800,10 @@
     },
     {
       "key": "customer_banner",
-      "enabled": false,
-      "message": "",
-      "type": "info",
-      "updatedAt": "2026-03-10T15:50:48.897965+00:00"
+      "enabled": true,
+      "message": "Grand Opening Special! Free shipping on all orders over $150!",
+      "type": "promo",
+      "updatedAt": "2026-03-10T15:53:56.285755+00:00"
     }
   ],
   "orders": [

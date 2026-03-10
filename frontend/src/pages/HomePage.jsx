@@ -141,7 +141,6 @@ export const HomePage = () => {
       <SEOHead path="/" />
       <BreadcrumbSchema items={[{ name: 'Home', path: '/' }]} />
       {/* Launch Countdown Banner */}
-      <LaunchBanner />
       {custBanner && custBanner.enabled && custBanner.message && (
         <div
           className={`border-b text-center py-3 px-4 text-sm font-medium ${

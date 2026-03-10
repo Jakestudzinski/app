@@ -200,7 +200,6 @@ export const ShopPage = () => {
       <SEOHead path="/shop" />
       <BreadcrumbSchema items={[{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]} />
       <ProductListSchema products={filteredProducts} />
-      <LaunchBanner />
       {custBanner && custBanner.enabled && custBanner.message && (
         <div
           className={`border-b text-center py-3 px-4 text-sm font-medium ${

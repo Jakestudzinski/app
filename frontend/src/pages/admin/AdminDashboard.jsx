@@ -31,6 +31,7 @@ export default function AdminDashboard() {
   const [accessCodeMsg, setAccessCodeMsg] = useState('');
   const [wcStatus, setWcStatus] = useState(null); // null=loading, 'ok', 'error'
   const [wcStatusDetail, setWcStatusDetail] = useState('');
+  const [exportStatus, setExportStatus] = useState(null);
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -190,6 +191,31 @@ export default function AdminDashboard() {
               <><Wifi className="w-3.5 h-3.5 animate-pulse" /> Checking...</>
             )}
           </div>
+          {/* Pre-Deploy Backup Button */}
+          <button
+            onClick={async () => {
+              setExportStatus('saving');
+              try {
+                const res = await fetch(`${API}/api/admin/export-data`, { method: 'POST', headers });
+                const d = await res.json();
+                if (d.success) {
+                  const total = Object.values(d.collections).reduce((a, b) => a + b, 0);
+                  setExportStatus(`Backed up ${total} records`);
+                } else { setExportStatus('error'); }
+              } catch { setExportStatus('error'); }
+              setTimeout(() => setExportStatus(null), 4000);
+            }}
+            className={`flex items-center gap-2 px-3 py-1.5 border text-xs font-bold uppercase tracking-wider transition-colors ${
+              exportStatus === 'saving' ? 'bg-[#FF9500]/10 border-[#FF9500]/30 text-[#FF9500]' :
+              exportStatus === 'error' ? 'bg-[#FF3B30]/10 border-[#FF3B30]/30 text-[#FF3B30]' :
+              exportStatus ? 'bg-[#34C759]/10 border-[#34C759]/30 text-[#34C759]' :
+              'bg-[#1C1C1E] border-white/10 text-[#A1A1AA] hover:text-white hover:border-white/20'
+            }`}
+            data-testid="pre-deploy-backup-btn"
+          >
+            <Save className="w-3.5 h-3.5" />
+            {exportStatus === 'saving' ? 'Saving...' : exportStatus === 'error' ? 'Export Failed' : exportStatus || 'Pre-Deploy Backup'}
+          </button>
         </div>
         {/* WooCommerce Payments Overview */}
         {wcBalance && (

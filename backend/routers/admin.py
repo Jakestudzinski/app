@@ -70,6 +70,18 @@ async def admin_wc_status(username: str = Depends(verify_token)):
     return {"success": True, "credentials": result}
 
 
+@router.post("/admin/export-data")
+async def admin_export_data(username: str = Depends(verify_token)):
+    """Manually trigger a full data export to seed_data.json. Run this BEFORE every deployment."""
+    await export_seed_data(db)
+    # Count what was exported
+    import json
+    with open("/app/backend/seed_data.json") as f:
+        seed = json.load(f)
+    summary = {k: len(v) for k, v in seed.items() if isinstance(v, list)}
+    return {"success": True, "message": "All data exported to seed_data.json", "collections": summary}
+
+
 
 # --- Admin: Visitors ---
 

@@ -997,6 +997,11 @@
       "subscribed_at": "2026-02-26T04:45:51.680274+00:00",
       "source": "website",
       "is_active": true
+    },
+    {
+      "email": "csanmartin1988@gmail.com",
+      "name": "Chris San Martin",
+      "subscribedAt": "2026-03-08T00:00:00+00:00"
     }
   ],
   "customers": [
@@ -1349,6 +1354,19 @@
       "phone": "",
       "addresses": [],
       "createdAt": "2026-03-01T19:14:58.191259+00:00"
+    },
+    {
+      "email": "csanmartin1988@gmail.com",
+      "firstName": "Chris",
+      "lastName": "San Martin",
+      "phone": "",
+      "passwordHash": "7fbc36d92ede3675c0558ae9b56169f2ffa03ae6890b559abe01e19768c66eab",
+      "loyaltyPoints": 5000,
+      "loyaltyTier": "gold",
+      "totalSpent": 745.0,
+      "orderCount": 1,
+      "createdAt": "2026-03-08T00:00:00+00:00",
+      "updatedAt": "2026-03-11T00:18:14.403901+00:00"
     }
   ],
   "partner_commissions": [],
@@ -1725,6 +1743,13 @@
       "orderId": "RPL-343A55DF",
       "note": "Earned from order RPL-343A55DF (Bronze 1.0x)",
       "createdAt": "2026-03-09T12:13:59.776648+00:00"
+    },
+    {
+      "email": "csanmartin1988@gmail.com",
+      "type": "admin_adjust",
+      "points": 5000,
+      "description": "Restored loyalty points from prior deployment",
+      "createdAt": "2026-03-11T00:18:14.403901+00:00"
     }
   ],
   "app_settings": [
@@ -2302,6 +2327,68 @@
         "generatedAt": "2026-03-09T12:13:59.774366+00:00"
       },
       "paymentMethod": "btc"
+    },
+    {
+      "orderId": "RPL-CHRIS0308",
+      "customer": {
+        "firstName": "Chris",
+        "lastName": "San Martin",
+        "email": "csanmartin1988@gmail.com",
+        "phone": ""
+      },
+      "shippingAddress": {
+        "address": "12938 Fern Ave",
+        "apartment": "",
+        "city": "Chino",
+        "state": "CA",
+        "zipCode": "91710"
+      },
+      "items": [
+        {
+          "productId": "kpv-10mg-bulk",
+          "name": "KPV",
+          "dosage": "10mg",
+          "price": 149.0,
+          "quantity": 1
+        },
+        {
+          "productId": "glp3-20mg",
+          "name": "GLP-3",
+          "dosage": "20mg",
+          "price": 269.0,
+          "quantity": 1
+        },
+        {
+          "productId": "motsc-10mg",
+          "name": "MOTS-C",
+          "dosage": "10mg",
+          "price": 199.0,
+          "quantity": 1
+        },
+        {
+          "productId": "bac-water",
+          "name": "Bacteriostatic Water",
+          "dosage": "10ml",
+          "price": 8.0,
+          "quantity": 1
+        },
+        {
+          "productId": "hgh-10iu",
+          "name": "HGH",
+          "dosage": "10iu",
+          "price": 120.0,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 745.0,
+      "discount": 0,
+      "shippingCost": 0,
+      "total": 745.0,
+      "paymentStatus": "paid",
+      "paymentMethod": "klarna",
+      "status": "processing",
+      "createdAt": "2026-03-08T00:00:00+00:00",
+      "updatedAt": "2026-03-11T00:18:14.403901+00:00"
     }
   ],
   "reviews": [],

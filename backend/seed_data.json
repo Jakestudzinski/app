@@ -1838,6 +1838,11 @@
       "message": "Grand Opening Special! Free shipping on all orders over $150!",
       "type": "promo",
       "updatedAt": "2026-03-10T15:53:56.285755+00:00"
+    },
+    {
+      "key": "admin_credentials",
+      "passwordHash": "a27416a6d40c2ede355974eda60f551e369d078fb150ee2607625aeba63c3284",
+      "updatedAt": "2026-03-11T14:07:02.779058+00:00"
     }
   ],
   "orders": [
@@ -2445,10 +2450,10 @@
       "loyaltyPointsUsed": 0,
       "loyaltyDiscount": 0,
       "total": 132.99,
-      "status": "pending",
+      "status": "shipped",
       "paymentStatus": "paid",
-      "trackingNumber": null,
-      "carrier": null,
+      "trackingNumber": "789456123000555",
+      "carrier": "FedEx",
       "notes": [],
       "clientIp": "35.225.230.28",
       "createdAt": "2026-03-11T00:56:30.488234+00:00",
@@ -2458,7 +2463,45 @@
         "btcPrice": 70109.38,
         "generatedAt": "2026-03-11T00:56:30.669712+00:00"
       },
-      "paymentMethod": "btc"
+      "paymentMethod": "btc",
+      "shipments": [
+        {
+          "id": "SH-1",
+          "carrier": "USPS",
+          "trackingNumber": "9400111899223100001234",
+          "items": [
+            {
+              "productId": "bpc157-10mg",
+              "name": "BPC-157",
+              "dosage": "10mg",
+              "quantity": 1
+            }
+          ],
+          "shippedAt": "2026-03-11T00:56:30.997876+00:00",
+          "shippedBy": "admin"
+        },
+        {
+          "id": "SH-2",
+          "carrier": "FedEx",
+          "trackingNumber": "789456123000555",
+          "items": [
+            {
+              "productId": "tb500-5mg",
+              "name": "TB-500",
+              "dosage": "5mg",
+              "quantity": 1
+            },
+            {
+              "productId": "motsc-10mg",
+              "name": "MOTS-C",
+              "dosage": "10mg",
+              "quantity": 1
+            }
+          ],
+          "shippedAt": "2026-03-11T00:56:31.133563+00:00",
+          "shippedBy": "admin"
+        }
+      ]
     }
   ],
   "reviews": [],

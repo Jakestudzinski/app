@@ -36,6 +36,23 @@ export const AdminAuthProvider = ({ children }) => {
     });
     if (!res.ok) throw new Error('Invalid credentials');
     const data = await res.json();
+    if (data.requires2FA) {
+      return { requires2FA: true };
+    }
+    localStorage.setItem('redpep_admin_token', data.token);
+    setToken(data.token);
+    setIsAuthenticated(true);
+    return data;
+  };
+
+  const verify2FA = async (code) => {
+    const res = await fetch(`${BACKEND_URL}/api/admin/verify-2fa`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    if (!res.ok) throw new Error('Invalid or expired code');
+    const data = await res.json();
     localStorage.setItem('redpep_admin_token', data.token);
     setToken(data.token);
     setIsAuthenticated(true);
@@ -49,7 +66,7 @@ export const AdminAuthProvider = ({ children }) => {
   };
 
   return (
-    <AdminAuthContext.Provider value={{ token, isAuthenticated, loading, login, logout }}>
+    <AdminAuthContext.Provider value={{ token, isAuthenticated, loading, login, verify2FA, logout }}>
       {children}
     </AdminAuthContext.Provider>
   );

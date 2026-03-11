@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
-import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search, Globe, MapPin, Activity, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
+import { Package, Users, Mail, DollarSign, Clock, Truck, CheckCircle, MessageSquare, TrendingUp, BarChart3, ShoppingCart, Layers, Calendar, CalendarDays, Wallet, ArrowDownRight, ArrowUpRight, Megaphone, Save, X, Search, Globe, MapPin, Activity, ShieldCheck, Wifi, WifiOff, Lock } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 
@@ -32,6 +32,9 @@ export default function AdminDashboard() {
   const [wcStatus, setWcStatus] = useState(null); // null=loading, 'ok', 'error'
   const [wcStatusDetail, setWcStatusDetail] = useState('');
   const [exportStatus, setExportStatus] = useState(null);
+  const [pwForm, setPwForm] = useState({ current: '', new: '', confirm: '' });
+  const [pwMsg, setPwMsg] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
   const API = process.env.REACT_APP_BACKEND_URL;
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -573,6 +576,54 @@ export default function AdminDashboard() {
                   {accessCodeMsg || (accessCodeSaving ? 'Saving...' : 'Save')}
                 </Button>
               </div>
+            </div>
+          </div>
+
+          {/* Change Admin Password */}
+          <div className="mb-8 bg-[#0A0A0A] border border-white/10 p-5" data-testid="change-password-section">
+            <div className="flex items-center gap-2 mb-4">
+              <Lock className="w-4 h-4 text-[#FF3B30]" />
+              <h3 className="text-sm font-bold text-white uppercase">Change Admin Password</h3>
+            </div>
+            <div className="flex gap-3 items-end">
+              <div className="flex-1">
+                <label className="text-[10px] text-[#52525B] uppercase block mb-1">Current Password</label>
+                <Input type="password" value={pwForm.current} onChange={e => setPwForm(f => ({ ...f, current: e.target.value }))}
+                  className="bg-[#1C1C1E] border-white/10 text-white h-9 text-sm rounded-none" data-testid="current-pw-input" />
+              </div>
+              <div className="flex-1">
+                <label className="text-[10px] text-[#52525B] uppercase block mb-1">New Password</label>
+                <Input type="password" value={pwForm.new} onChange={e => setPwForm(f => ({ ...f, new: e.target.value }))}
+                  className="bg-[#1C1C1E] border-white/10 text-white h-9 text-sm rounded-none" data-testid="new-pw-input" />
+              </div>
+              <div className="flex-1">
+                <label className="text-[10px] text-[#52525B] uppercase block mb-1">Confirm New</label>
+                <Input type="password" value={pwForm.confirm} onChange={e => setPwForm(f => ({ ...f, confirm: e.target.value }))}
+                  className="bg-[#1C1C1E] border-white/10 text-white h-9 text-sm rounded-none" data-testid="confirm-pw-input" />
+              </div>
+              <Button
+                onClick={async () => {
+                  if (pwForm.new !== pwForm.confirm) { setPwMsg('Passwords do not match'); return; }
+                  if (pwForm.new.length < 8) { setPwMsg('Min 8 characters'); return; }
+                  setPwSaving(true); setPwMsg('');
+                  try {
+                    const res = await fetch(`${API}/api/admin/change-password`, {
+                      method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ currentPassword: pwForm.current, newPassword: pwForm.new }),
+                    });
+                    const d = await res.json();
+                    if (res.ok) { setPwMsg('Updated!'); setPwForm({ current: '', new: '', confirm: '' }); }
+                    else { setPwMsg(d.detail || 'Error'); }
+                  } catch { setPwMsg('Network error'); }
+                  setPwSaving(false);
+                  setTimeout(() => setPwMsg(''), 3000);
+                }}
+                disabled={pwSaving || !pwForm.current || !pwForm.new || !pwForm.confirm}
+                className={`rounded-none h-9 px-4 text-sm font-bold ${pwMsg === 'Updated!' ? 'bg-[#34C759] hover:bg-[#34C759]' : 'bg-[#FF3B30] hover:bg-[#D62F24]'} text-white`}
+                data-testid="change-pw-btn"
+              >
+                {pwMsg || (pwSaving ? 'Saving...' : 'Update')}
+              </Button>
             </div>
           </div>
 

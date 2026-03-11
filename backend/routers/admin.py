@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends, Query
 from database import db
-from auth import verify_token, create_token, ADMIN_USERNAME, ADMIN_PASSWORD
+from auth import verify_token, create_token, ADMIN_USERNAME, ADMIN_PASSWORD, hash_password, generate_2fa_code, store_2fa_code, verify_2fa_code, ADMIN_2FA_EMAIL
 from models import (
     AdminLoginRequest, TrackingRequest, OrderStatusUpdate, AdminNoteRequest,
     EmailBlastRequest, EmailTemplateRequest, PromoCodeRequest, BanIPRequest,
@@ -33,15 +33,83 @@ router = APIRouter()
 
 @router.post("/admin/login")
 async def admin_login(request: AdminLoginRequest):
-    if request.username == ADMIN_USERNAME and request.password == ADMIN_PASSWORD:
-        token = create_token(request.username)
-        return {"success": True, "token": token}
-    raise HTTPException(status_code=401, detail="Invalid credentials")
+    """Step 1: Verify username + password, then send 2FA code to admin email."""
+    # Check password from DB first, fallback to .env
+    admin_creds = await db.app_settings.find_one({"key": "admin_credentials"}, {"_id": 0})
+    if admin_creds:
+        stored_hash = admin_creds.get("passwordHash", "")
+        valid = request.username == ADMIN_USERNAME and hash_password(request.password) == stored_hash
+    else:
+        valid = request.username == ADMIN_USERNAME and request.password == ADMIN_PASSWORD
+
+    if not valid:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    # Generate and send 2FA code
+    code = generate_2fa_code()
+    store_2fa_code(request.username, code)
+
+    from email_service import _send_email
+    _send_email(ADMIN_2FA_EMAIL, f"Red Pepper Labs Admin Login Code: {code}",
+        f"""<div style="font-family:Arial,sans-serif;max-width:400px;margin:0 auto;background:#0A0A0A;color:#fff;padding:32px;">
+            <h2 style="color:#FF3B30;margin:0 0 16px;">Admin Login Code</h2>
+            <div style="background:#111;border:2px solid #FF3B30;padding:24px;text-align:center;margin-bottom:16px;">
+                <p style="font-size:36px;font-weight:bold;letter-spacing:8px;margin:0;color:#fff;">{code}</p>
+            </div>
+            <p style="color:#A1A1AA;font-size:12px;margin:0;">This code expires in 10 minutes. If you didn't request this, ignore this email.</p>
+        </div>""")
+
+    return {"success": True, "requires2FA": True, "message": "Verification code sent to admin email"}
+
+
+@router.post("/admin/verify-2fa")
+async def admin_verify_2fa(body: dict):
+    """Step 2: Verify 2FA code and return JWT token."""
+    code = body.get("code", "").strip()
+    username = verify_2fa_code(code)
+    if not username:
+        raise HTTPException(status_code=401, detail="Invalid or expired code")
+    token = create_token(username)
+    return {"success": True, "token": token}
 
 
 @router.get("/admin/verify")
 async def verify_admin(username: str = Depends(verify_token)):
     return {"success": True, "username": username}
+
+
+@router.post("/admin/change-password")
+async def admin_change_password(body: dict, username: str = Depends(verify_token)):
+    """Change admin password. Requires current password verification."""
+    current_pw = body.get("currentPassword", "")
+    new_pw = body.get("newPassword", "")
+    if not current_pw or not new_pw:
+        raise HTTPException(status_code=400, detail="Current and new password required")
+    if len(new_pw) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
+
+    # Verify current password
+    admin_creds = await db.app_settings.find_one({"key": "admin_credentials"}, {"_id": 0})
+    if admin_creds:
+        if hash_password(current_pw) != admin_creds.get("passwordHash"):
+            raise HTTPException(status_code=401, detail="Current password is incorrect")
+    else:
+        if current_pw != ADMIN_PASSWORD:
+            raise HTTPException(status_code=401, detail="Current password is incorrect")
+
+    # Save new password hash to DB
+    await db.app_settings.update_one(
+        {"key": "admin_credentials"},
+        {"$set": {
+            "key": "admin_credentials",
+            "passwordHash": hash_password(new_pw),
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }},
+        upsert=True,
+    )
+    from seed_export import export_seed_data
+    await export_seed_data(db)
+    return {"success": True, "message": "Password updated successfully"}
 
 
 @router.post("/admin/wc-config")

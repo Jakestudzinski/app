@@ -48,6 +48,7 @@ Auto-imported on deployment if collections are empty. Auto-exported on every adm
 - Blog/Research section (deferred indefinitely)
 
 ## Completed (Latest)
+- 2026-03-11: Admin Password Change + 2FA — Admin can change password from dashboard (stored in DB, persisted). Login now requires email 2FA: 6-digit code sent to tverrett@gmail.com on every login. Code expires in 10 minutes. Clean 2-step login UI with back button.
 - 2026-03-11: Mark as Paid + Partial Shipments — General "Mark as Paid" button for any unpaid order (list + drawer). Partial shipment system: select items per shipment, each gets its own tracking email with item list and shipment label (e.g. "Shipment 1 of 3"). Status auto-updates: partially_shipped → shipped. Shipment history displayed in order drawer.
 - 2026-03-09: BTC Payment Confirmation Flow — Admin can confirm BTC received via green button in order drawer + Bitcoin icon in order list. Triggers confirmation email to customer. Order tracking & account pages show payment status (Awaiting/Confirmed). Checkout instructs customers to screenshot transaction and email support@redpep.shop.
 - 2026-03-09: BTC Direct Payment — Replaced WooCommerce checkout with direct Bitcoin payment (address: 3PovuoNcr7rVcY5xqehLr32acjLATcXED7). Checkout now shows QR code, exact BTC amount (live price from Blockchain.info/Kraken/Bitfinex), copy buttons for address & amount, payment instructions. Admin status light updated to "BTC Payments". Retry-payment endpoint refreshes BTC price. All 6 backend tests + frontend verified.

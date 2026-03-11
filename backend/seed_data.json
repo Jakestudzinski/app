@@ -1750,6 +1750,15 @@
       "points": 5000,
       "description": "Restored loyalty points from prior deployment",
       "createdAt": "2026-03-11T00:18:14.403901+00:00"
+    },
+    {
+      "id": "2c2d8af5-c2c9-4191-9327-87a11ee1d2b3",
+      "email": "partialship@test.com",
+      "type": "earn",
+      "points": 132,
+      "orderId": "RPL-6B7F89A4",
+      "note": "Earned from order RPL-6B7F89A4 (Bronze 1.0x)",
+      "createdAt": "2026-03-11T00:56:30.674146+00:00"
     }
   ],
   "app_settings": [
@@ -2389,6 +2398,67 @@
       "status": "processing",
       "createdAt": "2026-03-08T00:00:00+00:00",
       "updatedAt": "2026-03-11T00:18:14.403901+00:00"
+    },
+    {
+      "id": "5d9eef24-f7d1-4d6c-a2d1-3f9d519c02a5",
+      "orderId": "RPL-6B7F89A4",
+      "customer": {
+        "firstName": "Partial",
+        "lastName": "ShipTest",
+        "email": "partialship@test.com",
+        "phone": "5551234567"
+      },
+      "shippingAddress": {
+        "address": "500 Ship St",
+        "city": "Portland",
+        "state": "OR",
+        "zipCode": "97201"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        },
+        {
+          "productId": "tb500-5mg",
+          "name": "TB-500",
+          "dosage": "5mg",
+          "price": 44.99,
+          "quantity": 1
+        },
+        {
+          "productId": "motsc-10mg",
+          "name": "MOTS-C",
+          "dosage": "10mg",
+          "price": 39,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 117.99,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 132.99,
+      "status": "pending",
+      "paymentStatus": "paid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "35.225.230.28",
+      "createdAt": "2026-03-11T00:56:30.488234+00:00",
+      "btcPayment": {
+        "address": "3PovuoNcr7rVcY5xqehLr32acjLATcXED7",
+        "btcAmount": 0.00189689,
+        "btcPrice": 70109.38,
+        "generatedAt": "2026-03-11T00:56:30.669712+00:00"
+      },
+      "paymentMethod": "btc"
     }
   ],
   "reviews": [],

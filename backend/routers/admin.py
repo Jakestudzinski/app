@@ -558,26 +558,63 @@ async def admin_update_order_status(order_id: str, body: OrderStatusUpdate, user
 
 
 @router.post("/admin/orders/{order_id}/tracking")
-async def admin_add_tracking(order_id: str, body: TrackingRequest, username: str = Depends(verify_token)):
+async def admin_add_tracking(order_id: str, body: dict, username: str = Depends(verify_token)):
+    """Add a shipment (full or partial) with tracking info and send email."""
     order = await db.orders.find_one({"orderId": order_id}, {"_id": 0})
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
 
-    await db.orders.update_one(
-        {"orderId": order_id},
-        {"$set": {
-            "trackingNumber": body.trackingNumber,
-            "carrier": body.carrier,
-            "status": "shipped",
-        }}
+    carrier = body.get("carrier", "USPS")
+    tracking_number = body.get("trackingNumber", "")
+    shipped_items = body.get("items", [])  # list of {productId, name, dosage, quantity}
+
+    if not carrier or not tracking_number:
+        raise HTTPException(status_code=400, detail="Carrier and tracking number required")
+
+    # Build shipment record
+    shipments = order.get("shipments", [])
+    shipment_num = len(shipments) + 1
+    shipment = {
+        "id": f"SH-{shipment_num}",
+        "carrier": carrier,
+        "trackingNumber": tracking_number,
+        "items": shipped_items,
+        "shippedAt": datetime.now(timezone.utc).isoformat(),
+        "shippedBy": username,
+    }
+    shipments.append(shipment)
+
+    # Check if all items have been shipped
+    all_order_items = order.get("items", [])
+    total_order_qty = sum(i.get("quantity", 1) for i in all_order_items)
+    total_shipped_qty = sum(
+        sum(i.get("quantity", 1) for i in s.get("items", []))
+        for s in shipments
     )
+    # If no items specified in any shipment, treat the first shipment as full
+    if total_shipped_qty == 0 and len(shipments) == 1:
+        new_status = "shipped"
+    elif total_shipped_qty >= total_order_qty:
+        new_status = "shipped"
+    else:
+        new_status = "partially_shipped"
 
-    order["trackingNumber"] = body.trackingNumber
-    order["carrier"] = body.carrier
+    update = {
+        "shipments": shipments,
+        "trackingNumber": tracking_number,
+        "carrier": carrier,
+        "status": new_status,
+    }
+    await db.orders.update_one({"orderId": order_id}, {"$set": update})
+
+    # Send tracking email
+    shipment_label = f"{shipment_num} of {len(all_order_items)}" if shipped_items else ""
+    order["trackingNumber"] = tracking_number
+    order["carrier"] = carrier
     loop = asyncio.get_event_loop()
-    loop.run_in_executor(None, send_tracking_email, order, body.trackingNumber, body.carrier)
+    loop.run_in_executor(None, send_tracking_email, order, tracking_number, carrier, shipped_items, shipment_label)
 
-    return {"success": True, "message": "Tracking added and email sent"}
+    return {"success": True, "message": f"Shipment #{shipment_num} added and email sent", "shipment": shipment, "orderStatus": new_status}
 
 
 @router.post("/admin/orders/{order_id}/resend-confirmation")

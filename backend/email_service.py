@@ -117,7 +117,8 @@ def send_order_confirmation(order: dict):
     return _send_email(to_email, f"Order Confirmation - {order.get('orderId','')}", html)
 
 
-def send_tracking_email(order: dict, tracking_number: str, carrier: str = "USPS"):
+def send_tracking_email(order: dict, tracking_number: str, carrier: str = "USPS", shipped_items=None, shipment_label=""):
+    """Send shipping confirmation email. Supports partial shipments."""
     customer = order.get("customer", {})
     to_email = customer.get("email")
     if not to_email:
@@ -130,20 +131,37 @@ def send_tracking_email(order: dict, tracking_number: str, carrier: str = "USPS"
     }
     tracking_url = tracking_urls.get(carrier, tracking_urls["USPS"])
 
+    # Build items section for partial shipments
+    items_html = ""
+    if shipped_items and len(shipped_items) > 0:
+        items_rows = ""
+        for item in shipped_items:
+            items_rows += f'<tr><td style="padding:4px 0;color:#fff;font-size:13px;">{item.get("name","")} {item.get("dosage","")}</td><td style="padding:4px 0;color:#A1A1AA;font-size:13px;text-align:right;">x{item.get("quantity",1)}</td></tr>'
+        items_html = f"""
+            <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
+                <p style="color:#A1A1AA;font-size:12px;margin:0 0 8px;">ITEMS IN THIS SHIPMENT</p>
+                <table style="width:100%;">{items_rows}</table>
+            </div>"""
+
+    title = f"Shipment {shipment_label} Shipped!" if shipment_label else "Your Order Has Shipped!"
+    subject_label = f" (Shipment {shipment_label})" if shipment_label else ""
+
     html = f"""
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0A0A0A;color:#fff;">
         <div style="background:linear-gradient(to right,#FF3B30,#FF9500);padding:3px 0;"></div>
         <div style="padding:32px 24px;">
             <img src="https://customer-assets.emergentagent.com/job_774f8a34-1089-4a69-aa72-b77342ba5923/artifacts/k22wgyq4_RedPepperLabs.jpg"
                  alt="Red Pepper Labs" style="height:64px;width:64px;margin-bottom:16px;" />
-            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">Your Order Has Shipped!</h1>
-            <p style="color:#A1A1AA;margin:0 0 24px;">Great news, {customer.get('firstName', '')}! Your order is on the way.</p>
+            <h1 style="color:#fff;font-size:24px;margin:0 0 8px;">{title}</h1>
+            <p style="color:#A1A1AA;margin:0 0 24px;">Great news, {customer.get('firstName', '')}! {"Part of your" if shipment_label else "Your"} order is on the way.</p>
 
             <div style="background:#111;border:1px solid #222;padding:16px;margin-bottom:24px;">
                 <p style="color:#FF3B30;font-weight:bold;margin:0 0 8px;">Order #{order.get('orderId','')}</p>
                 <p style="color:#A1A1AA;font-size:13px;margin:0 0 4px;">Carrier: {carrier}</p>
                 <p style="color:#fff;font-size:16px;font-weight:bold;margin:0;">Tracking: {tracking_number}</p>
             </div>
+
+            {items_html}
 
             <div style="text-align:center;margin-bottom:24px;">
                 <a href="{tracking_url}" style="display:inline-block;background:#FF3B30;color:#fff;padding:12px 32px;text-decoration:none;font-weight:bold;font-size:14px;">
@@ -163,7 +181,7 @@ def send_tracking_email(order: dict, tracking_number: str, carrier: str = "USPS"
         </div>
     </div>"""
 
-    return _send_email(to_email, f"Shipping Confirmation - {order.get('orderId','')}", html)
+    return _send_email(to_email, f"Shipping Confirmation{subject_label} - {order.get('orderId','')}", html)
 
 
 def send_contact_email(name: str, email: str, inquiry_type: str, subject: str, message: str):

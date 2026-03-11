@@ -14,7 +14,8 @@ export default function AdminOrdersPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [trackingForm, setTrackingForm] = useState({ carrier: '', trackingNumber: '' });
+  const [trackingForm, setTrackingForm] = useState({ carrier: 'USPS', trackingNumber: '' });
+  const [shipmentItems, setShipmentItems] = useState({});
   const [noteText, setNoteText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sortField, setSortField] = useState('createdAt');
@@ -65,11 +66,31 @@ export default function AdminOrdersPage() {
 
   const addTracking = async (orderId) => {
     if (!trackingForm.carrier || !trackingForm.trackingNumber) return;
+    const items = Object.entries(shipmentItems)
+      .filter(([, v]) => v.checked)
+      .map(([, v]) => ({ productId: v.productId, name: v.name, dosage: v.dosage, quantity: v.quantity }));
     await fetch(`${API}/api/admin/orders/${orderId}/tracking`, {
-      method: 'POST', headers, body: JSON.stringify(trackingForm),
+      method: 'POST', headers,
+      body: JSON.stringify({ ...trackingForm, items }),
     });
-    setTrackingForm({ carrier: '', trackingNumber: '' });
+    setTrackingForm({ carrier: 'USPS', trackingNumber: '' });
+    setShipmentItems({});
     fetchOrders();
+    // Refresh selected order
+    const res = await fetch(`${API}/api/admin/orders/${orderId}`, { headers });
+    const data = await res.json();
+    setSelectedOrder(data);
+  };
+
+  const markAsPaid = async (orderId) => {
+    if (!window.confirm(`Mark order ${orderId} as PAID?`)) return;
+    await fetch(`${API}/api/admin/orders/${orderId}/status`, {
+      method: 'PATCH', headers, body: JSON.stringify({ paymentStatus: 'paid' }),
+    });
+    fetchOrders();
+    if (selectedOrder?.orderId === orderId) {
+      setSelectedOrder(prev => ({ ...prev, paymentStatus: 'paid' }));
+    }
   };
 
   const addNote = async (orderId) => {
@@ -153,6 +174,7 @@ export default function AdminOrdersPage() {
   const statusColors = {
     pending: 'bg-[#FF9500]/20 text-[#FF9500]',
     processing: 'bg-[#007AFF]/20 text-[#007AFF]',
+    partially_shipped: 'bg-[#AF52DE]/20 text-[#AF52DE]',
     shipped: 'bg-[#5856D6]/20 text-[#5856D6]',
     completed: 'bg-[#34C759]/20 text-[#34C759]',
     cancelled: 'bg-[#FF3B30]/20 text-[#FF3B30]',
@@ -273,8 +295,8 @@ export default function AdminOrdersPage() {
                       <Eye className="w-3.5 h-3.5" />
                     </button>
                     {order.paymentStatus === 'unpaid' && (
-                      <button onClick={() => confirmBtcPayment(order.orderId)} className="p-1 hover:text-[#34C759] text-[#52525B]" title="Confirm BTC Payment" data-testid={`confirm-btc-btn-${order.orderId}`}>
-                        <Bitcoin className="w-3.5 h-3.5" />
+                      <button onClick={() => markAsPaid(order.orderId)} className="p-1 hover:text-[#34C759] text-[#52525B]" title="Mark as Paid" data-testid={`mark-paid-btn-${order.orderId}`}>
+                        <CheckCircle className="w-3.5 h-3.5" />
                       </button>
                     )}
                     <button onClick={() => openRefundModal(order)} className="p-1 hover:text-[#FF3B30] text-[#52525B]" title="Issue Refund" data-testid={`refund-btn-${order.orderId}`}>
@@ -380,7 +402,7 @@ export default function AdminOrdersPage() {
               <div>
                 <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Status</h3>
                 <div className="flex gap-1 flex-wrap">
-                  {['pending', 'processing', 'shipped', 'completed', 'cancelled'].map(s => (
+                  {['pending', 'processing', 'partially_shipped', 'shipped', 'completed', 'cancelled'].map(s => (
                     <button key={s} onClick={() => updateStatus(selectedOrder.orderId, s)}
                       className={`text-[10px] font-bold uppercase px-2 py-1 ${selectedOrder.status === s ? statusColors[s] : 'bg-[#1C1C1E] text-[#52525B] hover:text-white'}`}
                     >{s}</button>
@@ -429,15 +451,15 @@ export default function AdminOrdersPage() {
                   </div>
                 )}
 
-                {/* Confirm BTC Payment Button */}
+                {/* Confirm Payment Button (any unpaid order) */}
                 {selectedOrder.paymentStatus === 'unpaid' && (
                   <button
-                    onClick={() => confirmBtcPayment(selectedOrder.orderId)}
+                    onClick={() => markAsPaid(selectedOrder.orderId)}
                     className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 bg-[#34C759] hover:bg-[#2DB14E] text-white text-sm font-bold transition-colors"
-                    data-testid="confirm-btc-payment-drawer-btn"
+                    data-testid="confirm-payment-drawer-btn"
                   >
                     <CheckCircle className="w-4 h-4" />
-                    CONFIRM BTC PAYMENT RECEIVED
+                    CONFIRM PAYMENT RECEIVED
                   </button>
                 )}
                 {selectedOrder.paymentStatus === 'paid' && (
@@ -448,24 +470,86 @@ export default function AdminOrdersPage() {
                 )}
               </div>
 
-              {/* Tracking */}
+              {/* Shipments & Tracking */}
               <div>
-                <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Tracking</h3>
-                {selectedOrder.tracking ? (
-                  <div className="bg-[#1C1C1E] p-2">
-                    <p className="text-xs text-white">{selectedOrder.tracking.carrier}: {selectedOrder.tracking.trackingNumber}</p>
-                  </div>
-                ) : (
-                  <div className="flex gap-1">
-                    <Input value={trackingForm.carrier} onChange={e => setTrackingForm(f => ({ ...f, carrier: e.target.value }))}
-                      placeholder="Carrier" className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-xs h-7 w-24" />
-                    <Input value={trackingForm.trackingNumber} onChange={e => setTrackingForm(f => ({ ...f, trackingNumber: e.target.value }))}
-                      placeholder="Tracking #" className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-xs h-7 flex-1" />
-                    <Button size="sm" onClick={() => addTracking(selectedOrder.orderId)} className="bg-[#5856D6] text-white rounded-none h-7 text-xs px-2">
-                      <Truck className="w-3 h-3" />
-                    </Button>
+                <h3 className="text-[10px] text-[#52525B] uppercase tracking-wider mb-2">Shipments</h3>
+                
+                {/* Existing shipments */}
+                {selectedOrder.shipments?.length > 0 && (
+                  <div className="space-y-2 mb-3">
+                    {selectedOrder.shipments.map((s, i) => (
+                      <div key={i} className="bg-[#1C1C1E] border border-[#5856D6]/20 p-3">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs text-[#5856D6] font-bold">Shipment #{i + 1}</span>
+                          <span className="text-[10px] text-[#52525B]">{s.shippedAt?.slice(0, 10)}</span>
+                        </div>
+                        <p className="text-xs text-white">{s.carrier}: <span className="font-mono">{s.trackingNumber}</span></p>
+                        {s.items?.length > 0 && (
+                          <div className="mt-1 pt-1 border-t border-white/5">
+                            {s.items.map((item, j) => (
+                              <p key={j} className="text-[10px] text-[#A1A1AA]">{item.name} {item.dosage} x{item.quantity}</p>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )}
+
+                {/* Legacy single tracking (backwards compat) */}
+                {!selectedOrder.shipments?.length && selectedOrder.trackingNumber && (
+                  <div className="bg-[#1C1C1E] p-2 mb-3">
+                    <p className="text-xs text-white">{selectedOrder.carrier || 'USPS'}: <span className="font-mono">{selectedOrder.trackingNumber}</span></p>
+                  </div>
+                )}
+
+                {/* Add new shipment */}
+                <div className="bg-[#0A0A0A] border border-white/5 p-3">
+                  <p className="text-[10px] text-[#A1A1AA] font-bold uppercase mb-2">
+                    {selectedOrder.shipments?.length > 0 ? 'Add Another Shipment' : 'Add Shipment'}
+                  </p>
+                  
+                  {/* Item selection for partial shipment */}
+                  {selectedOrder.items?.length > 1 && (
+                    <div className="mb-2 space-y-1">
+                      <p className="text-[10px] text-[#52525B]">Select items in this shipment:</p>
+                      {selectedOrder.items.map((item, i) => {
+                        const key = `${item.productId}-${i}`;
+                        return (
+                          <label key={key} className="flex items-center gap-2 text-xs text-[#A1A1AA] cursor-pointer hover:text-white">
+                            <input
+                              type="checkbox"
+                              checked={shipmentItems[key]?.checked || false}
+                              onChange={e => setShipmentItems(prev => ({
+                                ...prev,
+                                [key]: { checked: e.target.checked, productId: item.productId, name: item.name, dosage: item.dosage, quantity: item.quantity }
+                              }))}
+                              className="accent-[#5856D6]"
+                            />
+                            {item.name} {item.dosage} x{item.quantity}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="flex gap-1">
+                    <select
+                      value={trackingForm.carrier}
+                      onChange={e => setTrackingForm(f => ({ ...f, carrier: e.target.value }))}
+                      className="bg-[#1C1C1E] border border-white/10 text-white text-xs h-7 w-24 px-1"
+                    >
+                      <option value="USPS">USPS</option>
+                      <option value="UPS">UPS</option>
+                      <option value="FedEx">FedEx</option>
+                    </select>
+                    <Input value={trackingForm.trackingNumber} onChange={e => setTrackingForm(f => ({ ...f, trackingNumber: e.target.value }))}
+                      placeholder="Tracking #" className="bg-[#1C1C1E] border-white/10 rounded-none text-white text-xs h-7 flex-1" />
+                    <Button size="sm" onClick={() => addTracking(selectedOrder.orderId)} className="bg-[#5856D6] hover:bg-[#4B49B0] text-white rounded-none h-7 text-xs px-3">
+                      <Truck className="w-3 h-3 mr-1" /> Ship
+                    </Button>
+                  </div>
+                </div>
               </div>
 
               {/* Notes */}

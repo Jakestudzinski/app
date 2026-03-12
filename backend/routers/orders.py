@@ -201,26 +201,34 @@ async def create_order(req: Request):
                     }}
                 )
 
-        # Generate BTC payment info
-        btc_payment = await asyncio.get_event_loop().run_in_executor(None, create_btc_payment, round(total, 2))
-        if btc_payment:
-            await db.orders.update_one(
-                {"orderId": order_id},
-                {"$set": {
-                    "btcPayment": {
-                        "address": btc_payment["address"],
-                        "btcAmount": btc_payment["btcAmount"],
-                        "btcPrice": btc_payment["btcPrice"],
-                        "generatedAt": btc_payment["generatedAt"],
-                    },
-                    "paymentMethod": "btc",
-                }}
-            )
+        # Generate BTC payment info (skip for Stripe orders — handled by payment gateway)
+        payment_method = request.get("paymentMethod", "btc")
+        btc_payment = None
+        if payment_method != "stripe":
+            btc_payment = await asyncio.get_event_loop().run_in_executor(None, create_btc_payment, round(total, 2))
+            if btc_payment:
+                await db.orders.update_one(
+                    {"orderId": order_id},
+                    {"$set": {
+                        "btcPayment": {
+                            "address": btc_payment["address"],
+                            "btcAmount": btc_payment["btcAmount"],
+                            "btcPrice": btc_payment["btcPrice"],
+                            "generatedAt": btc_payment["generatedAt"],
+                        },
+                        "paymentMethod": "btc",
+                    }}
+                )
+            else:
+                logger.error(f"BTC payment generation failed for {order_id}")
+                await db.orders.update_one(
+                    {"orderId": order_id},
+                    {"$set": {"paymentMethod": "btc", "btcError": "Could not fetch BTC price"}}
+                )
         else:
-            logger.error(f"BTC payment generation failed for {order_id}")
             await db.orders.update_one(
                 {"orderId": order_id},
-                {"$set": {"paymentMethod": "btc", "btcError": "Could not fetch BTC price"}}
+                {"$set": {"paymentMethod": "stripe", "paymentStatus": "unpaid"}}
             )
 
         # Track referral purchase if referral code was used

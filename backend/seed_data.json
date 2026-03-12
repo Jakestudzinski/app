@@ -1024,8 +1024,8 @@
       "phone": "",
       "addresses": [],
       "createdAt": "2026-02-26T07:55:47.881919+00:00",
-      "lifetimePoints": 318,
-      "loyaltyPoints": 318
+      "lifetimePoints": 416,
+      "loyaltyPoints": 416
     },
     {
       "id": "7d8ea5d5-09f9-41b7-b6d2-bb59186dc38b",
@@ -1759,6 +1759,78 @@
       "orderId": "RPL-6B7F89A4",
       "note": "Earned from order RPL-6B7F89A4 (Bronze 1.0x)",
       "createdAt": "2026-03-11T00:56:30.674146+00:00"
+    },
+    {
+      "id": "eb5d8524-c1c0-4a6a-a2ee-8551d3ec10f2",
+      "email": "test@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-C8415E25",
+      "note": "Earned from order RPL-C8415E25 (Bronze 1.0x)",
+      "createdAt": "2026-03-12T20:09:00.489761+00:00"
+    },
+    {
+      "id": "84470fd4-b28c-410f-aece-8e97dff25fe9",
+      "email": "test@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-C8415E25",
+      "note": "Earned from order RPL-C8415E25 (Bronze 1.0x)",
+      "createdAt": "2026-03-12T20:09:07.038628+00:00"
+    },
+    {
+      "id": "80de29fc-d38d-4bb6-92f7-a3c2a11866f4",
+      "email": "test_stripe_confirm_85b3cb@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-3E86186D",
+      "note": "Earned from order RPL-3E86186D (Bronze 1.0x)",
+      "createdAt": "2026-03-12T20:12:14.546150+00:00"
+    },
+    {
+      "id": "ab5977b2-28b1-4a8f-add5-74755469e4af",
+      "email": "test_stripe_confirm_85b3cb@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-3E86186D",
+      "note": "Earned from order RPL-3E86186D (Bronze 1.0x)",
+      "createdAt": "2026-03-12T20:12:14.808923+00:00"
+    },
+    {
+      "id": "b28e3ff9-5ad0-4397-97c2-4cad77002534",
+      "email": "test_stripe_order_86aa6c@test.com",
+      "type": "earn",
+      "points": 93,
+      "orderId": "RPL-CD6D2FD8",
+      "note": "Earned from order RPL-CD6D2FD8 (Bronze 1.0x)",
+      "createdAt": "2026-03-12T20:12:15.072163+00:00"
+    },
+    {
+      "id": "1186c339-cbcb-487e-b7c2-9529cdfb1521",
+      "email": "test_btc_order_23fcae@test.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-0FE652A2",
+      "note": "Earned from order RPL-0FE652A2 (Bronze 1.0x)",
+      "createdAt": "2026-03-12T20:12:15.553230+00:00"
+    },
+    {
+      "id": "0dcdaa38-be14-477e-a077-fd3e70478b01",
+      "email": "stripetest@example.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-566461FE",
+      "note": "Earned from order RPL-566461FE (Bronze 1.0x)",
+      "createdAt": "2026-03-12T20:14:00.660659+00:00"
+    },
+    {
+      "id": "e02651ad-b3c0-45ca-a432-66912be7a535",
+      "email": "stripetest@example.com",
+      "type": "earn",
+      "points": 49,
+      "orderId": "RPL-F84E1FD7",
+      "note": "Earned from order RPL-F84E1FD7 (Bronze 1.0x)",
+      "createdAt": "2026-03-12T20:14:24.755200+00:00"
     }
   ],
   "app_settings": [
@@ -2502,6 +2574,266 @@
           "shippedBy": "admin"
         }
       ]
+    },
+    {
+      "id": "d06617a0-8843-4119-a08a-fe7c06e4b8a3",
+      "orderId": "RPL-C8415E25",
+      "customer": {
+        "email": "test@test.com",
+        "firstName": "Test",
+        "lastName": "User",
+        "phone": "555-1234"
+      },
+      "shippingAddress": {
+        "address": "123 Main St",
+        "city": "Portland",
+        "state": "Oregon",
+        "zipCode": "97201"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "completed",
+      "paymentStatus": "paid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "34.16.56.64",
+      "createdAt": "2026-03-12T20:09:00.473164+00:00",
+      "paymentMethod": "stripe",
+      "paidAt": "2026-03-12T20:09:07.037228+00:00",
+      "stripePaymentIntentId": "pi_test123"
+    },
+    {
+      "id": "bfdf8be1-1575-428b-8255-c7d5afc2b795",
+      "orderId": "RPL-3E86186D",
+      "customer": {
+        "email": "TEST_stripe_confirm_85b3cb@test.com",
+        "firstName": "Stripe",
+        "lastName": "Tester",
+        "phone": "555-1234"
+      },
+      "shippingAddress": {
+        "address": "123 Test St",
+        "city": "Testville",
+        "state": "California",
+        "zipCode": "90210"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "completed",
+      "paymentStatus": "paid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "34.16.56.64",
+      "createdAt": "2026-03-12T20:12:14.544462+00:00",
+      "paymentMethod": "stripe",
+      "paidAt": "2026-03-12T20:12:14.807716+00:00",
+      "stripePaymentIntentId": "pi_test_e02c9f15"
+    },
+    {
+      "id": "efc44d8d-180c-4937-a3bd-7336c902f0a4",
+      "orderId": "RPL-CD6D2FD8",
+      "customer": {
+        "email": "TEST_stripe_order_86aa6c@test.com",
+        "firstName": "Card",
+        "lastName": "Payer",
+        "phone": "555-5555"
+      },
+      "shippingAddress": {
+        "address": "456 Card Ave",
+        "city": "Stripetown",
+        "state": "Texas",
+        "zipCode": "75001"
+      },
+      "items": [
+        {
+          "productId": "motsc-10mg",
+          "name": "MOTS-C",
+          "dosage": "10mg",
+          "price": 39,
+          "quantity": 2
+        }
+      ],
+      "subtotal": 78,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 93,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "34.16.56.64",
+      "createdAt": "2026-03-12T20:12:15.070028+00:00",
+      "paymentMethod": "stripe"
+    },
+    {
+      "id": "c66fdc10-22b0-47df-8257-6b90f3d7b86e",
+      "orderId": "RPL-0FE652A2",
+      "customer": {
+        "email": "TEST_btc_order_23fcae@test.com",
+        "firstName": "Bitcoin",
+        "lastName": "User",
+        "phone": "555-8888"
+      },
+      "shippingAddress": {
+        "address": "789 Crypto Lane",
+        "city": "Blockchain City",
+        "state": "Nevada",
+        "zipCode": "89101"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "34.16.56.64",
+      "createdAt": "2026-03-12T20:12:15.377251+00:00",
+      "btcPayment": {
+        "address": "3PovuoNcr7rVcY5xqehLr32acjLATcXED7",
+        "btcAmount": 0.00069529,
+        "btcPrice": 70474.2,
+        "generatedAt": "2026-03-12T20:12:15.550882+00:00"
+      },
+      "paymentMethod": "btc"
+    },
+    {
+      "id": "a54738d0-8a1c-44a3-9a51-44b5238a3a8a",
+      "orderId": "RPL-566461FE",
+      "customer": {
+        "email": "stripetest@example.com",
+        "firstName": "Stripe",
+        "lastName": "Test",
+        "phone": "555-1234"
+      },
+      "shippingAddress": {
+        "address": "123 Test Street",
+        "apartment": "",
+        "city": "Testville",
+        "state": "California",
+        "zipCode": "90210"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1,
+          "isBulk": false
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "34.16.56.64",
+      "createdAt": "2026-03-12T20:14:00.659106+00:00",
+      "paymentMethod": "stripe"
+    },
+    {
+      "id": "16713e89-d182-4668-a729-f08e35d3c6f3",
+      "orderId": "RPL-F84E1FD7",
+      "customer": {
+        "email": "stripetest@example.com",
+        "firstName": "Stripe",
+        "lastName": "Test",
+        "phone": "555-1234"
+      },
+      "shippingAddress": {
+        "address": "123 Test Street",
+        "apartment": "",
+        "city": "Testville",
+        "state": "California",
+        "zipCode": "90210"
+      },
+      "items": [
+        {
+          "productId": "bpc157-10mg",
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1,
+          "isBulk": false
+        }
+      ],
+      "subtotal": 34,
+      "shippingCost": 15,
+      "discount": 0,
+      "promoCode": null,
+      "referralUsed": null,
+      "loyaltyPointsUsed": 0,
+      "loyaltyDiscount": 0,
+      "total": 49,
+      "status": "pending",
+      "paymentStatus": "unpaid",
+      "trackingNumber": null,
+      "carrier": null,
+      "notes": [],
+      "clientIp": "34.16.56.64",
+      "createdAt": "2026-03-12T20:14:24.752859+00:00",
+      "paymentMethod": "stripe"
     }
   ],
   "reviews": [],
@@ -4163,6 +4495,19 @@
       },
       "hits": 9,
       "lastVisit": "2026-03-09T11:52:50.719584+00:00"
+    },
+    {
+      "date": "2026-03-12",
+      "ip": "34.16.56.64",
+      "dob": "1990-01-01",
+      "geo": {
+        "country": "United States",
+        "region": "Iowa",
+        "city": "Council Bluffs",
+        "isp": "Google LLC"
+      },
+      "hits": 9,
+      "lastVisit": "2026-03-12T20:14:20.565231+00:00"
     }
   ],
   "google_clicks": [
@@ -4669,7 +5014,45 @@
       "updatedAt": "2026-03-01T21:42:14.128037+00:00"
     }
   ],
-  "abandoned_carts": [],
+  "abandoned_carts": [
+    {
+      "email": "stripetest@example.com",
+      "items": [
+        {
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "status": "converted",
+      "reminderSent": false,
+      "reminderCount": 0,
+      "updatedAt": "2026-03-12T20:13:57.786810+00:00",
+      "id": "7635defb-3072-4371-9d17-d810ea6ab310",
+      "createdAt": "2026-03-12T20:13:35.582967+00:00",
+      "convertedAt": "2026-03-12T20:14:00.804177+00:00"
+    },
+    {
+      "email": "stripetest@example.com",
+      "items": [
+        {
+          "name": "BPC-157",
+          "dosage": "10mg",
+          "price": 34,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 34,
+      "status": "abandoned",
+      "reminderSent": false,
+      "reminderCount": 0,
+      "updatedAt": "2026-03-12T20:14:22.994448+00:00",
+      "id": "252dcbc1-3d61-4566-ba11-6dd2da1589fe",
+      "createdAt": "2026-03-12T20:14:22.994448+00:00"
+    }
+  ],
   "banned_entities": [],
   "customer_price_matches": [
     {

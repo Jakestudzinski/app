@@ -12,8 +12,11 @@ import {
   Info,
   Copy,
   Check,
-  RefreshCw
+  RefreshCw,
+  Bitcoin,
+  Wallet
 } from 'lucide-react';
+import StripePaymentForm from '../components/StripePaymentForm';
 import { useCart } from '../context/CartContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { Input } from '../components/ui/input';
@@ -78,6 +81,8 @@ export const CheckoutPage = () => {
   const [loyaltyRedeem, setLoyaltyRedeem] = useState(0);
   const [loyaltyDiscount, setLoyaltyDiscount] = useState(0);
   const [loyaltyError, setLoyaltyError] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('stripe');
+  const [stripeStep, setStripeStep] = useState(false);
 
   // Fetch loyalty points if logged in
   useEffect(() => {
@@ -239,6 +244,7 @@ export const CheckoutPage = () => {
         total: getFinalTotal(),
         promoCode: promoResult ? promoResult.code : null,
         loyaltyPointsUsed: loyaltyDiscount > 0 ? loyaltyRedeem : 0,
+        paymentMethod,
       };
       
       const response = await fetch(`${BACKEND_URL}/api/orders`, {
@@ -253,7 +259,11 @@ export const CheckoutPage = () => {
         setOrderId(result.orderId);
         setOrderTotal(result.total || getFinalTotal());
         setBtcPayment(result.btcPayment || null);
-        setOrderComplete(true);
+        if (paymentMethod === 'stripe') {
+          setStripeStep(true);
+        } else {
+          setOrderComplete(true);
+        }
         clearCart();
         // Mark abandoned cart as converted
         fetch(`${BACKEND_URL}/api/cart/convert`, {
@@ -291,8 +301,8 @@ export const CheckoutPage = () => {
     setRefreshingPrice(false);
   };
 
-  // Redirect if cart is empty (unless order is complete)
-  if (items.length === 0 && !orderComplete) {
+  // Redirect if cart is empty (unless order is complete or in stripe step)
+  if (items.length === 0 && !orderComplete && !stripeStep) {
     return (
       <div className="min-h-screen py-12" data-testid="checkout-page">
         <div className="max-w-2xl mx-auto px-4 text-center">
@@ -309,8 +319,56 @@ export const CheckoutPage = () => {
     );
   }
 
+  // Stripe payment step — show Stripe Elements form after order is created
+  if (stripeStep && orderId && orderTotal) {
+    return (
+      <div className="min-h-screen py-12" data-testid="stripe-payment-step">
+        <div className="max-w-xl mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-[#0A0A0A] border border-white/10 p-8"
+          >
+            <div className="w-16 h-16 bg-[#FF3B30]/20 rounded-full flex items-center justify-center mx-auto mb-5">
+              <CreditCard className="w-8 h-8 text-[#FF3B30]" />
+            </div>
+            
+            <h1 className="text-2xl font-bold text-white text-center mb-1">Complete Payment</h1>
+            <p className="text-[#A1A1AA] text-center mb-6">
+              Order <span className="text-white font-semibold">#{orderId}</span> &mdash; 
+              Total: <span className="text-[#FF3B30] font-semibold">${orderTotal.toFixed(2)}</span>
+            </p>
+
+            <StripePaymentForm
+              amount={orderTotal}
+              orderId={orderId}
+              customerEmail={formData.email}
+              customerName={`${formData.firstName} ${formData.lastName}`}
+              shipping={{
+                address: formData.address,
+                apartment: formData.apartment,
+                city: formData.city,
+                state: formData.state,
+                zipCode: formData.zipCode,
+              }}
+              onSuccess={() => {
+                setStripeStep(false);
+                setOrderComplete(true);
+              }}
+              onError={(err) => console.error('Payment error:', err)}
+            />
+
+            <p className="text-xs text-[#52525B] text-center mt-6">
+              Secure payment powered by Stripe. Your card details are never stored on our servers.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
   // Order complete screen — BTC Payment
-  if (orderComplete) {
+  if (orderComplete && paymentMethod === 'btc') {
     return (
       <div className="min-h-screen py-12" data-testid="order-complete">
         <div className="max-w-2xl mx-auto px-4">
@@ -438,6 +496,53 @@ export const CheckoutPage = () => {
                 Continue Shopping
               </button>
             </div>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  // Order complete screen — Stripe Payment Success
+  if (orderComplete && paymentMethod === 'stripe') {
+    return (
+      <div className="min-h-screen py-12" data-testid="order-complete-stripe">
+        <div className="max-w-xl mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-[#0A0A0A] border border-white/10 p-8 text-center"
+          >
+            <div className="w-16 h-16 bg-[#34C759]/20 rounded-full flex items-center justify-center mx-auto mb-5">
+              <CheckCircle2 className="w-8 h-8 text-[#34C759]" />
+            </div>
+            
+            <h1 className="text-2xl font-bold text-white mb-1">Payment Successful!</h1>
+            <p className="text-[#A1A1AA] mb-6">
+              Order <span className="text-white font-semibold">#{orderId}</span> has been confirmed.
+            </p>
+
+            <div className="bg-[#1C1C1E] border border-white/10 p-4 mb-6">
+              <div className="flex justify-between text-sm">
+                <span className="text-[#A1A1AA]">Total Paid</span>
+                <span className="text-[#34C759] font-semibold">${orderTotal.toFixed(2)}</span>
+              </div>
+            </div>
+
+            <p className="text-sm text-[#A1A1AA] mb-6">
+              You will receive a confirmation email shortly.
+            </p>
+
+            <Button
+              onClick={() => navigate('/shop')}
+              className="bg-[#FF3B30] hover:bg-[#D62F24] text-white rounded-none w-full h-12"
+              data-testid="checkout-continue-btn"
+            >
+              Continue Shopping
+            </Button>
+
+            <p className="text-[10px] text-[#52525B] mt-4">
+              Questions? Email support@redpep.shop with order #{orderId}
+            </p>
           </motion.div>
         </div>
       </div>
@@ -655,6 +760,69 @@ export const CheckoutPage = () => {
                 </div>
               </motion.div>
 
+              {/* Payment Method */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="bg-[#0A0A0A] border border-white/10 p-6"
+              >
+                <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                  <Wallet className="w-5 h-5 text-[#FF3B30]" />
+                  Payment Method
+                </h2>
+                
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('stripe')}
+                    className={`w-full flex items-center gap-4 p-4 border transition-colors ${
+                      paymentMethod === 'stripe'
+                        ? 'border-[#FF3B30] bg-[#FF3B30]/5'
+                        : 'border-white/10 bg-[#1C1C1E] hover:border-white/20'
+                    }`}
+                    data-testid="payment-method-stripe"
+                  >
+                    <CreditCard className={`w-5 h-5 ${paymentMethod === 'stripe' ? 'text-[#FF3B30]' : 'text-[#A1A1AA]'}`} />
+                    <div className="text-left flex-1">
+                      <p className={`text-sm font-semibold ${paymentMethod === 'stripe' ? 'text-white' : 'text-[#A1A1AA]'}`}>
+                        Credit / Debit Card
+                      </p>
+                      <p className="text-xs text-[#52525B]">Visa, Mastercard, Amex, Klarna, Affirm</p>
+                    </div>
+                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                      paymentMethod === 'stripe' ? 'border-[#FF3B30]' : 'border-white/20'
+                    }`}>
+                      {paymentMethod === 'stripe' && <div className="w-2 h-2 rounded-full bg-[#FF3B30]" />}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('btc')}
+                    className={`w-full flex items-center gap-4 p-4 border transition-colors ${
+                      paymentMethod === 'btc'
+                        ? 'border-[#FF9500] bg-[#FF9500]/5'
+                        : 'border-white/10 bg-[#1C1C1E] hover:border-white/20'
+                    }`}
+                    data-testid="payment-method-btc"
+                  >
+                    <Bitcoin className={`w-5 h-5 ${paymentMethod === 'btc' ? 'text-[#FF9500]' : 'text-[#A1A1AA]'}`} />
+                    <div className="text-left flex-1">
+                      <p className={`text-sm font-semibold ${paymentMethod === 'btc' ? 'text-white' : 'text-[#A1A1AA]'}`}>
+                        Bitcoin (BTC)
+                      </p>
+                      <p className="text-xs text-[#52525B]">Pay with cryptocurrency</p>
+                    </div>
+                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                      paymentMethod === 'btc' ? 'border-[#FF9500]' : 'border-white/20'
+                    }`}>
+                      {paymentMethod === 'btc' && <div className="w-2 h-2 rounded-full bg-[#FF9500]" />}
+                    </div>
+                  </button>
+                </div>
+              </motion.div>
+
               {errors.submit && (
                 <div className="p-4 bg-[#FF3B30]/10 border border-[#FF3B30]/30 text-[#FF3B30] text-sm">
                   {errors.submit}
@@ -839,12 +1007,12 @@ export const CheckoutPage = () => {
                       PROCESSING...
                     </>
                   ) : (
-                    'PLACE ORDER — PAY WITH BITCOIN'
+                    paymentMethod === 'stripe' ? 'PLACE ORDER — PAY WITH CARD' : 'PLACE ORDER — PAY WITH BITCOIN'
                   )}
                 </Button>
                 
                 <p className="text-xs text-[#52525B] text-center mt-4">
-                  Payment via Bitcoin (BTC)
+                  {paymentMethod === 'stripe' ? 'Secure payment via Stripe' : 'Payment via Bitcoin (BTC)'}
                 </p>
               </motion.div>
             </div>

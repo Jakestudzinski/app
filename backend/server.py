@@ -16,6 +16,7 @@ from routers.customers import router as customers_router
 from routers.admin import router as admin_router
 from routers.partners import router as partners_router
 from routers.price_match import router as price_match_router
+from routers.payment_gateway import router as payment_gateway_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -41,6 +42,7 @@ api_router.include_router(customers_router)
 api_router.include_router(admin_router)
 api_router.include_router(partners_router)
 api_router.include_router(price_match_router)
+api_router.include_router(payment_gateway_router)
 app.include_router(api_router)
 
 

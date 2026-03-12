@@ -1367,6 +1367,16 @@
       "orderCount": 1,
       "createdAt": "2026-03-08T00:00:00+00:00",
       "updatedAt": "2026-03-11T00:18:14.403901+00:00"
+    },
+    {
+      "id": "b27fc71f-e79f-4f90-831f-0a678858e4ad",
+      "email": "test@loyalty.com",
+      "passwordHash": "$2b$12$XBOvGE2R3F0jmKcmQBasY.PEzxnUn/EAS87g0uwGAgdExHMqRRLfC",
+      "firstName": "Test",
+      "lastName": "Loyalty",
+      "phone": "",
+      "addresses": [],
+      "createdAt": "2026-03-12T20:59:30.764219+00:00"
     }
   ],
   "partner_commissions": [],

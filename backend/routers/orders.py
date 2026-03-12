@@ -113,9 +113,11 @@ async def create_order(req: Request):
 
         subtotal = round(corrected_subtotal, 2)
 
-        # Calculate promo discount against the server-resolved subtotal
+        # Calculate promo discount against the server-resolved total (subtotal + shipping)
         discount = 0
         promo_code = request.get("promoCode")
+        shipping_cost = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15
+        total_with_shipping = subtotal + shipping_cost
         if promo_code:
             promo = await db.promo_codes.find_one({"code": promo_code.upper(), "isActive": True}, {"_id": 0})
             if promo:
@@ -126,16 +128,15 @@ async def create_order(req: Request):
                 else:
                     if subtotal >= promo.get("minOrder", 0):
                         if promo["discountType"] == "percentage":
-                            discount = subtotal * (promo["discountValue"] / 100)
+                            discount = total_with_shipping * (promo["discountValue"] / 100)
                         else:
-                            discount = min(promo["discountValue"], subtotal)
+                            discount = min(promo["discountValue"], total_with_shipping)
                         await db.promo_codes.update_one(
                             {"code": promo_code.upper()},
                             {"$inc": {"usedCount": 1}}
                         )
 
-        shipping_cost = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15
-        total = subtotal + shipping_cost - discount
+        total = total_with_shipping - discount
 
         # Handle loyalty points redemption
         loyalty_discount = 0
@@ -350,11 +351,15 @@ async def validate_promo_code(body: dict):
     if subtotal < promo.get("minOrder", 0):
         raise HTTPException(status_code=400, detail=f"Minimum order ${promo['minOrder']:.2f} required")
 
+    # Calculate discount against total (subtotal + shipping)
+    shipping_cost = 0 if subtotal >= FREE_SHIPPING_THRESHOLD else 15
+    total_with_shipping = subtotal + shipping_cost
+
     if promo["discountType"] == "percentage":
-        discount = subtotal * (promo["discountValue"] / 100)
+        discount = total_with_shipping * (promo["discountValue"] / 100)
         label = f"{promo['discountValue']}% off"
     else:
-        discount = min(promo["discountValue"], subtotal)
+        discount = min(promo["discountValue"], total_with_shipping)
         label = f"${promo['discountValue']:.2f} off"
 
     return {"valid": True, "discount": round(discount, 2), "label": label, "code": code}

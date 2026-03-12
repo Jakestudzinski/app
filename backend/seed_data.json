@@ -5045,12 +5045,13 @@
         }
       ],
       "subtotal": 34,
-      "status": "abandoned",
+      "status": "converted",
       "reminderSent": false,
       "reminderCount": 0,
       "updatedAt": "2026-03-12T20:14:22.994448+00:00",
       "id": "252dcbc1-3d61-4566-ba11-6dd2da1589fe",
-      "createdAt": "2026-03-12T20:14:22.994448+00:00"
+      "createdAt": "2026-03-12T20:14:22.994448+00:00",
+      "convertedAt": "2026-03-12T20:14:24.893951+00:00"
     }
   ],
   "banned_entities": [],

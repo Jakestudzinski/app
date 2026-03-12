@@ -31,6 +31,8 @@ export default function AdminDashboard() {
   const [accessCodeMsg, setAccessCodeMsg] = useState('');
   const [wcStatus, setWcStatus] = useState(null); // null=loading, 'ok', 'error'
   const [wcStatusDetail, setWcStatusDetail] = useState('');
+  const [stripeStatus, setStripeStatus] = useState(null); // null=loading, 'ok', 'error'
+  const [stripeStatusDetail, setStripeStatusDetail] = useState('');
   const [exportStatus, setExportStatus] = useState(null);
   const [pwForm, setPwForm] = useState({ current: '', new: '', confirm: '' });
   const [pwMsg, setPwMsg] = useState('');
@@ -83,6 +85,23 @@ export default function AdminDashboard() {
         setWcStatusDetail('Could not fetch BTC price from any API');
       }
     }).catch(() => { setWcStatus('error'); setWcStatusDetail('BTC price endpoint unreachable'); });
+    // Stripe payment gateway check
+    fetch(`${API}/api/payment/create-intent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 1.00 }),
+    }).then(r => {
+      if (r.ok) {
+        setStripeStatus('ok');
+        setStripeStatusDetail('Stripe payment gateway connected');
+      } else if (r.status === 503) {
+        setStripeStatus('error');
+        setStripeStatusDetail('Stripe not configured — set PAYMENT_GATEWAY_SECRET or STRIPE keys');
+      } else {
+        setStripeStatus('error');
+        r.json().then(d => setStripeStatusDetail(d.detail || `Gateway error (${r.status})`)).catch(() => setStripeStatusDetail(`Gateway error (${r.status})`));
+      }
+    }).catch(() => { setStripeStatus('error'); setStripeStatusDetail('Stripe endpoint unreachable'); });
     fetchVisitorFeed();
     const interval = setInterval(fetchVisitorFeed, 30000);
     return () => clearInterval(interval);
@@ -190,6 +209,26 @@ export default function AdminDashboard() {
               <><Wifi className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#34C759] animate-pulse" /> BTC Payments</>
             ) : wcStatus === 'error' ? (
               <><WifiOff className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#FF3B30] animate-pulse" /> BTC Payments</>
+            ) : (
+              <><Wifi className="w-3.5 h-3.5 animate-pulse" /> Checking...</>
+            )}
+          </div>
+          {/* Stripe Status Light */}
+          <div
+            className={`flex items-center gap-2 px-3 py-1.5 border text-xs font-bold uppercase tracking-wider cursor-default ${
+              stripeStatus === 'ok'
+                ? 'bg-[#34C759]/10 border-[#34C759]/30 text-[#34C759]'
+                : stripeStatus === 'error'
+                ? 'bg-[#FF3B30]/10 border-[#FF3B30]/30 text-[#FF3B30]'
+                : 'bg-[#52525B]/10 border-[#52525B]/30 text-[#52525B]'
+            }`}
+            title={stripeStatusDetail}
+            data-testid="stripe-status-light"
+          >
+            {stripeStatus === 'ok' ? (
+              <><Wifi className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#34C759] animate-pulse" /> Stripe</>
+            ) : stripeStatus === 'error' ? (
+              <><WifiOff className="w-3.5 h-3.5" /><span className="w-2 h-2 rounded-full bg-[#FF3B30] animate-pulse" /> Stripe</>
             ) : (
               <><Wifi className="w-3.5 h-3.5 animate-pulse" /> Checking...</>
             )}
